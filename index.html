@@ -825,7 +825,7 @@ footer{font-size:.7rem;padding:15px 4px}
 </section>
 
 </main>
-<footer>Balina v9.6.19 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.6.20 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -1583,8 +1583,14 @@ function openAppointmentEditor(dateOverride='',editId=''){
     getAppointments().some(x=>x.series===existing.series&&x.id!==existing.id)));
   const d=existing?.date||dateOverride||today();
   host.innerHTML=`<div class="editor-card">
-    <h3>${isOccurrence?'Redigér denne forekomst':existing?'Redigér aftale':'Ny aftale'}</h3>
-    ${isOccurrence?'<p class="small muted">Ændringen gælder kun den valgte dato.</p>':''}
+    <h3>${isOccurrence?'Redigér tilbagevendende aftale':existing?'Redigér aftale':'Ny aftale'}</h3>
+    ${isOccurrence?`<label>Redigér
+      <select id="apptEditScope" onchange="updateAppointmentEditScope()">
+        <option value="one">Denne forekomst</option>
+        <option value="series">Alle forekomster</option>
+      </select>
+    </label>
+    <p id="apptEditScopeHint" class="small muted">Ændringen gælder kun den valgte dato.</p>`:''}
     <div class="formgrid">
       <label>Type
         <select id="apptType" onchange="toggleCustomAppointmentType()">
@@ -1608,13 +1614,20 @@ function openAppointmentEditor(dateOverride='',editId=''){
       <label id="repeatEndWrap" style="display:none">Gentag til og med
         <input id="apptRepeatEnd" type="date">
       </label>`}
-      <label>Påmindelse i appen<select id="apptReminder"><option value="none" ${existing?.reminder==='none'?'selected':''}>Ingen</option><option value="same" ${existing?.reminder==='same'?'selected':''}>Samme dag</option><option value="1" ${(!existing||existing?.reminder==='1')?'selected':''}>1 dag før</option><option value="2" ${existing?.reminder==='2'?'selected':''}>2 dage før</option><option value="7" ${existing?.reminder==='7'?'selected':''}>7 dage før</option></select></label><label>Synlighed<select id="apptVisibility"><option value="shared" ${(!existing||existing?.visibility==='shared')?'selected':''}>Fælles – vis hele aftalen</option><option value="busy" ${existing?.visibility==='busy'?'selected':''}>Privat – vis kun “Optaget”</option><option value="hidden" ${existing?.visibility==='hidden'?'selected':''}>Skjul helt for delte brugere</option></select></label><label>Note<input id="apptNote" value="${esc(existing?.note||'')}" placeholder="Valgfri"></label><div class="small muted" style="grid-column:1/-1">Påmindelsen vises kun inde i appen – ikke som push-notifikation.</div>
+      <label>Påmindelse i appen<select id="apptReminder"><option value="none" ${existing?.reminder==='none'?'selected':''}>Ingen</option><option value="same" ${existing?.reminder==='same'?'selected':''}>Samme dag</option><option value="1" ${((existing?.reminder??'1')==='1')?'selected':''}>1 dag før</option><option value="2" ${existing?.reminder==='2'?'selected':''}>2 dage før</option><option value="7" ${existing?.reminder==='7'?'selected':''}>7 dage før</option></select></label><label>Synlighed<select id="apptVisibility"><option value="shared" ${((existing?.visibility??'shared')==='shared')?'selected':''}>Fælles – vis hele aftalen</option><option value="busy" ${existing?.visibility==='busy'?'selected':''}>Privat – vis kun “Optaget”</option><option value="hidden" ${existing?.visibility==='hidden'?'selected':''}>Skjul helt for delte brugere</option></select></label><label>Note<input id="apptNote" value="${esc(existing?.note||'')}" placeholder="Valgfri"></label><div class="small muted" style="grid-column:1/-1">Påmindelsen vises kun inde i appen – ikke som push-notifikation.</div>
     </div>
     <div class="actions">
-      <button onclick="saveAppointment('${editId}')">${isOccurrence?'Gem denne forekomst':'Gem aftale'}</button>
+      <button id="apptSave" onclick="saveAppointment('${editId}')">${isOccurrence?'Gem denne forekomst':'Gem aftale'}</button>
       <button class="secondary" onclick="document.getElementById('appointmentEditor').innerHTML=''">Annuller</button>
     </div>
   </div>`;
+}
+function updateAppointmentEditScope(){
+  const all=document.getElementById('apptEditScope').value==='series';
+  document.getElementById('apptSave').textContent=all?'Gem alle forekomster':'Gem denne forekomst';
+  document.getElementById('apptEditScopeHint').textContent=all
+    ? 'De felter, du ændrer, gælder hele rækken, også tidligere aftaler. Ændrer du datoen, flyttes alle aftaler lige mange dage.'
+    : 'Ændringen gælder kun den valgte dato.';
 }
 function toggleCustomAppointmentType(){
   const wrap=document.getElementById('customTypeWrap');
@@ -1645,9 +1658,27 @@ function saveAppointment(editId=''){
   if(editId){
     const item=s.appointments.find(x=>x.id===editId);
     if(!item)return alert('Aftalen findes ikke længere.');
-    const movedMondayDuty=item.series==='monday-duty' && item.date!==date &&
-      note==='Fast staldvagt hver mandag' && new Date(date+'T12:00:00').getDay()!==1;
-    Object.assign(item,{type,date,time,note:movedMondayDuty?'Flyttet staldvagt':note,reminder,visibility});
+    const editSeries=item.series && document.getElementById('apptEditScope')?.value==='series';
+    if(editSeries){
+      const offset=Date.parse(date)-Date.parse(item.date);
+      const values={type,time,note,reminder,visibility};
+      const original={...item,reminder:item.reminder??'1',visibility:item.visibility??'shared'};
+      const changes=Object.fromEntries(Object.entries(values).filter(([field,value])=>value!==(original[field]??'')));
+      for(const occurrence of s.appointments.filter(x=>x.series===item.series)){
+        Object.assign(occurrence,changes);
+        if(offset){
+          const shifted=new Date(Date.parse(occurrence.date)+offset);
+          occurrence.date=shifted.toISOString().slice(0,10);
+          if(occurrence.series==='monday-duty' && occurrence.note==='Fast staldvagt hver mandag' && shifted.getUTCDay()!==1){
+            occurrence.note='Fast staldvagt';
+          }
+        }
+      }
+    }else{
+      const movedMondayDuty=item.series==='monday-duty' && item.date!==date &&
+        note==='Fast staldvagt hver mandag' && new Date(date+'T12:00:00').getDay()!==1;
+      Object.assign(item,{type,date,time,note:movedMondayDuty?'Flyttet staldvagt':note,reminder,visibility});
+    }
     setState(s);
     document.getElementById('appointmentEditor').innerHTML='';
     calendarCursor=new Date(date+'T12:00:00');
