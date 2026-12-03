@@ -20,3 +20,63 @@ for(const nightTemp of [-6,-3,0,3,6])for(const dayTemp of [0,3,6,9])for(const we
   cases++;
 }
 console.log(JSON.stringify({cases,needs:counts,unmatched:unmatched.length,samples:unmatched.slice(0,6)},null,2));
+
+// A cool, exposed turnout still needs protection when the night falls outside the colder bracket.
+const exposedTurnoutCases = [
+  { name: 'Seks timers blæst på samme foldtur', startHour: 8, windyHours: 6, expected: 200 },
+  { name: 'Tre timers blæst pr. foldtur', startHour: 8, windyHours: 3, expected: 100 },
+  { name: 'Blæst kun i bokstimerne', startHour: 18, windyHours: 0, expected: 100 },
+];
+for (const scenario of exposedTurnoutCases) {
+  context.scenario = scenario;
+  const result = vm.runInContext(`(() => {
+    setState({...getState(), regime:'winter', shelter:'none', bcs:'under', bcsScore:4.75,
+      coat:'normal', coatSeason:'winter', rainSensitivity:'very_sensitive',
+      coldSensitivity:'sensitive', windSensitivity:'sensitive', rugInBox:'same'});
+    const start = new Date(2026, 10, 28, scenario.startHour);
+    const end = new Date(2026, 10, 29, 15);
+    const rows = [];
+    for (let date = start; date < end; date = new Date(+date + 3600000)) {
+      const hour = date.getHours();
+      const fold = hour >= 8 && hour < 18;
+      const windy = fold ? hour < 8 + scenario.windyHours : true;
+      rows.push({date, temp:fold ? 4 : 3, feels:windy ? -2 : 3, rh:75, dew:0,
+        p:0, rain:0, snow:0, code:0, wind:windy ? 7.3 : 2, gust:windy ? 13.4 : 4, rad:0});
+    }
+    analyseWeatherCore(rows, {start,end}, 'test', null);
+    return {need:document.getElementById('optimalNeed').textContent,
+      choice:document.getElementById('recommendation').textContent};
+  })()`, context);
+  assert.match(result.need, new RegExp(`omkring ${scenario.expected} g`), scenario.name);
+  if (scenario.expected === 200) assert.match(result.choice, /100 g liner · fuld hals på fold/);
+}
+
+const comfortCases = [
+  { comfort:'comfortable', dry:'dry', ageHours:1, dayTemp:6, linerGrams:200, expected:300 },
+  { comfort:'warm', dry:'dry', ageHours:1, dayTemp:6, linerGrams:200, expected:100 },
+  { comfort:'comfortable', dry:'damp', ageHours:1, dayTemp:6, linerGrams:200, expected:100 },
+  { comfort:'comfortable', dry:'dry', ageHours:49, dayTemp:6, linerGrams:200, expected:100 },
+  { comfort:'comfortable', dry:'dry', ageHours:1, dayTemp:10, linerGrams:200, expected:0 },
+  { comfort:'comfortable', dry:'dry', ageHours:1, dayTemp:6, expected:100 },
+];
+for (const scenario of comfortCases) {
+  context.scenario = scenario;
+  const recommendation = vm.runInContext(`(() => {
+    const start = new Date(2026, 11, 3, 7);
+    const end = new Date(2026, 11, 4, 15);
+    const observedAt = +start - scenario.ageHours * 3600000;
+    setState({...getState(), regime:'winter', rugObservations:[
+      {rugId:'ameco100', linerGrams:200, comfort:'comfortable', dry:'dry', observedAt:observedAt-1},
+      {rugId:'ameco100', observedAt, ...scenario}
+    ]});
+    const rows = [];
+    for (let date=start; date<end; date=new Date(+date+3600000)) {
+      const hour=date.getHours();
+      rows.push({date, temp:hour>=8&&hour<18?scenario.dayTemp:3, feels:3, rh:75, dew:0,
+        p:0, rain:0, snow:0, code:0, wind:3, gust:6, rad:0});
+    }
+    analyseWeatherCore(rows,{start,end},'test',null);
+    return document.getElementById('recommendation').textContent;
+  })()`,context);
+  assert.match(recommendation, scenario.expected===300?/AmECO.*200 g liner · uden hals/:scenario.expected===0?/^Intet dækken$/:/uden liner/, JSON.stringify(scenario));
+}
