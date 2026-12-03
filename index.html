@@ -825,7 +825,7 @@ footer{font-size:.7rem;padding:15px 4px}
 </section>
 
 </main>
-<footer>Balina v9.6.17 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.6.18 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -1535,7 +1535,7 @@ function shortReason(reason){
 function matchWardrobeNeed(need){
   if(need.kind==='none')return {ok:true,name:'Intet dækken',config:null,nearest:null};
   if(need.kind==='unknown')return {ok:false,nearest:null};
-  const configs=wardrobeConfigs().filter(c=>!need.rugId||(c.rug.id===need.rugId&&c.liner===need.liner));
+  const configs=wardrobeConfigs().filter(c=>c.grams>=(need.minimumGrams||0) && (!need.rugId||(c.rug.id===need.rugId&&c.liner===need.liner)));
   const neckStrength=c=>c.neckMode==='full'?2:c.neckMode==='half'?1:0;
   const valid=configs.filter(c=>{
     const r=c.rug;
@@ -2413,9 +2413,10 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   // Brug kun det nyeste tjek. Ældre poster uden registreret liner kan ikke fastslå kombinationen.
   const lastObservation=Array.isArray(s.rugObservations)?s.rugObservations.at(-1):null;
   const observationAge=win.start.getTime()-lastObservation?.observedAt;
+  const coolWinterTurnout=reg==='winter' && rec==='Vandtæt 100 g' && outdoor.length &&
+    coldHours7>=4 && warmMax<=8;
   let retainedRug=null;
-  if(reg==='winter' && rec==='Vandtæt 100 g' && outdoor.length && coldHours7>=4 &&
-     warmMax<=8 && heat<=2 && observationAge>=-3600000 && observationAge<=48*3600000 &&
+  if(coolWinterTurnout && heat<=2 && observationAge>=-3600000 && observationAge<=48*3600000 &&
      lastObservation?.comfort==='comfortable' && lastObservation.dry==='dry' &&
      lastObservation.linerGrams>0){
     retainedRug=wardrobeConfigs().find(c=>c.rug.id===lastObservation.rugId &&
@@ -2427,15 +2428,15 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
     }
   }
 
-  const checkBeforeRemovingLiner=reg==='winter' && rec==='Vandtæt 100 g' && outdoor.length &&
-    coldHours7>=4 && warmMax<=8;
+  if(coolWinterTurnout && !retainedRug){
+    rec='Vandtæt 200 g';
+    reason='Flere kølige foldtimer taler for 200 g i alt. Hvis Balina allerede har liner på og føles tilpas, så spørg Ditte, før du skifter.';
+  }
   const changeCheck=document.getElementById('blanketChangeCheck');
-  changeCheck.hidden=!checkBeforeRemovingLiner;
-  changeCheck.textContent=checkBeforeRemovingLiner
-    ? 'Har Balina allerede liner på? Tjek, om hun er behageligt lun og tør, før du tager lineren ud. Er du i tvivl, så spørg Ditte.'
-    : '';
+  changeCheck.hidden=!coolWinterTurnout || Boolean(retainedRug);
+  changeCheck.textContent=changeCheck.hidden?'':'Har Balina allerede en varmere kombination på og er behageligt lun og tør? Spørg Ditte, før du skifter lineren.';
 
-  let confidence=checkBeforeRemovingLiner?3:5;
+  let confidence=5;
   // En enkelt prognose må aldrig præsenteres som et fuldt kontrolleret 5/5-valg.
   if(modelMeta?.singleSource)confidence=Math.min(confidence,3);
   if(modelMeta){
@@ -2467,6 +2468,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   const periodFmt=d=>formatDaDateTime(d,{weekday:'long',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   const goldChoice=rec;
   const need=needFromGoldChoice(goldChoice);
+  if(coolWinterTurnout) need.minimumGrams=200;
   if(retainedRug){
     need.rugId=retainedRug.rug.id;
     need.liner=retainedRug.liner;
@@ -2474,11 +2476,11 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
     need.detail=reason;
   }
   const clippedNeckNeedsCover=clipped.neck>=.5 && (maxWind>=5 || rainTotal>=2 || feelsMin<=7+horseAdj);
-  const fullNeckPreferred=clippedNeckNeedsCover||deepColdGreyNight||coldWetWindNight||summerRainRelevant||(sustainedRain&&(maxWind>=5.5||feelsMin<=6+horseAdj))||coldExposedTurnout||(!retainedRug&&need.target>=200&&feelsMin<=3+horseAdj);
-  const retainedNeckPreferred=retainedRug && (wetHours>0 || windy);
+  const fullNeckPreferred=clippedNeckNeedsCover||deepColdGreyNight||coldWetWindNight||summerRainRelevant||(sustainedRain&&(maxWind>=5.5||feelsMin<=6+horseAdj))||coldExposedTurnout||(!coolWinterTurnout&&need.target>=200&&feelsMin<=3+horseAdj);
+  const winterTurnoutNeckPreferred=coolWinterTurnout && (wetHours>0 || windy);
   // Hals kan give ekstra beskyttelse i regn, uden at grambehovet sættes op.
   const rainNeckPreferred=rainSensitivity==='very_sensitive' && wetHours>=2 && rainTotal>=0.5 && shelter!=='yes' && maxWind>=4;
-  need.neckPreferred=need.kind==='none'?null:(fullNeckPreferred||rainNeckPreferred||retainedNeckPreferred)?'full':need.target<=50?'half':null;
+  need.neckPreferred=need.kind==='none'?null:(fullNeckPreferred||rainNeckPreferred||winterTurnoutNeckPreferred)?'full':need.target<=50?'half':null;
   // Hals er en selvstændig præference, ikke et automatisk krav om flere gram.
   need.neckRequired=null;
   if(need.neckPreferred && !need.label.includes('hals')) need.label += ' · halsbeskyttelse foretrækkes';
