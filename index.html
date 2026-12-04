@@ -826,7 +826,7 @@ footer{font-size:.7rem;padding:15px 4px}
 </section>
 
 </main>
-<footer>Balina v9.6.21 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.6.22 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -1974,7 +1974,7 @@ function renderTransactions(){
   document.getElementById('txTable').innerHTML=list.slice(0,30).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.desc)}</td><td>${esc(x.category)}</td><td class="num">${x.type==='income'?'+':'−'}${fmt(x.amount)}</td><td>${x.automatic?'<span class="small muted">Auto</span>':`<button class="secondary" style="padding:6px 9px" onclick="deleteTx('${x.id}')">Slet</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Ingen nye poster registreret endnu.</td></tr>'
 }
 async function fetchWeather(lat,lon,force=false){
-  const cacheKey='balinaWeatherDualModelV89';
+  const cacheKey='balinaWeatherDualModelV90';
   const now=Date.now();
 
   if(!force){
@@ -1996,7 +1996,7 @@ async function fetchWeather(lat,lon,force=false){
 
   const vars="temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation,rain,snowfall,weather_code,wind_speed_10m,wind_gusts_10m,shortwave_radiation,cloud_cover";
   const base={
-    latitude:lat,longitude:lon,hourly:vars,forecast_days:"3",timezone:"Europe/Copenhagen"
+    latitude:lat,longitude:lon,hourly:vars,daily:"sunrise,sunset",forecast_days:"3",timezone:"Europe/Copenhagen"
   };
 
   function url(model){
@@ -2043,6 +2043,7 @@ async function fetchWeather(lat,lon,force=false){
     if(!primary.length&&!control.length)throw new Error('vejrkilderne mangler brugbare timedata');
     localStorage.setItem(cacheKey,JSON.stringify({
       savedAt:now,
+      daylight:weatherData.find(data=>data?.daily?.sunrise?.length&&data?.daily?.sunset?.length)?.daily,
       primary:primary.map(x=>({...x,date:x.date.toISOString()})),
       control:control.map(x=>({...x,date:x.date.toISOString()}))
     }));
@@ -2787,10 +2788,22 @@ try{ init(); }catch(e){
 </script>
 
 <script>
-/* Visual enhancement only. This does not alter the blanket algorithm. */
+const quarterLocalClock = new Intl.DateTimeFormat('sv-SE', {
+ timeZone:'Europe/Copenhagen', year:'numeric', month:'2-digit', day:'2-digit',
+ hour:'2-digit', minute:'2-digit', hourCycle:'h23'
+});
+function quarterLowDaylight(daylight,now){
+ const [day,clock]=quarterLocalClock.format(now).split(' ');
+ const index=daylight?.time?.indexOf(day)??-1;
+ const sunrise=daylight?.sunrise?.[index],sunset=daylight?.sunset?.[index];
+ if(!sunrise||!sunset)return false;
+ const minutes=time=>Number(time.slice(0,2))*60+Number(time.slice(3,5));
+ const current=minutes(clock);
+ return current<minutes(sunrise.slice(11))||current>=minutes(sunset.slice(11))-60;
+}
 function quarterWeatherSummary(){
  try{
-  const cache=JSON.parse(localStorage.getItem('balinaWeatherDualModelV89')||'null');
+  const cache=JSON.parse(localStorage.getItem('balinaWeatherDualModelV90')||'null');
   if(!cache?.savedAt || Date.now()-cache.savedAt>60*60*1000)return null;
   const rows=cache.primary?.length?cache.primary:cache.control;
   if(!rows?.length)return null;
@@ -2802,7 +2815,8 @@ function quarterWeatherSummary(){
    temp:Math.min(...upcoming.map(x=>Number(x.temp)).filter(Number.isFinite)),
    rain:upcoming.some(x=>Number(x.p)>0.15||Number(x.rain)>0.15||Number(x.snow)>0.1),
    wind:Math.max(...upcoming.map(x=>Number(x.gust)||0)),
-   fog:upcoming.some(x=>x.code===45||x.code===48)
+   fog:upcoming.some(x=>x.code===45||x.code===48),
+   lowDaylight:quarterLowDaylight(cache.daylight,now)
   };
  }catch(e){return null;}
 }
@@ -2812,6 +2826,7 @@ function quarterSuggestion(activity,weather,localFog=false){
  const cold=weather.temp<=5,veryCold=weather.temp<=0,wet=weather.rain,windy=weather.wind>=8;
  if(activity==='trail'){
   if(weather.fog)return {choice:'fleece',why:'Der er tåge i vejrudsigten. Vælg Balinas refleksskridttæppe med fleecefor for bedre synlighed på skovturen.'};
+  if(weather.lowDaylight)return {choice:'fleece',why:'Solen går snart ned, eller det er allerede mørkt. Vælg Balinas refleksskridttæppe med fleecefor for bedre synlighed på skovturen.'};
   if(wet||windy)return {choice:'rain',why:'Skovtur med nedbør eller kraftige vindstød: prioritér vejrbeskyttelse. Kontrollér, at ridedækkenet ikke gør Balina for varm.'};
   if(cold)return {choice:'wool',why:'Kølig skovtur: uld over bagparten ved skridt og afskridtning; tag det af ved behov.'};
   return {choice:'none',why:'Mildt og tørt vejr: intet skridttæppe som udgangspunkt.'};
@@ -2844,6 +2859,7 @@ function updateQuarterRug(){
  const ride=document.getElementById('quarterRide');
  if(!ride)return;
  ride.addEventListener('change',updateQuarterRug);
+ setInterval(updateQuarterRug,60*1000);
  document.getElementById('quarterLocalFog').addEventListener('change',updateQuarterRug);
  updateQuarterRug();
  const weatherStatus=document.getElementById('weatherStatus');
