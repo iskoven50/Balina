@@ -2800,7 +2800,8 @@ function quarterWeatherSummary(){
   return {
    temp:Math.min(...upcoming.map(x=>Number(x.temp)).filter(Number.isFinite)),
    rain:upcoming.some(x=>Number(x.p)>0.15||Number(x.rain)>0.15||Number(x.snow)>0.1),
-   wind:Math.max(...upcoming.map(x=>Number(x.gust)||0))
+   wind:Math.max(...upcoming.map(x=>Number(x.gust)||0)),
+   fog:upcoming.some(x=>x.code===45||x.code===48)
   };
  }catch(e){return null;}
 }
@@ -2808,6 +2809,7 @@ function quarterSuggestion(activity,weather){
  if(!weather)return {choice:null,why:'Opdater vejret for en vejrafhængig anbefaling. Indtil da skal tæppet vurderes manuelt.'};
  const cold=weather.temp<=5,veryCold=weather.temp<=0,wet=weather.rain,windy=weather.wind>=8;
  if(activity==='trail'){
+  if(weather.fog)return {choice:'fleece',why:'Der er tåge i vejrudsigten. Vælg Balinas refleksskridttæppe med fleecefor for bedre synlighed på skovturen.'};
   if(wet||windy)return {choice:'rain',why:'Skovtur med nedbør eller kraftige vindstød: prioritér vejrbeskyttelse. Kontrollér, at ridedækkenet ikke gør Balina for varm.'};
   if(cold)return {choice:'wool',why:'Kølig skovtur: uld over bagparten ved skridt og afskridtning; tag det af ved behov.'};
   return {choice:'none',why:'Mildt og tørt vejr: intet skridttæppe som udgangspunkt.'};
