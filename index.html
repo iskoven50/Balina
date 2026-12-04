@@ -557,6 +557,7 @@ footer{font-size:.7rem;padding:15px 4px}
  <p class="small muted">Vælg rideturens aktivitet, så foreslår Dækkenvagten et skridttæppe ud fra vejret. Tjek altid, om Balina er varm eller svedig.</p>
  <label for="quarterRide">Aktivitet
  <select id="quarterRide"><option value="trail">Skovtur</option><option value="dressage">Dressur</option><option value="jumping">Spring</option></select></label>
+ <div id="quarterLocalFogField"><label for="quarterLocalFog" style="flex-direction:row;align-items:center"><input type="checkbox" id="quarterLocalFog" style="width:auto;min-height:0"> Tåge eller dårlig sigt lige nu</label></div>
  <div class="quarter-recommendation" aria-live="polite"><span class="quarter-eyebrow">ANBEFALING TIL RIDETUREN</span><strong id="quarterRugTitle">Afventer vejrdata</strong><p id="quarterRugResult" class="small">Beregner anbefaling…</p></div>
  <h4 class="quarter-gallery-title">Balinas skridttæpper</h4>
  <p class="small muted">Se hele Balina med de forskellige skridttæpper. Det anbefalede valg er fremhævet. Billederne er illustrationer.</p>
@@ -825,7 +826,7 @@ footer{font-size:.7rem;padding:15px 4px}
 </section>
 
 </main>
-<footer>Balina v9.6.20 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.6.21 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -2805,7 +2806,8 @@ function quarterWeatherSummary(){
   };
  }catch(e){return null;}
 }
-function quarterSuggestion(activity,weather){
+function quarterSuggestion(activity,weather,localFog=false){
+ if(activity==='trail'&&localFog)return {choice:'fleece',why:'Ved tåge eller dårlig sigt giver Balinas refleksskridttæppe med fleecefor bedre synlighed på skovturen.'};
  if(!weather)return {choice:null,why:'Opdater vejret for en vejrafhængig anbefaling. Indtil da skal tæppet vurderes manuelt.'};
  const cold=weather.temp<=5,veryCold=weather.temp<=0,wet=weather.rain,windy=weather.wind>=8;
  if(activity==='trail'){
@@ -2826,7 +2828,8 @@ function updateQuarterRug(){
  const result=document.getElementById('quarterRugResult'),title=document.getElementById('quarterRugTitle');
  if(!ride||!result||!title)return;
  const labels={wool:'Uld – kun bagpart',fleece:'Refleksskridttæppe med fleecefor – kun bagparten',rain:'Vandafvisende ridedækken',none:'Intet skridttæppe'};
- const suggestion=quarterSuggestion(ride.value,quarterWeatherSummary());
+ document.getElementById('quarterLocalFogField').hidden=ride.value!=='trail';
+ const suggestion=quarterSuggestion(ride.value,quarterWeatherSummary(),document.getElementById('quarterLocalFog').checked);
  const active=suggestion.choice;
  title.textContent=active?labels[active]:'Ingen sikker anbefaling endnu';
  document.querySelectorAll('.quarter-card').forEach(card=>{
@@ -2841,6 +2844,7 @@ function updateQuarterRug(){
  const ride=document.getElementById('quarterRide');
  if(!ride)return;
  ride.addEventListener('change',updateQuarterRug);
+ document.getElementById('quarterLocalFog').addEventListener('change',updateQuarterRug);
  updateQuarterRug();
  const weatherStatus=document.getElementById('weatherStatus');
  if(weatherStatus)new MutationObserver(updateQuarterRug).observe(weatherStatus,{childList:true,subtree:true,characterData:true});
