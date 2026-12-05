@@ -23,9 +23,9 @@ console.log(JSON.stringify({cases,needs:counts,unmatched:unmatched.length,sample
 
 // A cool, exposed turnout still needs protection when the night falls outside the colder bracket.
 const exposedTurnoutCases = [
-  { name: 'Seks timers blæst på samme foldtur', startHour: 8, windyHours: 6, expected: 200 },
-  { name: 'Tre timers blæst pr. foldtur', startHour: 8, windyHours: 3, expected: 200 },
-  { name: 'Blæst kun i bokstimerne', startHour: 18, windyHours: 0, expected: 200 },
+  { name: 'Seks timers blæst på samme foldtur', startHour: 8, windyHours: 6 },
+  { name: 'Tre timers blæst pr. foldtur', startHour: 8, windyHours: 3 },
+  { name: 'Blæst kun i bokstimerne', startHour: 18, windyHours: 0 },
 ];
 for (const scenario of exposedTurnoutCases) {
   context.scenario = scenario;
@@ -47,18 +47,21 @@ for (const scenario of exposedTurnoutCases) {
     return {need:document.getElementById('optimalNeed').textContent,
       choice:document.getElementById('recommendation').textContent};
   })()`, context);
-  assert.match(result.need, new RegExp(`omkring ${scenario.expected} g`), scenario.name);
-  if (scenario.windyHours === 6) assert.match(result.choice, /100 g liner · fuld hals på fold/);
+  assert.match(result.need, /^Behold 300 g, hvis/, scenario.name);
+  if (scenario.windyHours === 6) assert.match(result.choice, /200 g liner · fuld hals på fold/);
 }
 
 const comfortCases = [
   { comfort:'comfortable', dry:'dry', ageHours:1, dayTemp:6, linerGrams:200, expected:300 },
   { comfort:'warm', dry:'dry', ageHours:1, dayTemp:6, linerGrams:200, expected:200 },
   { comfort:'comfortable', dry:'damp', ageHours:1, dayTemp:6, linerGrams:200, expected:200 },
-  { comfort:'comfortable', dry:'dry', ageHours:49, dayTemp:6, linerGrams:200, expected:200 },
+  { comfort:'comfortable', dry:'dry', ageHours:49, dayTemp:6, linerGrams:200, expected:'conditional' },
   { comfort:'comfortable', dry:'dry', ageHours:1, dayTemp:10, linerGrams:200, expected:0 },
   { comfort:'comfortable', dry:'dry', ageHours:1, dayTemp:6, expected:200 },
-  { noHistory:true, ageHours:1, dayTemp:6, expected:200 },
+  { noHistory:true, ageHours:1, dayTemp:6, expected:'conditional' },
+  { noHistory:true, ageHours:1, dayTemp:6, nightTemp:6, expected:200 },
+  { noHistory:true, ageHours:1, dayTemp:6, bcsScore:5, expected:200 },
+  { noHistory:true, ageHours:1, dayTemp:6, rain:true, expected:'conditional' },
   { noHistory:true, noLiner:true, ageHours:1, dayTemp:6, expected:null },
 ];
 for (const scenario of comfortCases) {
@@ -67,7 +70,7 @@ for (const scenario of comfortCases) {
     const start = new Date(2026, 11, 3, 7);
     const end = new Date(2026, 11, 4, 15);
     const observedAt = +start - scenario.ageHours * 3600000;
-    setState({...getState(), regime:'winter', rugObservations:scenario.noHistory?[]:[
+    setState({...getState(), regime:'winter', bcsScore:scenario.bcsScore??4.75, rugObservations:scenario.noHistory?[]:[
       {rugId:'ameco100', linerGrams:200, comfort:'comfortable', dry:'dry', observedAt:observedAt-1},
       {rugId:'ameco100', observedAt, ...scenario}
     ]});
@@ -75,11 +78,20 @@ for (const scenario of comfortCases) {
     const rows = [];
     for (let date=start; date<end; date=new Date(+date+3600000)) {
       const hour=date.getHours();
-      rows.push({date, temp:hour>=8&&hour<18?scenario.dayTemp:3, feels:3, rh:75, dew:0,
-        p:0, rain:0, snow:0, code:0, wind:3, gust:6, rad:0});
+      const fold=hour>=8&&hour<18;
+      const rain=fold&&scenario.rain?0.1:0;
+      rows.push({date, temp:fold?scenario.dayTemp:(scenario.nightTemp??3), feels:3, rh:75, dew:0,
+        p:rain, rain, snow:0, code:0, wind:3, gust:6, rad:0});
     }
     analyseWeatherCore(rows,{start,end},'test',null);
-    return document.getElementById('recommendation').textContent;
+    return {choice:document.getElementById('recommendation').textContent,
+      note:document.getElementById('blanketChangeCheck').textContent};
   })()`,context);
-  assert.match(recommendation, scenario.expected===null?/Ingen konkret anbefaling/:scenario.expected===300?/AmECO.*200 g liner · uden hals/:scenario.expected===0?/^Intet dækken$/:/100 g liner/, JSON.stringify(scenario));
+  const expected=scenario.expected;
+  assert.match(recommendation.choice, expected===null?/Ingen konkret anbefaling/:
+    expected==='conditional'?/^Behold 300 g, hvis hun har det på og er lun og tør.*AmECO.*200 g liner/:
+    expected===300?/^Behold 300 g.*AmECO.*200 g liner · uden hals/:
+    expected===0?/^Intet dækken$/:/100 g liner/, JSON.stringify(scenario));
+  if(expected==='conditional')assert.match(recommendation.note,/100 g liner.*200 g i alt/);
+  if(scenario.rain)assert.match(recommendation.choice,/fuld hals på fold/);
 }

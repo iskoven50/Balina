@@ -826,7 +826,7 @@ footer{font-size:.7rem;padding:15px 4px}
 </section>
 
 </main>
-<footer>Balina v9.6.22 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.6.23 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -2460,10 +2460,16 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   // Brug kun det nyeste tjek. Ældre poster uden registreret liner kan ikke fastslå kombinationen.
   const lastObservation=Array.isArray(s.rugObservations)?s.rugObservations.at(-1):null;
   const observationAge=win.start.getTime()-lastObservation?.observedAt;
+  const recentObservation=observationAge>=-3600000 && observationAge<=48*3600000;
+  const leanHorse=bcsScore!==null ? bcsScore<5 : s.bcs==='under';
+  const coldNightAndCoolTurnout=boxNightRelevant && (s.stableClimate||'balina')!=='warm' &&
+    leanHorse && nightColdHours5>=3 && outdoor.length>0 && coldHours7>=4 && warmMax<=8 && heat<=2;
   const coolWinterTurnout=reg==='winter' && rec==='Vandtæt 100 g' && outdoor.length &&
     coldHours7>=4 && warmMax<=8;
   let retainedRug=null;
-  if(coolWinterTurnout && heat<=2 && observationAge>=-3600000 && observationAge<=48*3600000 &&
+  const canKeepObservedRug=coolWinterTurnout ||
+    (coldNightAndCoolTurnout && rec==='Vandtæt 200 g' && lastObservation?.linerGrams===200);
+  if(canKeepObservedRug && heat<=2 && recentObservation &&
      lastObservation?.comfort==='comfortable' && lastObservation.dry==='dry' &&
      lastObservation.linerGrams>0){
     retainedRug=wardrobeConfigs().find(c=>c.rug.id===lastObservation.rugId &&
@@ -2471,7 +2477,9 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
       c.rug.waterproof==='yes' && c.rug.waterproofCondition!=='no' && c.rug.fit!=='caution');
     if(retainedRug){
       rec=`Vandtæt ${retainedRug.grams} g`;
-      reason=`Behold ${retainedRug.grams} g: Balina var behageligt lun og tør i kombinationen, og foldperioden forbliver kølig.`;
+      reason=coldNightAndCoolTurnout && retainedRug.grams===300
+        ?'Balina var behageligt lun og tør med 300 g. Hun er slank, og flere kolde timer i den uisolerede stald efterfølges af kølige foldtimer.'
+        :`Balina var behageligt lun og tør med ${retainedRug.grams} g, og foldperioden forbliver kølig.`;
     }
   }
 
@@ -2562,12 +2570,30 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
         :'Beregnet mellembehov 250 g: 200 g er et lettere nabotrin. Kontrollér, at Balina er behageligt lun og tør; øg ikke automatisk til 400 g.';
     }
   }
+  // Uden en frisk efterkontrol skal den, der står med Balina, bekræfte sættet og komforten.
+  const conditionalMatch=coldNightAndCoolTurnout && !recentObservation && !retainedRug &&
+    need.target===200 && wardrobeMatch.config?.grams===200 && matchWardrobeNeed({
+      ...needFromGoldChoice('Vandtæt 300 g'), minimumGrams:300, neckPreferred:need.neckPreferred,
+      rugId:wardrobeMatch.config.rug.id, liner:200
+    });
+  const keepIfComfortable=conditionalMatch && conditionalMatch.ok;
+  if(keepIfComfortable){
+    need.label='Behold 300 g, hvis Balina allerede har det på og er tilpas';
+    need.detail='Balinas lave huld, flere kolde timer i den uisolerede stald og den kølige foldperiode taler for at beholde 300 g, hvis hun er lun og tør.';
+    changeCheck.hidden=false;
+    changeCheck.textContent=`Hvis hun allerede er tilpas med 200 g, kan hun blive i det. Vejrvalget er ${wardrobeMatch.name.replace('fuld hals på','fuld hals på fold')} (200 g i alt). Er hun svedig eller kold, så tjek hende før et skift.`;
+    reason=need.detail;
+    confidence=Math.min(confidence,3);
+  }
   const optimalEl=document.getElementById('optimalNeed'); if(optimalEl)optimalEl.textContent=need.label;
   const optimalReason=document.getElementById('optimalNeedReason'); if(optimalReason)optimalReason.textContent=need.detail;
   let displayedRec='';
   if(wardrobeMatch.ok){
-    displayedRec=wardrobeMatch.name;
-    if(reg==='winter' && outdoor.length && wardrobeMatch.config?.neckMode==='full'){
+    const displayedMatch=keepIfComfortable ? conditionalMatch : wardrobeMatch;
+    displayedRec=displayedMatch.name;
+    if(keepIfComfortable)displayedRec=`Behold 300 g, hvis hun har det på og er lun og tør · ${displayedRec}`;
+    else if(retainedRug)displayedRec=`Behold ${retainedRug.grams} g · ${displayedRec}`;
+    if(reg==='winter' && outdoor.length && displayedMatch.config?.neckMode==='full'){
       displayedRec=displayedRec.replace('fuld hals på','fuld hals på fold');
       if(night.length && (s.rugInBox||'same')==='same' && (s.stableClimate||'balina')!=='cold_draft'){
         reason+=' I den tørre, trækfri boks kan halsen tages af.';
