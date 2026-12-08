@@ -66,6 +66,30 @@
 
   function createTrainingPlanner(chapterSelect, includeTrot, transcript, playbackRate, refreshPlayback) {
     const exercises = [
+      {id: 'turn', name: 'Drej hesten i skridt', cues: [
+        ['Vælg en bred, fri strækning. Kig mod venstre, hvor du vil hen, og lad skuldrene følge. Vis Balina vejen med venstre hånd, og hold en blød kontakt på højre tøjle. Rid ligeud igen.', 35],
+        ['Prøv mod højre. Se først, hvor du vil hen. Bed om en rolig bue med højre hånd, og lad venstre hånd følge og støtte. Mærk, om skridten beholder den samme rytme.', 35],
+      ]},
+      {id: 'circles', name: 'Stor volte og ligeud', arena: true, cues: [
+        ['Rid en stor volte til venstre. Kig et stykke foran dig på volten. Lad Balina følge buen omkring venstre ben, og rid lige frem, når du er tilbage på sporet.', 40],
+        ['Prøv en lige så stor volte til højre. Mærk, om du kan holde takt og størrelse på buen uden at trække med indvendige hånd.', 40],
+      ]},
+      {id: 'walkTrot', name: 'Skridt – trav – skridt', cues: [
+        ['Find god plads og fast underlag. Rid en aktiv skridt. Bed om nogle rolige travtrin, find takten i letridningen, og gå tilbage til skridt, mens Balina stadig er i balance.', 40],
+        ['Prøv endnu en overgang. Sørg for, at skridten har fundet takten, før du beder om trav igen. Giv efter, så snart Balina svarer.', 40],
+      ]},
+      {id: 'risingTrot', name: 'Letridning og skift af diagonal', arena: true, cues: [
+        ['Rid frem i en rolig trav. Mærk, hvordan du løfter dig i takt med bevægelsen. Find den udvendige skulders rytme med et kort blik, og se frem igen.', 35],
+        ['Skift volte. Bliv nede én takt ekstra for at skifte diagonal, og find den nye rytme. Gå tilbage i skridt, når du har mærket, at takten er jævn.', 40],
+      ]},
+      {id: 'canterDepart', name: 'Galopanspring fra trav', arena: true, cues: [
+        ['Når Balina er varm, så find en rolig, aktiv trav på venstre hånd. Giv plads med venstre hånd, behold venstre ben ved gjorden, og før højre ben lidt tilbage. Bed om venstre galop. Rid nogle rolige spring, og gå tilbage i trav og skridt.', 55],
+        ['Når der er ro igen, så prøv på højre hånd. Højre ben bliver ved gjorden, venstre ben kommer lidt tilbage, og du bliver siddende midt over Balina. Rid tilbage i trav og skridt i dit eget tempo.', 55],
+      ]},
+      {id: 'walkCanter', name: 'Galopanspring fra skridt', arena: true, advanced: true, cues: [
+        ['Find en aktiv, afspændt skridt på venstre hånd. Behold venstre schenkel ved gjorden, før højre schenkel lidt tilbage, og bed roligt om venstre galop. Rid videre i nogle få spring, og gå ned via trav, hvis det giver en bedre overgang.', 55],
+        ['Prøv fra skridt på højre hånd, når Balina er klar. Højre ben bliver ved gjorden, mens venstre ben går lidt tilbage. Giv efter, når hun springer an. Kom roligt tilbage i skridt og ros hende.', 55],
+      ]},
       {id: 'seat', name: 'Rytterens balance i skridt', cues: [
         ['Mærk, hvordan sadlen bevæger sig under dig. Kig frem, og lad knæene være bløde, så dit bækken kan følge skridten.', 40],
         ['Tjek, om begge fødder hviler lige i bøjlerne. Giv slip i lårene, og mærk, om du kan sidde lige blødt til begge sider.', 35],
@@ -102,6 +126,22 @@
         ['Find en kort diagonal mod højre. Behold en let højrebøjning omkring højre schenkel. Venstre schenkel beder bagparten følge med. Lad forparten føre lidt, og ret ligeud efter nogle få skridt.', 45],
         ['Prøv på en kort diagonal til venstre. Bøj omkring venstre schenkel, og lad højre schenkel føre bagparten med. Rid lige frem igen, så snart du har et par gode skridt.', 45],
       ]},
+      {id: 'shoulderFore', name: 'Skulder-for i skridt', arena: true, cues: [
+        ['Rid på venstre hånd. Før Balinas skuldre ganske lidt ind fra sporet. Behold skridtrytmen og en let støtte på højre tøjle. Rid ligeud igen efter nogle få skridt.', 35],
+        ['Prøv på højre hånd. Hold vinklen lille. Mærk, om højre bagben kan træde frem under kroppen, mens Balina bliver ved med at søge frem.', 35],
+      ]},
+      {id: 'haunchesIn', name: 'Travers langs langsiden', arena: true, advanced: true, cues: [
+        ['Rid på venstre hånd. Hold forparten på sporet, og bed ganske let med højre ben bag gjorden, så bagparten kommer lidt indenfor. Behold bøjningen til venstre. Ret ligeud efter nogle få skridt.', 40],
+        ['Prøv på højre hånd. Forparten bliver på sporet, mens venstre ben beder bagparten lidt ind. Bevar en rolig skridt, og ret ligeud og ros.', 40],
+      ]},
+      {id: 'simpleChange', name: 'Simpelt galopskift via skridt', arena: true, advanced: true, cues: [
+        ['I en rolig venstre galop forbereder du en overgang til skridt. Når Balina skridter afslappet, så skift hjælperne og bed om højre galop. Brug den tid, I har brug for i skridten.', 60],
+        ['Prøv den anden vej, hvis overgangen føles rolig. Fra højre galop til skridt, og derefter anspring til venstre. Rid ud af øvelsen og giv en skridtpause.', 60],
+      ]},
+      {id: 'canterTempo', name: 'Temposkift i galop', arena: true, advanced: true, cues: [
+        ['Find en god, rolig grundgalop. På en lige strækning kan du bede om lidt større spring. Vend roligt tilbage til grundgaloppen, mens takten stadig er jævn.', 45],
+        ['Gentag på den anden volte. Prøv nogle få større spring, og find tilbage til grundgaloppen med en rolig udånding. Gå ned i skridt og giv Balina en pause.', 45],
+      ]},
       {id: 'counterCanter', name: 'Kontragalop', arena: true, advanced: true, cues: [
         ['Når Balina er varm og i balance, så prøv en flad bue i højre galop. Behold galophjælperne, og hold buen så stor, at rytmen bliver ved med at være jævn. Gå tilbage til trav og skridt i dit eget tempo.', 55],
         ['Når I er klar, så prøv en flad bue i venstre galop. Sid roligt, og behold venstre galop gennem buen. Rid ud af øvelsen og ned i skridt, mens balancen stadig er god.', 55],
@@ -127,7 +167,7 @@
     const chapterLabel = chapterSelect.parentElement;
     const trotLabel = includeTrot.parentElement;
     const modeLabel = document.createElement('label');
-    modeLabel.innerHTML = 'Træningspas <select><option value="trail">Dressur i skoven</option><option value="custom">Sammensæt dit eget pas</option></select>';
+    modeLabel.innerHTML = 'Træningspas <select><option value="trail">Dressur i skoven</option><option value="single">Øv én ting</option><option value="custom">Sammensæt dit eget pas</option></select>';
     chapterLabel.before(modeLabel);
     const mode = modeLabel.querySelector('select');
     const panel = document.createElement('div');
@@ -136,6 +176,12 @@
       <label>Hvor rider du?
         <select data-ride-field="place"><option value="trail">I skoven</option><option value="arena">På bane eller i ridehus</option></select>
       </label>
+      <div data-ride-field="singleControls" hidden>
+        <label>Vælg én øvelse <select data-ride-field="singleExercise"></select></label>
+        <label>Gentagelser <select data-ride-field="singleRepetitions"></select></label>
+        <p class="small muted">Start, når I er klar til øvelsen. Du kan sætte lydguiden på pause undervejs.</p>
+      </div>
+      <div data-ride-field="customSelection">
       <label>Træningsfokus <select data-ride-field="focus"><option value="">Jeg vælger selv</option></select></label>
       <p class="small muted">Vælg øvelser i den rækkefølge, du vil ride dem. Et fokus vælger et forslag, du selv kan tilpasse.</p>
       <fieldset style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;min-width:0">
@@ -143,13 +189,16 @@
         <div data-ride-field="options"></div>
         <p class="small muted">Én gentagelse går gennem hele øvelsen, inklusive begge sider, hvor det er relevant.</p>
       </fieldset>
+      </div>
       <label>Skridtpause mellem øvelser og gentagelser
         <select data-ride-field="interval"><option value="15">15 sek.</option><option value="30" selected>30 sek.</option><option value="45">45 sek.</option><option value="60">60 sek.</option><option value="90">90 sek.</option></select>
       </label>
+      <div data-ride-field="durationControls">
       <label>Ønsket samlet varighed i minutter
         <input data-ride-field="duration" type="number" min="8" max="90" step="1" inputmode="numeric" placeholder="Automatisk ud fra øvelserne">
       </label>
       <p class="small muted">Ved valgt varighed lægger appen ekstra rolig skridt ind. Oplæsningshastigheden kan flytte den samlede tid lidt.</p>
+      </div>
       <p data-ride-field="estimate" class="small" role="status"></p>
       <ol data-ride-field="order" class="small"></ol>`;
     trotLabel.after(panel);
@@ -164,6 +213,29 @@
     transcript.after(practiceTranscript);
     const selected = new Map();
     const exerciseControls = new Map();
+    const singleGroups = [
+      ['Grundridning', ['turn', 'circles', 'walkTrot', 'risingTrot', 'seat', 'hands', 'halt', 'tempo', 'bends', 'poles']],
+      ['Schenkelvigning og sidebevægelser', ['legYield', 'shoulderFore', 'shoulderIn', 'haunchesIn', 'halfPass']],
+      ['Galoparbejde', ['canterDepart', 'walkCanter', 'canterTempo', 'simpleChange', 'counterCanter', 'changes']],
+    ];
+    const availableAtVenue = exercise => !exercise.arena || fields.place.value === 'arena';
+
+    function listSingleExercises() {
+      const current = fields.singleExercise.value;
+      fields.singleExercise.replaceChildren(new Option('Vælg en øvelse', ''));
+      for (const [label, ids] of singleGroups) {
+        const group = document.createElement('optgroup');
+        group.label = label;
+        for (const id of ids) {
+          const exercise = exercises.find(item => item.id === id);
+          if (availableAtVenue(exercise)) group.append(new Option(exercise.name, id));
+        }
+        if (group.childElementCount) fields.singleExercise.append(group);
+      }
+      const previous = exercises.find(exercise => exercise.id === current);
+      if (previous && availableAtVenue(previous)) fields.singleExercise.value = current;
+    }
+    for (let count = 1; count <= 4; count++) fields.singleRepetitions.add(new Option(count + ' ×', count));
     for (const [label, ids] of focusOptions) fields.focus.add(new Option(label, ids.join(',')));
     for (const exercise of exercises) {
       const row = document.createElement('div');
@@ -194,16 +266,19 @@
     }
 
     function buildPlan() {
-      if (!selected.size) return {message: 'Vælg et fokus eller mindst én øvelse.'};
-      const hasAdvanced = exercises.some(exercise => exercise.advanced && selected.has(exercise.id));
-      const cues = [
+      const single = mode.value === 'single';
+      const selection = single ? new Map(fields.singleExercise.value
+        ? [[fields.singleExercise.value, Number(fields.singleRepetitions.value)]] : []) : selected;
+      if (!selection.size) return {message: single ? 'Vælg en øvelse for at starte.' : 'Vælg et fokus eller mindst én øvelse.'};
+      const hasAdvanced = exercises.some(exercise => exercise.advanced && selection.has(exercise.id));
+      const cues = single ? [] : [
         {title: 'Opvarmning', words: 'Start i en frisk, rolig skridt. Giv Balina lidt længere tøjle, kig frem, og pust ud. Mærk, om du sidder over midten med bløde knæ og hænder. Lad hende varme op i sit eget tempo.', seconds: 210, flexible: true},
       ];
-      if (hasAdvanced) cues.push({
+      if (hasAdvanced && !single) cues.push({
         title: 'Opvarmning inden galop', seconds: 210, flexible: true,
         words: 'Brug de næste minutter til let trav på begge volter og lidt almindelig galop, hvis Balina er klar. Vælg et roligt tempo. Hvis hun stadig har brug for at blive varm, så sæt lydpasset på pause, til I er klar.',
       });
-      const rounds = [...selected].flatMap(([id, repetitions]) => {
+      const rounds = [...selection].flatMap(([id, repetitions]) => {
         const exercise = exercises.find(item => item.id === id);
         return Array.from({length: repetitions}, (_, index) => ({exercise, repeat: index > 0}));
       });
@@ -216,13 +291,16 @@
           seconds: Number(fields.interval.value),
         });
       });
-      cues.push(
+      if (single) {
+        cues.push({title: 'Afslutning', words: 'Rid roligt videre i skridt, og ros Balina. Øvelsen er slut.', seconds: 0});
+      } else cues.push(
         {title: 'Afskridtning', words: 'Giv Balina længere tøjle, og lad hende skridte roligt videre. Mærk, om dine skuldre og hænder er blevet blødere undervejs.', seconds: 125, flexible: true},
         {title: 'Afskridtning', words: 'Tak for i dag. Ros Balina, og skridt videre, så længe I har brug for.', seconds: 0},
       );
       const wordsPerSecond = 2.25 * playbackRate() / 0.94;
       const baseline = spaceInstructions(cues).reduce((total, cue) =>
         total + cue.seconds + cue.words.split(/\s+/).length / wordsPerSecond, 0);
+      if (single) return {cues, message: `Ca. ${Math.max(1, Math.round(baseline / 60))} min. · ${rounds.length} × ${rounds[0].exercise.name}`};
       if (fields.duration.validity.badInput || !fields.duration.validity.valid) {
         return {message: 'Skriv et helt antal minutter mellem 8 og 90.'};
       }
@@ -244,7 +322,7 @@
     function renderPlan() {
       for (const exercise of exercises) {
         const {row, checkbox, repetitions} = exerciseControls.get(exercise.id);
-        const available = !exercise.arena || fields.place.value === 'arena';
+        const available = availableAtVenue(exercise);
         row.style.display = available ? 'grid' : 'none';
         if (!available) selected.delete(exercise.id);
         checkbox.checked = selected.has(exercise.id);
@@ -263,7 +341,7 @@
         paragraph.textContent = cue.words + (cue.seconds ? ` (${cue.seconds} sek. før næste instruktion)` : '');
         return paragraph;
       }));
-      practiceTranscript.hidden = mode.value !== 'custom' || !plan.cues;
+      practiceTranscript.hidden = mode.value === 'trail' || !plan.cues;
     }
 
     function applyFocus(keepRepetitions = false) {
@@ -274,15 +352,20 @@
       }
     }
     function syncMode() {
-      const custom = mode.value === 'custom';
-      panel.hidden = !custom;
-      chapterLabel.style.display = custom ? 'none' : '';
-      trotLabel.style.display = custom ? 'none' : 'flex';
-      transcript.hidden = custom;
-      title.textContent = custom ? 'Dit træningspas' : 'Dressur i skoven';
-      description.textContent = custom
-        ? 'Vælg øvelser og lyt til dit guidede pas. Hav appen åben under oplæsningen.'
-        : trailDescription;
+      const trail = mode.value === 'trail';
+      const single = mode.value === 'single';
+      panel.hidden = trail;
+      chapterLabel.style.display = trail ? '' : 'none';
+      trotLabel.style.display = trail ? 'flex' : 'none';
+      transcript.hidden = !trail;
+      fields.singleControls.hidden = !single;
+      fields.customSelection.hidden = single;
+      fields.durationControls.hidden = single;
+      fields.order.hidden = single;
+      title.textContent = trail ? 'Dressur i skoven' : single ? 'Øv én ting' : 'Dit træningspas';
+      description.textContent = trail ? trailDescription
+        : single ? 'Vælg en enkelt øvelse og få den læst op med øvepauser. Hav appen åben under oplæsningen.'
+        : 'Vælg øvelser og lyt til dit guidede pas. Hav appen åben under oplæsningen.';
     }
     function updatePlan() {
       renderPlan();
@@ -290,12 +373,15 @@
     }
     fields.duration.addEventListener('input', updatePlan);
     fields.interval.addEventListener('change', updatePlan);
+    fields.singleExercise.addEventListener('change', updatePlan);
+    fields.singleRepetitions.addEventListener('change', updatePlan);
     fields.focus.addEventListener('change', () => {
       applyFocus();
       renderPlan();
       refreshPlayback();
     });
     fields.place.addEventListener('change', () => {
+      listSingleExercises();
       if (fields.focus.value) applyFocus(true);
       renderPlan();
       refreshPlayback();
@@ -306,10 +392,11 @@
       renderPlan();
       refreshPlayback();
     });
+    listSingleExercises();
     syncMode();
     renderPlan();
     return {
-      isCustom: () => mode.value === 'custom',
+      usesPlanner: () => mode.value !== 'trail',
       cues: () => plan.cues,
       refresh: renderPlan,
       lock(locked) {
@@ -451,7 +538,7 @@
   });
 
   function updateControls() {
-    play.disabled = running || (!queue.length && planner.isCustom() && !planner.cues());
+    play.disabled = running || (!queue.length && planner.usesPlanner() && !planner.cues());
     play.textContent = queue.length ? 'Fortsæt' : 'Start lydpas';
     pause.disabled = !running;
     stop.disabled = !queue.length;
@@ -533,7 +620,7 @@
 
   play.addEventListener('click', () => {
     if (!queue.length) {
-      const cues = planner.isCustom() ? planner.cues() : chapters.slice(Number(chapterSelect.value)).flatMap(([title, cues]) =>
+      const cues = planner.usesPlanner() ? planner.cues() : chapters.slice(Number(chapterSelect.value)).flatMap(([title, cues]) =>
         cues.filter(([, , trot]) => !trot || includeTrot.checked)
           .map(([words, seconds]) => ({title, words, seconds})));
       queue = spaceInstructions(cues);
