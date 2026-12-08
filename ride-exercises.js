@@ -71,7 +71,92 @@
     });
   }
 
-  function createTrainingPlanner(chapterSelect, includeTrot, transcript, playbackRate, refreshPlayback) {
+  function styleExercisePage(section) {
+    const styles = document.createElement('style');
+    styles.textContent = `
+      #oevelser { --ride-accent:#704a65; --ride-border:#e8dce7; --ride-soft:#f9f4f8; --ride-green:#edf2e8; }
+      #oevelser [hidden] { display:none !important; }
+      #oevelser .ride-header {
+        margin:0 0 16px; padding:clamp(16px,4vw,25px); border:1px solid var(--ride-border);
+        border-radius:20px; background:linear-gradient(115deg,#f3e7f0,#faf5f7 65%,#eef2e9);
+      }
+      #oevelser .ride-header h2 { color:var(--ride-accent); margin:0 0 8px; }
+      #oevelser .ride-header h3 { margin:0 0 4px; font-size:clamp(1.05rem,3vw,1.3rem); color:#463a48; }
+      #oevelser .ride-header p { margin:0; max-width:55ch; line-height:1.55; }
+      #oevelser .ride-modes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:0 0 18px; }
+      #oevelser .ride-modes button {
+        min-height:46px; padding:8px 7px; border:1px solid var(--ride-border); border-radius:12px;
+        background:#fff; color:#614b60; line-height:1.25; font-size:.8rem; overflow-wrap:anywhere;
+      }
+      #oevelser .ride-modes button[aria-pressed="true"] { background:#eee2ed; border-color:#ae88a5; color:#593850; }
+      #oevelser .ride-modes button:disabled { cursor:default; opacity:.72; }
+      #oevelser .ride-choice-grid { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:8px 12px; }
+      #oevelser .ride-choice-grid > * { min-width:0; }
+      #oevelser label { margin:0 0 10px; min-width:0; color:#514553; font-weight:650; }
+      #oevelser select, #oevelser input[type="number"] {
+        min-width:0; min-height:44px; margin:2px 0 0; border-color:var(--ride-border); border-radius:10px;
+        color:var(--ink); background:#fff; font-size:1rem;
+      }
+      #oevelser input[type="checkbox"], #oevelser input[type="range"] { accent-color:var(--ride-accent); }
+      #oevelser .ride-check-label { display:flex;flex-direction:row;align-items:center;gap:8px;min-height:44px; }
+      #oevelser .ride-check-label input { width:18px; min-height:0; height:18px; margin:0; flex:0 0 auto; }
+      #oevelser .ride-hint { line-height:1.45; margin:2px 0 12px; }
+      #oevelser .ride-options {
+        min-width:0; margin:10px 0 14px; padding:10px; border:1px solid var(--ride-border); border-radius:14px;
+      }
+      #oevelser .ride-options legend { color:var(--ride-accent); font-weight:700; font-size:.88rem; padding:0 6px; }
+      #oevelser .ride-options-list { display:grid; gap:5px; max-height:330px; overflow-y:auto; overscroll-behavior:contain; padding:2px; }
+      #oevelser .ride-exercise-row {
+        display:grid; grid-template-columns:minmax(0,1fr) 68px; gap:6px; align-items:center;
+        padding:3px 6px 3px 9px; border:1px solid #eee6ed; border-radius:10px; background:#fff;
+      }
+      #oevelser .ride-exercise-row[data-selected="true"] { background:var(--ride-soft); border-color:#d8bcd1; }
+      #oevelser .ride-exercise-row label { margin:0; }
+      #oevelser .ride-exercise-row select { width:100%; min-height:40px; margin:0; padding:4px 5px; text-align:center; }
+      #oevelser .ride-exercise-row select:disabled { opacity:.58; }
+      #oevelser .ride-plan-result {
+        margin:2px 0 12px; padding:10px 12px; border:1px solid #e0e8d8; border-radius:12px; background:var(--ride-green);
+      }
+      #oevelser .ride-plan-result[data-valid="false"] { background:#fbf4eb; border-color:#ecddc7; }
+      #oevelser [data-ride-field="estimate"] { margin:0; line-height:1.45; font-weight:650; }
+      #oevelser [data-ride-field="order"] { padding-inline-start:20px; margin:6px 0 0; line-height:1.55; }
+      #oevelser .ride-player {
+        display:grid; gap:9px; margin:8px 0 10px; padding:13px;
+        border:1px solid var(--ride-border); border-radius:16px; background:var(--ride-soft);
+      }
+      #oevelser #rideStatus { margin:0; color:#614b60; font-weight:650; }
+      #oevelser .ride-player .actions { display:flex; flex-wrap:wrap; gap:6px; margin:0; }
+      #oevelser .ride-player button { min-height:44px; padding:7px 12px; }
+      #oevelser .ride-player button:disabled { opacity:.48; cursor:default; }
+      #oevelser #ridePlay { flex:1 0 auto; background:var(--ride-accent); border-color:var(--ride-accent); }
+      #oevelser .ride-info {
+        margin:8px 0 0; padding:0 12px; border:1px solid var(--ride-border); border-radius:12px; background:#fff;
+      }
+      #oevelser .ride-info > summary { padding:11px 0; min-height:44px; color:var(--ride-accent); font-weight:700; }
+      #oevelser .ride-info[open] > summary { border-bottom:1px solid var(--ride-border); margin-bottom:8px; }
+      #oevelser .ride-info h4 { margin:12px 0 6px; color:var(--ride-accent); }
+      #oevelser .ride-info p { line-height:1.55; }
+      #oevelser .ride-info ul { margin:8px 0 12px; padding-inline-start:18px; }
+      #oevelser .ride-info li p { margin:2px 0 8px; }
+      #oevelser [data-ride-audio="preview"] { min-height:44px; margin:0 0 9px; }
+      #oevelser :focus-visible { outline:2px solid #79516e; outline-offset:2px; }
+      @media(max-width:410px) {
+        #oevelser .ride-choice-grid { grid-template-columns:minmax(0,1fr); gap:0; }
+        #oevelser .ride-player #ridePlay { flex-basis:100%; }
+        #oevelser .ride-player button.secondary { flex:1; }
+      }
+    `;
+    document.head.append(styles);
+    const heading = section.querySelector('h2');
+    const title = section.querySelector('h3');
+    const description = title.nextElementSibling;
+    const header = document.createElement('header');
+    header.className = 'ride-header';
+    heading.before(header);
+    header.append(heading, title, description);
+  }
+
+  function createTrainingPlanner(section, chapterSelect, includeTrot, transcript, playbackRate, refreshPlayback) {
     const exercises = [
       {id: 'turn', name: 'Drej hesten i skridt', reminder: 'Blik først. Blød støtte på udvendig tøjle.',
         purpose: 'Vi øver at dreje Balina i skridt og beholde den samme takt.',
@@ -230,58 +315,69 @@
       ['Rytterens hænder og kontakt', ['hands', 'seat', 'halt']],
     ];
 
-    const section = document.getElementById('oevelser');
     const title = section.querySelector('h3');
     const description = title.nextElementSibling;
     const trailDescription = description.textContent;
     const chapterLabel = chapterSelect.parentElement;
     const trotLabel = includeTrot.parentElement;
-    const modeLabel = document.createElement('label');
-    modeLabel.innerHTML = 'Træningspas <select><option value="trail">Dressur i skoven</option><option value="single">Øv én ting</option><option value="custom">Sammensæt dit eget pas</option></select>';
-    chapterLabel.before(modeLabel);
-    const mode = modeLabel.querySelector('select');
+    const modeGroup = document.createElement('div');
+    modeGroup.className = 'ride-modes';
+    modeGroup.setAttribute('role', 'group');
+    modeGroup.setAttribute('aria-label', 'Vælg træningsform');
+    modeGroup.innerHTML = `
+      <button type="button" value="trail">Dressur i skoven</button>
+      <button type="button" value="single">Øv én ting</button>
+      <button type="button" value="custom">Sammensæt et pas</button>`;
+    section.querySelector('.ride-header').after(modeGroup);
+    const modeButtons = [...modeGroup.querySelectorAll('button')];
+    let mode = 'trail';
     const panel = document.createElement('div');
     panel.hidden = true;
     panel.innerHTML = `
       <label>Hvor rider du?
         <select data-ride-field="place"><option value="trail">I skoven</option><option value="arena">På bane eller i ridehus</option></select>
       </label>
-      <div data-ride-field="singleControls" hidden>
+      <div class="ride-choice-grid" data-ride-field="singleControls" hidden>
         <label>Vælg én øvelse <select data-ride-field="singleExercise"></select></label>
         <label>Gentagelser <select data-ride-field="singleRepetitions"></select></label>
-        <p class="small muted">Start, når I er klar til øvelsen. Du kan sætte lydguiden på pause undervejs.</p>
       </div>
       <div data-ride-field="customSelection">
       <label>Træningsfokus <select data-ride-field="focus"><option value="">Jeg vælger selv</option></select></label>
-      <p class="small muted">Vælg øvelser i den rækkefølge, du vil ride dem. Et fokus vælger et forslag, du selv kan tilpasse.</p>
-      <fieldset style="border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;min-width:0">
+      <p class="small muted ride-hint">Vælg i riderækkefølge, eller tilpas forslaget fra dit træningsfokus.</p>
+      <fieldset class="ride-options">
         <legend>Øvelser og gentagelser</legend>
-        <div data-ride-field="options"></div>
-        <p class="small muted">Én gentagelse går gennem hele øvelsen, inklusive begge sider, hvor det er relevant.</p>
+        <div class="ride-options-list" tabindex="0" role="group" aria-label="Vælg øvelser" data-ride-field="options"></div>
+        <p class="small muted ride-hint">En gentagelse omfatter begge sider, hvor det er relevant.</p>
       </fieldset>
       </div>
-      <label>Skridtpause mellem øvelser og gentagelser
+      <div class="ride-choice-grid">
+      <label>Skridtpause mellem runder
         <select data-ride-field="interval"><option value="15">15 sek.</option><option value="30" selected>30 sek.</option><option value="45">45 sek.</option><option value="60">60 sek.</option><option value="90">90 sek.</option></select>
       </label>
       <div data-ride-field="durationControls">
-      <label>Ønsket samlet varighed i minutter
-        <input data-ride-field="duration" type="number" min="8" max="90" step="1" inputmode="numeric" placeholder="Automatisk ud fra øvelserne">
+      <label>Samlet tid i minutter
+        <input data-ride-field="duration" type="number" min="8" max="90" step="1" inputmode="numeric" aria-describedby="rideDurationHint" placeholder="Automatisk">
       </label>
-      <p class="small muted">Ved valgt varighed lægger appen ekstra rolig skridt ind. Oplæsningshastigheden kan flytte den samlede tid lidt.</p>
+      <p class="small muted ride-hint" id="rideDurationHint">Ekstra tid bruges til rolig skridt.</p>
       </div>
-      <p data-ride-field="estimate" class="small" role="status"></p>
-      <details data-ride-field="reminders" hidden>
+      </div>
+      <div class="ride-plan-result" data-ride-field="result">
+        <p data-ride-field="estimate" class="small" role="status"></p>
+        <ol data-ride-field="order" class="small"></ol>
+      </div>
+      <details class="ride-info" data-ride-field="reminders" hidden>
         <summary>Huskeregler</summary>
         <p data-ride-field="position" class="small"></p>
         <ul data-ride-field="reminderList" class="small"></ul>
-      </details>
-      <ol data-ride-field="order" class="small"></ol>`;
+      </details>`;
     trotLabel.after(panel);
     const fields = Object.fromEntries([...panel.querySelectorAll('[data-ride-field]')]
       .map(element => [element.dataset.rideField, element]));
     fields.position.textContent = positionCheck;
+    transcript.before(fields.reminders);
     const practiceTranscript = document.createElement('details');
     practiceTranscript.hidden = true;
+    practiceTranscript.className = 'ride-info';
     const summary = document.createElement('summary');
     summary.textContent = 'Læs dit træningspas';
     const practiceText = document.createElement('div');
@@ -316,13 +412,14 @@
     for (const [label, ids] of focusOptions) fields.focus.add(new Option(label, ids.join(',')));
     for (const exercise of exercises) {
       const row = document.createElement('div');
-      row.style.cssText = 'display:grid;grid-template-columns:minmax(0,1fr) minmax(88px,auto);gap:8px;align-items:center;margin-bottom:6px';
+      row.className = 'ride-exercise-row';
       const label = document.createElement('label');
-      label.style.cssText = 'flex-direction:row;align-items:center;margin:0';
+      label.className = 'ride-check-label';
       const checkbox = document.createElement('input');
       checkbox.type = 'checkbox';
-      checkbox.style.cssText = 'width:auto;min-height:0';
-      label.append(checkbox, exercise.name);
+      const exerciseName = document.createElement('span');
+      exerciseName.textContent = exercise.name;
+      label.append(checkbox, exerciseName);
       const repetitions = document.createElement('select');
       repetitions.setAttribute('aria-label', 'Antal gentagelser for ' + exercise.name);
       for (let count = 1; count <= 4; count++) repetitions.add(new Option(count + ' ×', count));
@@ -343,13 +440,13 @@
     }
 
     function getSelection() {
-      if (mode.value !== 'single') return selected;
+      if (mode !== 'single') return selected;
       return new Map(fields.singleExercise.value
         ? [[fields.singleExercise.value, Number(fields.singleRepetitions.value)]] : []);
     }
 
     function buildPlan() {
-      const single = mode.value === 'single';
+      const single = mode === 'single';
       const selection = getSelection();
       if (!selection.size) return {message: single ? 'Vælg en øvelse for at starte.' : 'Vælg et fokus eller mindst én øvelse.'};
       const hasCanter = canterIds.some(id => selection.has(id));
@@ -430,9 +527,10 @@
       for (const exercise of exercises) {
         const {row, checkbox, repetitions} = exerciseControls.get(exercise.id);
         const available = availableAtVenue(exercise);
-        row.style.display = available ? 'grid' : 'none';
+        row.hidden = !available;
         if (!available) selected.delete(exercise.id);
         checkbox.checked = selected.has(exercise.id);
+        row.dataset.selected = String(checkbox.checked);
         repetitions.disabled = !checkbox.checked;
         repetitions.value = selected.get(exercise.id) || 1;
       }
@@ -449,8 +547,9 @@
       });
       fields.reminderList.replaceChildren(...reminders);
       fields.reminders.hidden = !reminders.length;
-      fields.reminders.open = mode.value === 'single';
+      fields.reminders.open = mode === 'single';
       fields.estimate.textContent = plan.message;
+      fields.result.dataset.valid = String(Boolean(plan.cues));
       fields.order.replaceChildren(...[...selected].map(([id, repetitions]) => {
         const item = document.createElement('li');
         item.textContent = `${exercises.find(exercise => exercise.id === id).name} · ${repetitions} ×`;
@@ -467,7 +566,7 @@
         paragraph.append(cue.words + (cue.seconds ? ` (${cue.seconds} sek. ${pauseLabel})` : ''));
         return paragraph;
       }));
-      practiceTranscript.hidden = mode.value === 'trail' || !plan.cues;
+      practiceTranscript.hidden = mode === 'trail' || !plan.cues;
     }
 
     function applyFocus(keepRepetitions = false) {
@@ -478,11 +577,12 @@
       }
     }
     function syncMode() {
-      const trail = mode.value === 'trail';
-      const single = mode.value === 'single';
+      const trail = mode === 'trail';
+      const single = mode === 'single';
+      modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.value === mode)));
       panel.hidden = trail;
-      chapterLabel.style.display = trail ? '' : 'none';
-      trotLabel.style.display = trail ? 'flex' : 'none';
+      chapterLabel.hidden = !trail;
+      trotLabel.hidden = !trail;
       transcript.hidden = !trail;
       fields.singleControls.hidden = !single;
       fields.customSelection.hidden = single;
@@ -513,7 +613,8 @@
       refreshPlayback();
     });
     panel.addEventListener('change', refreshPlayback);
-    mode.addEventListener('change', () => {
+    for (const button of modeButtons) button.addEventListener('click', () => {
+      mode = button.value;
       syncMode();
       renderPlan();
       refreshPlayback();
@@ -522,11 +623,11 @@
     syncMode();
     renderPlan();
     return {
-      usesPlanner: () => mode.value !== 'trail',
+      usesPlanner: () => mode !== 'trail',
       cues: () => plan.cues,
       refresh: renderPlan,
       lock(locked) {
-        mode.disabled = locked;
+        modeButtons.forEach(button => { button.disabled = locked; });
         panel.inert = locked;
       },
     };
@@ -537,31 +638,42 @@
   const play = document.getElementById('ridePlay');
   const pause = document.getElementById('ridePause');
   const stop = document.getElementById('rideStop');
+  const section = document.getElementById('oevelser');
+  styleExercisePage(section);
+  const status = document.getElementById('rideStatus');
+  const transcript = document.getElementById('rideTranscript');
+  transcript.classList.add('ride-info');
+  includeTrot.parentElement.classList.add('ride-check-label');
+  const player = document.createElement('div');
+  player.className = 'ride-player';
+  const actions = play.parentElement;
+  actions.before(player);
+  player.append(status, actions);
   const musicToggle = document.createElement('label');
-  musicToggle.style.cssText = 'flex-direction:row;align-items:center';
-  musicToggle.className = 'small';
+  musicToggle.className = 'small ride-check-label';
   const musicCheckbox = document.createElement('input');
   musicCheckbox.type = 'checkbox';
-  musicCheckbox.style.cssText = 'width:auto;min-height:0';
   musicCheckbox.disabled = !window.AudioContext && !window.webkitAudioContext;
   musicToggle.append(musicCheckbox, ' Rolig baggrundsmusik');
-  includeTrot.parentElement.after(musicToggle);
   const audioSettings = document.createElement('details');
-  audioSettings.open = true;
+  audioSettings.className = 'ride-info';
   audioSettings.innerHTML = `
     <summary>Lydindstillinger</summary>
+    <div class="ride-choice-grid">
     <label>Dansk stemme <select data-ride-audio="voice"></select></label>
     <label>Tempo for oplæsning
       <select data-ride-audio="pace"><option value="0.82">Ekstra roligt</option><option value="0.92" selected>Roligt</option><option value="1">Almindeligt</option></select>
     </label>
+    </div>
     <label>Musikstyrke <input data-ride-audio="volume" type="range" min="0" max="100" value="65"></label>
     <button class="secondary" type="button" data-ride-audio="preview">Prøv stemmen</button>`;
-  musicToggle.after(audioSettings);
+  const information = document.createElement('div');
+  player.after(information);
+  information.append(audioSettings, transcript);
+  audioSettings.querySelector('summary').after(musicToggle);
   const audioFields = Object.fromEntries([...audioSettings.querySelectorAll('[data-ride-audio]')]
     .map(element => [element.dataset.rideAudio, element]));
   const playbackRate = () => Number(audioFields.pace.value);
-  const status = document.getElementById('rideStatus');
-  const transcript = document.getElementById('rideTranscript');
   const speech = window.speechSynthesis;
 
   chapters.forEach(([title, cues], index) => {
@@ -577,7 +689,7 @@
   });
 
   const hasSpeech = Boolean(speech && window.SpeechSynthesisUtterance);
-  const planner = createTrainingPlanner(chapterSelect, includeTrot, transcript, playbackRate, () => {
+  const planner = createTrainingPlanner(section, chapterSelect, includeTrot, transcript, playbackRate, () => {
     if (hasSpeech) updateControls();
   });
 
