@@ -2,6 +2,9 @@
   const handCheck = 'Tommelfingrene op, håndleddene lige og albuerne bløde.';
   const footCheck = 'Fodballen i bøjlen, tæerne naturligt frem og hælene lidt lavere.';
   const positionCheck = handCheck + ' ' + footCheck;
+  const handTip = 'Tommelfingre op, bløde albuer.';
+  const footTip = 'Tæer naturligt frem, hælene lidt lavere.';
+  const rhythmTip = 'Hvis Balina kender det, så giv et par bløde tungeklik i den takt, hun allerede går i.';
 
   const chapters = [
     ['Opvarmning og opstilling', [
@@ -21,9 +24,9 @@
       ['Bliv lidt i den samme rytme. Kig frem, og lad Balina skridte videre, mens du mærker efter, om du kan sidde lidt mere afslappet.', 85],
     ]],
     ['Kropsbevidsthed og balance', [
-      ['Når du er klar, kan du tage tøjlen lidt kortere, til du har en blød kontakt. Kig stadig frem. Kan du mærke under sædet, hvornår Balina træder frem med det ene bagben, og hvornår hun træder frem med det andet?', 55],
+      ['Når du er klar, kan du tage tøjlen lidt kortere, til du har en blød kontakt. Kig stadig frem. Kan du mærke under sædet, hvornår Balina træder frem med det ene bagben, og hvornår hun træder frem med det andet?', 55, false, handTip],
       ['Bliv ved et øjeblik. Se, om du kan fange rytmen igen, mens skuldrene får lov til at hvile.', 50],
-      ['Mærk nu, om benene kan hænge lidt tungere, mens fødderne bliver i bøjlerne. Giv plads i knæene, så hofterne stadig kan følge skridten.', 75],
+      ['Mærk nu, om benene kan hænge lidt tungere, mens fødderne bliver i bøjlerne. Giv plads i knæene, så hofterne stadig kan følge skridten.', 75, false, footTip],
       ['På en lige, overskuelig strækning kan du prøve at lette dig fra sadlen. Fold lidt i hoften, og find balancen over bøjlerne. Bliv der et øjeblik.', 8],
       ['Sæt dig så stille ned igen, og lad Balina skridte videre, mens du får vejret roligt.', 75],
       ['Find fodballen i bøjlen, og lad hælen synke lidt. Når du er klar, så læn dig lidt frem fra hoften, og løft dig lige fri af sadlen. Se frem ad stien.', 8],
@@ -31,10 +34,9 @@
     ]],
     ['Tempo og overgange', [
       ['Nu prøver vi at forkorte skridten lidt. Pust ud, ret dig let op, og gør bevægelsen i sædet mindre. Luk blidt om tøjlen, og giv efter, så snart Balina svarer.', 35],
-      ['Så må Balina gerne skridte friskere frem. Giv en lille hjælp med læggene, og lad sædet følge. Hvis Balina er vant til det, så giv et par bløde klik med tungen i takt med hendes skridt. Lad hende fortsætte i den samme rytme.', 50],
-      [handCheck, 5],
+      ['Så må Balina gerne skridte friskere frem. Giv en lille hjælp med læggene, og lad sædet følge.', 50, false, rhythmTip],
       ['Prøv igen. Pust ud, og bed om nogle lidt kortere skridt. Så snart du mærker, at hun svarer, kan du bløde hånden op.', 35],
-      ['Og så frem igen. Mærk, hvordan hun træder lidt mere energisk frem under dig.', 60],
+      ['Og så frem igen. Mærk, hvordan hun træder lidt mere energisk frem under dig.', 60, false, handTip],
       ['Nu kan du selv veksle et par gange. Tag nogle kortere skridt, rid så frem igen, og giv jer tid til at finde rytmen mellem skiftene.', 70],
       ['Hvis stien ligger lige og fri foran jer, og underlaget er godt, så bed let med begge lægge. Du kan sige trave roligt, hvis Balina kender ordet. Find takten i letridningen, og mærk, om den bliver ved med at være jævn, når du beder om lidt mere energi.', 35, true],
       ['Gør klar til skridt igen med en lille halv parade. Pust roligt ud gennem munden, luk kort om tøjlerne, og blødgør hånden, når Balina svarer. Bevar rytmen ind i skridten.', 45, true],
@@ -59,13 +61,28 @@
     return words.split(/(?<=[.!?])\s+(?=[A-ZÆØÅ])/u);
   }
 
-  function spaceInstructions(cues) {
+  function withPracticeTips(cues) {
     return cues.flatMap(cue => {
+      if (!cue.practiceTip) return [cue];
+      const firstPause = Math.round(cue.seconds / 2);
+      return [
+        {...cue, seconds: firstPause},
+        {
+          title: cue.title, phase: 'Fif undervejs', words: cue.practiceTip,
+          seconds: cue.seconds - firstPause, continuous: true,
+        },
+      ];
+    });
+  }
+
+  function spaceInstructions(cues) {
+    return withPracticeTips(cues).flatMap(cue => {
       const phrases = cue.continuous ? [cue.words] : spokenPhrases(cue.words);
       return phrases.map((words, index) => ({
         title: cue.title,
         words,
         preparation: cue.preparation,
+        phase: cue.phase,
         seconds: index === phrases.length - 1 ? cue.seconds : sentencePause,
       }));
     });
@@ -174,14 +191,14 @@
         aids: 'Kig derhen, hvor du vil hen. Vis retningen med indvendig hånd, hold indvendigt ben let ved gjorden, og lad udvendig tøjle støtte.',
         cues: [
         ['Se til venstre, derhen hvor du vil ride. Lad skuldrene følge, vis Balina vejen med venstre hånd, og behold blød støtte på højre tøjle. Prøv en bue, og rid så lige frem.', 35, 'Find et bredt, frit sted, hvor du kan dreje til venstre i skridt.'],
-        ['Kig til højre, vis Balina vejen med højre hånd, og lad venstre hånd støtte blødt. Hvis hun er vant til det, så giv et par bløde klik i samme takt som skridtene gennem buen.', 35, 'Gør klar til en bue til højre.'],
+        ['Kig til højre, vis Balina vejen med højre hånd, og lad venstre hånd støtte blødt. Prøv buen til højre i samme takt.', 35, 'Gør klar til en bue til højre.', 10, rhythmTip],
       ]},
       {id: 'circles', name: 'Stor volte og ligeud', arena: true, reminder: 'Se rundt på volten. Rid ligeud, når du er tilbage på sporet.',
         purpose: 'Vi rider en stor volte og finder tilbage på en lige linje.',
         aids: 'Indvendigt ben bliver ved gjorden. Udvendig hånd støtter buen, og begge hænder følger lige frem, når volten er færdig.',
         cues: [
-        ['Følg buen omkring venstre ben, og kig et stykke foran dig. Når du er tilbage ved startpunktet, så rid lige frem igen.', 40, 'Find et sted på banen, hvor der er plads til en stor volte til venstre.'],
-        ['Rid samme størrelse volte til højre. Med en blød indvendig hånd kan du prøve et par små klik med tungen i den takt, I allerede rider, hvis Balina kender det. Lad hende finde rytmen videre selv.', 40, 'Skift til højre volte, og find et sted med god plads.'],
+        ['Følg buen omkring venstre ben, og kig et stykke foran dig. Når du er tilbage ved startpunktet, så rid lige frem igen.', 40, 'Find et sted på banen, hvor der er plads til en stor volte til venstre.', 10, handTip],
+        ['Rid samme størrelse volte til højre. Behold en blød indvendig hånd, og rid lige frem igen bagefter.', 40, 'Skift til højre volte, og find et sted med god plads.', 10, rhythmTip],
       ]},
       {id: 'walkTrot', name: 'Skridt – trav – skridt', reminder: 'Find takten før skiftet. Giv efter, når Balina svarer.',
         purpose: 'Vi øver rolige overgange fra skridt til trav og tilbage igen.',
@@ -194,8 +211,8 @@
         purpose: 'Vi øver letridning på den rigtige diagonal og skifter den, når vi skifter volte.',
         aids: 'Lad benene hvile ved gjorden, og hold hænderne roligt over manken med let støtte på begge tøjler. Rejs dig, når det udvendige forben går frem, og sæt dig, når det går tilbage.',
         cues: [
-        ['Rid frem i en rolig trav. Mærk, hvordan du løfter dig i takt med bevægelsen. Find Balinas højre skulder med et kort blik, og se frem igen. Rejs dig, når det højre forben går frem, og sæt dig, når det går tilbage.', 40, 'Start på venstre volte. Du rider mod uret, med banens midte til venstre.', 12],
-        ['Bliv siddende én takt ekstra, og find den nye rytme. Tjek med et kort blik på Balinas venstre skulder, at du rejser dig, når venstre forben går frem, og se så frem igen. Gå tilbage i skridt, når takten har været jævn et stykke tid.', 45, 'Skift til højre volte, når der er plads. Nu rider du med uret, med banens midte til højre.', 20],
+        ['Rid frem i en rolig trav. Mærk, hvordan du løfter dig i takt med bevægelsen. Find Balinas højre skulder med et kort blik, og se frem igen. Rejs dig, når det højre forben går frem, og sæt dig, når det går tilbage.', 40, 'Start på venstre volte. Du rider mod uret, med banens midte til venstre.', 12, handTip],
+        ['Bliv siddende én takt ekstra, og find den nye rytme. Tjek med et kort blik på Balinas venstre skulder, at du rejser dig, når venstre forben går frem, og se så frem igen. Gå tilbage i skridt, når takten har været jævn et stykke tid.', 45, 'Skift til højre volte, når der er plads. Nu rider du med uret, med banens midte til højre.', 20, footTip],
       ]},
       {id: 'canterDepart', name: 'Galopanspring fra trav', arena: true, reminder: 'Indvendigt ben ved gjorden. Udvendigt ben lidt tilbage.',
         purpose: 'Vi øver et roligt galopanspring fra trav på begge volter.',
@@ -215,14 +232,14 @@
         purpose: 'Vi øver at sidde midt over Balina og følge hendes skridt med sædet.',
         aids: 'Lad benene hænge blødt og lige tungt. Behold en let kontakt, mens albuerne følger skridten.',
         cues: [
-        ['Mærk, hvordan Balinas skridt bevæger dit bækken. Blødgør knæene, se frem, og lad hoften følge med nogle skridt.', 40],
+        ['Mærk, hvordan Balinas skridt bevæger dit bækken. Blødgør knæene, se frem, og lad hoften følge med nogle skridt.', 40, '', 10, footTip],
         [footCheck + ' Slip spændingen i lårene, og mærk, om du sidder lige tungt på begge sædeben.', 35],
       ]},
       {id: 'hands', name: 'Rolige hænder og blød kontakt', reminder: 'Tommelfingre op, rolig hånd og blød albue.',
         purpose: 'Vi øver en jævn kontakt, mens Balinas hals bevæger sig i skridten.',
         aids: 'Lad benene hvile ved gjorden. Hold hænderne blødt foran dig, og lad bevægelsen gå gennem albuerne.',
         cues: [
-        [handCheck + ' Lad albuerne følge Balinas hals, mens hænderne bliver roligt foran dig.', 40, 'Tag tøjlerne op, til du har en let kontakt på begge sider.'],
+        [handCheck + ' Lad albuerne følge Balinas hals, mens hænderne bliver roligt foran dig.', 40, 'Tag tøjlerne op, til du har en let kontakt på begge sider.', 10, handTip],
         ['Pust ud, og slip lidt i fingrene, hvis du mærker, at du holder fast. Prøv at bevare den samme lette kontakt.', 30],
       ]},
       {id: 'halt', name: 'Skridt – parade – skridt', reminder: 'Skridt lige ind. Skridt lige ud.',
@@ -237,14 +254,14 @@
         aids: 'Til de kortere skridt giver du en lille halv parade. Pust ud gennem munden, gør sædet roligere, og luk kort om tøjlerne. Blødgør hånden, og lad Balina blive i gang.',
         cues: [
         ['Pust ud, gør sædet lidt roligere, og bed om nogle kortere skridt. Giv efter, når Balina svarer.', 30],
-        ['Bed let med læggene om en friskere skridt, og lad sædet følge. Hvis Balina er vant til det, kan du klikke blødt med tungen på et par taktslag, mens du følger skridten. Veksl et par gange i dit eget tempo, mens skridten bliver ved med at være taktfast.', 45],
+        ['Bed let med læggene om en friskere skridt, og lad sædet følge. Veksl et par gange i dit eget tempo, og behold takten.', 45, '', 10, rhythmTip],
       ]},
       {id: 'bends', name: 'Bløde buer og sporskifte', reminder: 'Bue, ligeud, ny bue.',
         purpose: 'Vi rider bløde buer til begge sider med et lige stykke imellem.',
         aids: 'Se ind i buen. Hold indvendigt ben let ved gjorden, vis vejen med indvendig hånd, og lad udvendig tøjle støtte.',
         cues: [
         ['Kig ind i en blød bue til venstre, og lad Balina følge med. Ret ligeud igen, og mærk, om takten bliver ved med at være jævn.', 30, 'Find et bredt, frit sted til en blød bue.'],
-        ['Prøv en lige så stor bue til højre. Hvis Balina er vant til klik, så prøv et par bløde klik i skridtens takt. Rid lige frem igen med den samme bløde kontakt.', 35],
+        ['Prøv en lige så stor bue til højre. Rid lige frem igen med den samme bløde kontakt.', 35, '', 10, rhythmTip],
       ]},
       {id: 'poles', name: 'Skridtbomme', arena: true, reminder: 'Sigt efter midten. Samme takt før, over og efter bommene.',
         purpose: 'Vi rider lige over skridtbommene og bevarer takten.',
@@ -495,7 +512,7 @@
             cues.push({title: exercise.name, phase, words, seconds, continuous: true});
           });
         }
-        exercise.cues.forEach(([words, seconds, prepare, preparationSeconds = exercise.advanced ? 18 : 10], cueIndex) => {
+        exercise.cues.forEach(([words, seconds, prepare, preparationSeconds = exercise.advanced ? 18 : 10, practiceTip], cueIndex) => {
           if (cueIndex === (repeat ? 0 : 1)) cues.push({
             title: exercise.name, phase: 'Tjek opstillingen',
             words: index % 2 === 0 ? 'Tommelfingre op, bløde albuer.' : 'Tæer frem, tunge hæle.',
@@ -504,7 +521,7 @@
           if (prepare) cues.push({
             title: exercise.name, phase: 'Gør klar', words: prepare, seconds: preparationSeconds, continuous: true, preparation: true,
           });
-          cues.push({title: exercise.name, phase: 'Rid øvelsen', words, seconds, continuous: true});
+          cues.push({title: exercise.name, phase: 'Rid øvelsen', words, seconds, continuous: true, practiceTip});
         });
         if (index < rounds.length - 1) cues.push({
           title: 'Skridtpause', words: index % 2 === 0 ? 'Lad Balina skridte roligt frem et øjeblik.' : 'Skridt videre, og gør klar til næste runde.',
@@ -585,7 +602,7 @@
         item.textContent = `${exercises.find(exercise => exercise.id === id).name} · ${repetitions} ×`;
         return item;
       }));
-      practiceText.replaceChildren(...(plan.cues || []).map(cue => {
+      practiceText.replaceChildren(...withPracticeTips(plan.cues || []).map(cue => {
         const paragraph = document.createElement('p');
         const pauseLabel = cue.preparation ? 'til at gøre klar' : 'før næste instruktion';
         if (cue.phase) {
@@ -716,9 +733,11 @@
     const heading = document.createElement('h4');
     heading.textContent = title;
     transcript.append(heading);
-    for (const [words, seconds, trot] of cues) {
+    const chapterCues = cues.map(([words, seconds, trot, practiceTip]) => ({words, seconds, trot, practiceTip}));
+    for (const cue of withPracticeTips(chapterCues)) {
       const paragraph = document.createElement('p');
-      paragraph.textContent = [trot ? 'Valgfri trav. ' : '', words, seconds ? ` (${seconds} sek. øvetid)` : ''].join('');
+      const prefix = cue.phase ? cue.phase + ' · ' : cue.trot ? 'Valgfri trav. ' : '';
+      paragraph.textContent = prefix + cue.words + (cue.seconds ? ` (${cue.seconds} sek. øvetid)` : '');
       transcript.append(paragraph);
     }
   });
@@ -917,8 +936,8 @@
       waitForPractice();
       return;
     }
-    const {title, words, seconds} = queue[0];
-    status.textContent = `${title} · Læser op`;
+    const {title, words, seconds, phase} = queue[0];
+    status.textContent = `${title} · ${phase === 'Fif undervejs' ? phase : 'Læser op'}`;
     const currentGeneration = generation;
     utterance = new SpeechSynthesisUtterance(words);
     utterance.lang = 'da-DK';
@@ -951,7 +970,7 @@
       }
       const cues = planner.usesPlanner() ? planner.cues() : chapters.slice(Number(chapterSelect.value)).flatMap(([title, cues]) =>
         cues.filter(([, , trot]) => !trot || includeTrot.checked)
-          .map(([words, seconds]) => ({title, words, seconds})));
+          .map(([words, seconds, , practiceTip]) => ({title, words, seconds, practiceTip})));
       queue = spaceInstructions(cues);
     }
     startPlayback();
