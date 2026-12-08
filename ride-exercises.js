@@ -1,8 +1,16 @@
 (() => {
   const chapters = [
     ['Opvarmning og opstilling', [
-      ['Hej, og velkommen. Find en lige sti, hvor I kan skridte roligt frem. Giv Balina lidt mere tøjle, så hun kan strække halsen, og lad hende finde sin egen rytme. Skridt bare videre, mens I begge falder til ro.', 105],
-      ['Tænk på, hvor du kigger hen. Lad blikket glide frem ad stien. Tag så en rolig indånding, og mærk, hvordan skuldrene kan falde lidt, når du puster ud.', 75],
+      ['Hej, og velkommen.', 2.5],
+      ['Find en lige sti, hvor I kan skridte roligt frem.', 5],
+      ['Giv Balina lidt mere tøjle, så hun kan strække halsen.', 1.5],
+      ['Og lad hende finde sin egen rytme.', 2],
+      ['Skridt bare videre, mens I begge falder til ro.', 60],
+      ['Tænk på, hvor du kigger hen.', 2],
+      ['Lad blikket glide frem ad stien.', 3],
+      ['Tag så en rolig indånding.', 3],
+      ['Og mærk, hvordan skuldrene kan falde lidt, når du puster ud.', 25],
+      ['Bliv ved med at trække vejret roligt. Lad skuldrene blive tunge.', 30],
       ['Mærk efter, hvor benene ligger. Hvis de er gledet frem, så slip lidt i hoften, og lad dem finde tilbage under dig. Forestil dig, at øre, skulder, hofte og hæl ligger nogenlunde på linje.', 70],
       ['Lad knæene blive bløde, og mærk, hvordan Balinas skridt bevæger dit bækken. Prøv bare at følge med. Læg mærke til, hvordan den ene hofte løfter sig, og så den anden.', 75],
       ['Bliv lidt i den samme rytme. Kig frem, og lad Balina skridte videre, mens du mærker efter, om du kan sidde lidt mere afslappet.', 85],
@@ -39,7 +47,24 @@
     ]],
   ];
 
-  function createTrainingPlanner(chapterSelect, includeTrot, transcript, refreshPlayback) {
+  const sentencePause = 1.4;
+
+  function spokenPhrases(words) {
+    return words.split(/(?<=[.!?])\s+(?=[A-ZÆØÅ])/u);
+  }
+
+  function spaceInstructions(cues) {
+    return cues.flatMap(cue => {
+      const phrases = spokenPhrases(cue.words);
+      return phrases.map((words, index) => ({
+        title: cue.title,
+        words,
+        seconds: index === phrases.length - 1 ? cue.seconds : sentencePause,
+      }));
+    });
+  }
+
+  function createTrainingPlanner(chapterSelect, includeTrot, transcript, playbackRate, refreshPlayback) {
     const exercises = [
       {id: 'seat', name: 'Rytterens balance i skridt', cues: [
         ['Mærk, hvordan sadlen bevæger sig under dig. Kig frem, og lad knæene være bløde, så dit bækken kan følge skridten.', 40],
@@ -195,7 +220,9 @@
         {title: 'Afskridtning', words: 'Giv Balina længere tøjle, og lad hende skridte roligt videre. Mærk, om dine skuldre og hænder er blevet blødere undervejs.', seconds: 125, flexible: true},
         {title: 'Afskridtning', words: 'Tak for i dag. Ros Balina, og skridt videre, så længe I har brug for.', seconds: 0},
       );
-      const baseline = cues.reduce((total, cue) => total + cue.seconds + Math.ceil(cue.words.split(/\s+/).length / 2.25), 0);
+      const wordsPerSecond = 2.25 * playbackRate() / 0.94;
+      const baseline = spaceInstructions(cues).reduce((total, cue) =>
+        total + cue.seconds + cue.words.split(/\s+/).length / wordsPerSecond, 0);
       if (fields.duration.validity.badInput || !fields.duration.validity.valid) {
         return {message: 'Skriv et helt antal minutter mellem 8 og 90.'};
       }
@@ -284,6 +311,7 @@
     return {
       isCustom: () => mode.value === 'custom',
       cues: () => plan.cues,
+      refresh: renderPlan,
       lock(locked) {
         mode.disabled = locked;
         panel.inert = locked;
@@ -305,6 +333,20 @@
   musicCheckbox.disabled = !window.AudioContext && !window.webkitAudioContext;
   musicToggle.append(musicCheckbox, ' Rolig baggrundsmusik');
   includeTrot.parentElement.after(musicToggle);
+  const audioSettings = document.createElement('details');
+  audioSettings.open = true;
+  audioSettings.innerHTML = `
+    <summary>Lydindstillinger</summary>
+    <label>Dansk stemme <select data-ride-audio="voice"></select></label>
+    <label>Tempo for oplæsning
+      <select data-ride-audio="pace"><option value="0.82">Ekstra roligt</option><option value="0.92" selected>Roligt</option><option value="1">Almindeligt</option></select>
+    </label>
+    <label>Musikstyrke <input data-ride-audio="volume" type="range" min="0" max="100" value="65"></label>
+    <button class="secondary" type="button" data-ride-audio="preview">Prøv stemmen</button>`;
+  musicToggle.after(audioSettings);
+  const audioFields = Object.fromEntries([...audioSettings.querySelectorAll('[data-ride-audio]')]
+    .map(element => [element.dataset.rideAudio, element]));
+  const playbackRate = () => Number(audioFields.pace.value);
   const status = document.getElementById('rideStatus');
   const transcript = document.getElementById('rideTranscript');
   const speech = window.speechSynthesis;
@@ -322,16 +364,28 @@
   });
 
   const hasSpeech = Boolean(speech && window.SpeechSynthesisUtterance);
-  const planner = createTrainingPlanner(chapterSelect, includeTrot, transcript, () => {
+  const planner = createTrainingPlanner(chapterSelect, includeTrot, transcript, playbackRate, () => {
     if (hasSpeech) updateControls();
   });
 
   if (!hasSpeech) {
+    audioSettings.hidden = true;
     status.textContent = 'Oplæsning er ikke tilgængelig her. Du kan læse øvelserne nedenfor.';
     return;
   }
 
+  let voices = [];
+  function refreshVoices() {
+    const chosen = audioFields.voice.value;
+    voices = speech.getVoices().filter(candidate => /^da(?:[-_]|$)/i.test(candidate.lang));
+    audioFields.voice.replaceChildren(new Option('Vælg automatisk', ''), ...voices.map(voice => new Option(voice.name, voice.voiceURI)));
+    if (voices.some(voice => voice.voiceURI === chosen)) audioFields.voice.value = chosen;
+  }
+  refreshVoices();
+  speech.addEventListener('voiceschanged', refreshVoices);
+
   let queue = [];
+  let previewing = false;
   let running = false;
   let timer;
   let deadline = 0;
@@ -364,7 +418,9 @@
   }
 
   function adjustMusicVolume(speaking) {
-    if (musicGain) musicGain.gain.setTargetAtTime(speaking ? 0.025 : 0.055, audioContext.currentTime, 0.25);
+    if (!musicGain || !musicCheckbox.checked || !running) return;
+    const gain = Number(audioFields.volume.value) / 100 * (speaking ? 0.095 : 0.25);
+    musicGain.gain.setTargetAtTime(gain, audioContext.currentTime, 0.25);
   }
 
   function updateMusic() {
@@ -388,6 +444,11 @@
   }
 
   musicCheckbox.addEventListener('change', updateMusic);
+  audioFields.volume.addEventListener('input', () => adjustMusicVolume(Boolean(utterance)));
+  audioFields.pace.addEventListener('change', () => {
+    planner.refresh();
+    updateControls();
+  });
 
   function updateControls() {
     play.disabled = running || (!queue.length && planner.isCustom() && !planner.cues());
@@ -397,6 +458,9 @@
     chapterSelect.disabled = Boolean(queue.length);
     includeTrot.disabled = Boolean(queue.length);
     planner.lock(Boolean(queue.length));
+    audioFields.preview.disabled = Boolean(queue.length);
+    audioFields.voice.disabled = Boolean(queue.length);
+    audioFields.pace.disabled = Boolean(queue.length);
   }
 
   function suspend(message) {
@@ -422,8 +486,9 @@
 
   function waitForPractice() {
     adjustMusicVolume(false);
-    const {title} = queue[0];
-    status.textContent = `${title} · Øvetid ${Math.ceil(remaining / 1000)} sek.`;
+    const {title, seconds} = queue[0];
+    const label = seconds <= 5 ? 'Talepause' : 'Øvetid';
+    status.textContent = `${title} · ${label} ${seconds.toLocaleString('da-DK')} sek.`;
     deadline = performance.now() + remaining;
     timer = setTimeout(() => {
       timer = undefined;
@@ -433,7 +498,8 @@
 
   function runCue() {
     if (!queue.length) {
-      suspend('Lydpasset er færdigt.');
+      suspend(previewing ? 'Lydprøven er færdig.' : 'Lydpasset er færdigt.');
+      previewing = false;
       return;
     }
     if (remaining > 0) {
@@ -445,11 +511,11 @@
     const currentGeneration = generation;
     utterance = new SpeechSynthesisUtterance(words);
     utterance.lang = 'da-DK';
-    utterance.rate = 0.94;
-    const danishVoices = speech.getVoices().filter(candidate => /^da(?:[-_]|$)/i.test(candidate.lang));
-    const voice = danishVoices.find(candidate => /enhanced|premium|natural|forbedret/i.test(candidate.name))
-      || danishVoices.find(candidate => candidate.default)
-      || danishVoices[0];
+    utterance.rate = playbackRate();
+    const voice = voices.find(candidate => candidate.voiceURI === audioFields.voice.value)
+      || voices.find(candidate => /enhanced|premium|natural|forbedret/i.test(candidate.name))
+      || voices.find(candidate => candidate.default)
+      || voices[0];
     if (voice) utterance.voice = voice;
     utterance.onend = () => {
       if (currentGeneration !== generation) return;
@@ -467,18 +533,31 @@
 
   play.addEventListener('click', () => {
     if (!queue.length) {
-      queue = planner.isCustom() ? planner.cues().slice() : chapters.slice(Number(chapterSelect.value)).flatMap(([title, cues]) =>
+      const cues = planner.isCustom() ? planner.cues() : chapters.slice(Number(chapterSelect.value)).flatMap(([title, cues]) =>
         cues.filter(([, , trot]) => !trot || includeTrot.checked)
           .map(([words, seconds]) => ({title, words, seconds})));
+      queue = spaceInstructions(cues);
     }
+    startPlayback();
+  });
+  audioFields.preview.addEventListener('click', () => {
+    previewing = true;
+    queue = chapters[0][1].slice(0, 3).map(([words, seconds], index) => ({
+      title: 'Lydprøve', words, seconds: index === 2 ? 0 : seconds,
+    }));
+    startPlayback();
+  });
+
+  function startPlayback() {
     running = true;
     updateMusic();
     updateControls();
     runCue();
-  });
+  }
   pause.addEventListener('click', () => suspend('På pause. Tryk Fortsæt, når du er klar.'));
   stop.addEventListener('click', () => {
     queue = [];
+    previewing = false;
     suspend('Lydpasset er stoppet.');
     remaining = 0;
   });
