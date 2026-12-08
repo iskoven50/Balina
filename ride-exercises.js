@@ -139,6 +139,17 @@
       #oevelser .ride-info ul { margin:8px 0 12px; padding-inline-start:18px; }
       #oevelser .ride-info li p { margin:2px 0 8px; }
       #oevelser [data-ride-audio="preview"] { min-height:44px; margin:0 0 9px; }
+      #oevelser #rideStatus[data-validation="true"] { color:#785030; }
+      #oevelser .ride-dialog {
+        width:min(420px,calc(100% - 32px)); max-width:none; padding:20px; border:1px solid var(--ride-border);
+        border-radius:18px; background:#fffafc; color:var(--ink); box-shadow:0 12px 42px #37223835;
+      }
+      #oevelser .ride-dialog::backdrop { background:#31233175; }
+      #oevelser .ride-dialog h3 { margin:0 0 8px; color:var(--ride-accent); }
+      #oevelser .ride-dialog p { margin:0 0 14px; line-height:1.55; }
+      #oevelser .ride-dialog-actions { display:flex; flex-wrap:wrap; gap:7px; }
+      #oevelser .ride-dialog button { min-height:44px; }
+      #oevelser .ride-dialog [data-ride-confirm] { background:var(--ride-accent); border-color:var(--ride-accent); }
       #oevelser :focus-visible { outline:2px solid #79516e; outline-offset:2px; }
       @media(max-width:410px) {
         #oevelser .ride-choice-grid { grid-template-columns:minmax(0,1fr); gap:0; }
@@ -448,7 +459,12 @@
     function buildPlan() {
       const single = mode === 'single';
       const selection = getSelection();
-      if (!selection.size) return {message: single ? 'Vælg en øvelse for at starte.' : 'Vælg et fokus eller mindst én øvelse.'};
+      if (!selection.size) return {
+        title: 'Vælg en øvelse',
+        message: single ? 'Vælg en øvelse for at starte.' : 'Vælg et træningsfokus, eller sæt flueben ved mindst én øvelse.',
+        field: single ? fields.singleExercise : fields.focus,
+        fixLabel: single ? 'Gå til øvelsesvalg' : 'Gå til træningsfokus',
+      };
       const hasCanter = canterIds.some(id => selection.has(id));
       const cues = single ? [] : [
         {title: 'Opvarmning', words: 'Start i en frisk, rolig skridt. Giv Balina lidt længere tøjle, kig frem, og pust ud. Mærk, om du sidder over midten med bløde knæ og hænder. Lad hende varme op i sit eget tempo.', seconds: 210, flexible: true},
@@ -506,11 +522,23 @@
         total + cue.seconds + cue.words.split(/\s+/).length / wordsPerSecond, 0);
       if (single) return {cues, message: `Ca. ${Math.max(1, Math.round(baseline / 60))} min. · ${rounds.length} × ${rounds[0].exercise.name}`};
       if (fields.duration.validity.badInput || !fields.duration.validity.valid) {
-        return {message: 'Skriv et helt antal minutter mellem 8 og 90.'};
+        return {
+          title: 'Ret den samlede tid',
+          message: 'Skriv et helt antal minutter mellem 8 og 90, eller lad feltet stå tomt for automatisk tid.',
+          field: fields.duration,
+          fixLabel: 'Ret tiden',
+        };
       }
       const minutes = Number(fields.duration.value);
       if (minutes && minutes * 60 < baseline) {
-        return {message: `Øvelserne tager ca. ${Math.ceil(baseline / 60)} min. med de valgte gentagelser og pauser. Vælg længere tid, færre gentagelser eller kortere skridtpauser.`};
+        const minimumMinutes = Math.ceil(baseline / 60);
+        return {
+          title: 'Der mangler tid til øvelserne',
+          message: `Du har valgt ${minutes} min. Passet kræver ca. ${minimumMinutes} min. med de valgte øvelser, gentagelser og pauser.`,
+          minimumMinutes,
+          field: fields.duration,
+          fixLabel: 'Ret tiden',
+        };
       }
       if (minutes) {
         const flexible = cues.filter(cue => cue.flexible);
@@ -549,6 +577,8 @@
       fields.reminders.hidden = !reminders.length;
       fields.reminders.open = mode === 'single';
       fields.estimate.textContent = plan.message;
+      if (plan.field === fields.duration) fields.duration.setAttribute('aria-invalid', 'true');
+      else fields.duration.removeAttribute('aria-invalid');
       fields.result.dataset.valid = String(Boolean(plan.cues));
       fields.order.replaceChildren(...[...selected].map(([id, repetitions]) => {
         const item = document.createElement('li');
@@ -625,6 +655,11 @@
     return {
       usesPlanner: () => mode !== 'trail',
       cues: () => plan.cues,
+      issue: () => mode !== 'trail' && !plan.cues ? plan : null,
+      useMinimumTime(minutes) {
+        fields.duration.value = minutes <= Number(fields.duration.max) ? String(minutes) : '';
+        renderPlan();
+      },
       refresh: renderPlan,
       lock(locked) {
         modeButtons.forEach(button => { button.disabled = locked; });
@@ -688,14 +723,59 @@
     }
   });
 
+  const startDialog = document.createElement('dialog');
+  startDialog.className = 'ride-dialog';
+  startDialog.setAttribute('aria-labelledby', 'rideStartDialogTitle');
+  startDialog.setAttribute('aria-describedby', 'rideStartDialogMessage');
+  startDialog.innerHTML = `
+    <h3 id="rideStartDialogTitle"></h3>
+    <p id="rideStartDialogMessage"></p>
+    <div class="ride-dialog-actions">
+      <button type="button" class="secondary" data-ride-edit>Luk</button>
+      <button type="button" data-ride-confirm hidden></button>
+    </div>`;
+  section.append(startDialog);
+  const dialogTitle = startDialog.querySelector('h3');
+  const dialogMessage = startDialog.querySelector('p');
+  const editPlan = startDialog.querySelector('[data-ride-edit]');
+  const confirmTime = startDialog.querySelector('[data-ride-confirm]');
   const hasSpeech = Boolean(speech && window.SpeechSynthesisUtterance);
+  const speechUnavailable = 'Oplæsning er ikke tilgængelig her. Du kan læse øvelserne nedenfor.';
+
+  function showStartIssue(issue) {
+    if (typeof startDialog.showModal !== 'function') {
+      window.alert(issue.message);
+      issue.field?.focus();
+      return;
+    }
+    dialogTitle.textContent = issue.title;
+    dialogMessage.textContent = issue.message;
+    editPlan.textContent = issue.fixLabel || 'Luk';
+    editPlan.onclick = () => {
+      startDialog.close();
+      issue.field?.focus();
+    };
+    confirmTime.hidden = !issue.minimumMinutes;
+    confirmTime.textContent = issue.minimumMinutes > 90
+      ? 'Brug automatisk tid og start'
+      : `Brug ${issue.minimumMinutes} min. og start`;
+    confirmTime.onclick = () => {
+      startDialog.close();
+      planner.useMinimumTime(issue.minimumMinutes);
+      startRide();
+    };
+    startDialog.showModal();
+  }
+
   const planner = createTrainingPlanner(section, chapterSelect, includeTrot, transcript, playbackRate, () => {
     if (hasSpeech) updateControls();
   });
 
   if (!hasSpeech) {
     audioSettings.hidden = true;
-    status.textContent = 'Oplæsning er ikke tilgængelig her. Du kan læse øvelserne nedenfor.';
+    status.textContent = speechUnavailable;
+    play.disabled = false;
+    play.addEventListener('click', () => showStartIssue({title: 'Oplæsning er ikke tilgængelig', message: speechUnavailable}));
     return;
   }
 
@@ -776,7 +856,13 @@
   });
 
   function updateControls() {
-    play.disabled = running || (!queue.length && planner.usesPlanner() && !planner.cues());
+    play.disabled = running;
+    if (!queue.length) {
+      const issue = planner.issue();
+      if (issue) status.textContent = issue.title + '.';
+      else if (status.dataset.validation === 'true') status.textContent = 'Klar til at starte.';
+      status.dataset.validation = String(Boolean(issue));
+    }
     play.textContent = queue.length ? 'Fortsæt' : 'Start lydpas';
     pause.disabled = !running;
     stop.disabled = !queue.length;
@@ -856,15 +942,21 @@
     speech.speak(utterance);
   }
 
-  play.addEventListener('click', () => {
+  function startRide() {
     if (!queue.length) {
+      const issue = planner.issue();
+      if (issue) {
+        showStartIssue(issue);
+        return;
+      }
       const cues = planner.usesPlanner() ? planner.cues() : chapters.slice(Number(chapterSelect.value)).flatMap(([title, cues]) =>
         cues.filter(([, , trot]) => !trot || includeTrot.checked)
           .map(([words, seconds]) => ({title, words, seconds})));
       queue = spaceInstructions(cues);
     }
     startPlayback();
-  });
+  }
+  play.addEventListener('click', startRide);
   audioFields.preview.addEventListener('click', () => {
     previewing = true;
     queue = chapters[0][1].slice(0, 3).map(([words, seconds], index) => ({
@@ -874,6 +966,7 @@
   });
 
   function startPlayback() {
+    delete status.dataset.validation;
     running = true;
     updateMusic();
     updateControls();
