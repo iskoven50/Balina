@@ -850,7 +850,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 </section>
 
 </main>
-<footer>Balina v9.6.24 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.6.25 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -2372,7 +2372,9 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   const modelWetRisk = !!(modelMeta && (modelMeta.wetter||Math.max(modelMeta.rainA||0,modelMeta.rainB||0)) >= 4);
   const overheatRisk = veryHotPeriod || (hotPeriod && sunnyPeriod);
   const summerSeriesUnsafe = heavyRain || rainTotal>=8 || (longest>=6&&rainTotal>=4) || (sustainedRain && windy) || maxGust>=14;
-  const mildWetSummerOption = (!summerSeriesUnsafe && warmMax <= 22 && (rainTotal >= 2 || modelWetRisk));
+  const closedInsulationNeeded = /^Vandtæt (?:100|150|200|250|300|400) g$/.test(rec);
+  const mildWetSummerOption = !closedInsulationNeeded && !summerSeriesUnsafe &&
+    warmMax >= 15 && feelsMin > 8+horseAdj && warmMax <= 22 && (rainTotal >= 2 || modelWetRisk);
   // Prognoseuenighed må aldrig tvinge Summer Series igennem, hvis den vådeste plausible prognose
   // peger på kraftig/vedvarende regn. Mesh-siderne er ikke Balinas skybrudsløsning.
   const wettestModelRain = modelMeta ? (modelMeta.wetter||Math.max(modelMeta.rainA||0,modelMeta.rainB||0)) : rainTotal;
@@ -2396,7 +2398,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
     if(sunnyPeriod&&warmMax>=17) attention=`Regnen taler for 50 g, mens meget sol og ${Math.round(warmMax)} °C senere i perioden trækker mod intet dækken. Anbefalingen er derfor et bevidst kompromis.`;
   }
   // Læring fra skybrud: Summer Series må ikke være hovedvalg ved kraftig/vedvarende regn + vind.
-  if(summerSeriesUnsafe){
+  if(summerSeriesUnsafe && !/^Vandtæt (?:200|250|300|400) g$/.test(rec)){
     if(warmMax>=20 && feelsMin>9+horseAdj){rec='Amigo 50 g med halvhøj hals';reason='Kraftig regn/vind diskvalificerer Summer Series. 50 g giver lukket beskyttelse med mindst mulig ekstra varme.';}
     else if(reg==='winter' && exposure>=8 && heat<=2 && ((nightMin<=0 && coldHours5>=6 && warmMax<=8) || (nightMin<=2 && coldHours5>=9 && warmMax<=7) || (clipped.count && nightMin<=4 && coldHours5>=6 && warmMax<=9))){rec='Vandtæt 200 g';reason='Vedvarende reel kulde og isoleringsbehov begrunder 200 g; kraftig regn/vind begrunder lukket vejrbeskyttelse.';}
     else if(feelsMin<=8+horseAdj){rec='Vandtæt 100 g';reason='Kraftig regn/vind gør mesh-sider uegnede, og temperaturen taler for et lukket 100 g dækken.';}
@@ -2524,7 +2526,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
     else if(modelMeta.rainConflict) confidence=Math.min(confidence,3);
   }
   if(conflict)confidence-=2;
-  if(rec.includes('400 g') || rec.includes('250 g') || rec.includes('200 g'))confidence=Math.min(confidence,3);
+  if(rec.includes('400 g') || rec.includes('300 g') || rec.includes('250 g') || rec.includes('200 g'))confidence=Math.min(confidence,3);
   if(rainSpread>=5)confidence-=1;
   if(Math.abs(exposure-heat)<=1)confidence-=1;
   // Vejrbeskyttelse kan være tydelig, selv når 100 og 200 g begge er plausible.
@@ -2556,7 +2558,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   }
   const clippedNeckNeedsCover=clipped.neck>=.5 && (maxWind>=5 || rainTotal>=2 || feelsMin<=7+horseAdj);
   const fullNeckPreferred=clippedNeckNeedsCover||deepColdGreyNight||coldWetWindNight||summerRainRelevant||(sustainedRain&&(maxWind>=5.5||feelsMin<=6+horseAdj))||coldExposedTurnout||(!coolWinterTurnout&&need.target>=200&&feelsMin<=3+horseAdj);
-  const winterTurnoutNeckPreferred=coolWinterTurnout && (wetHours>0 || windy);
+  const winterTurnoutNeckPreferred=coldNightAndCoolTurnout || (coolWinterTurnout && (wetHours>0 || windy));
   // Hals kan give ekstra beskyttelse i regn, uden at grambehovet sættes op.
   const rainNeckPreferred=rainSensitivity==='very_sensitive' && wetHours>=2 && rainTotal>=0.5 && shelter!=='yes' && maxWind>=4;
   need.neckPreferred=need.kind==='none'?null:(fullNeckPreferred||rainNeckPreferred||winterTurnoutNeckPreferred)?'full':need.target<=50?'half':null;
@@ -2605,7 +2607,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
     need.label='Behold 300 g, hvis Balina allerede har det på og er tilpas';
     need.detail='Balinas lave huld, flere kolde timer i den uisolerede stald og den kølige foldperiode taler for at beholde 300 g, hvis hun er lun og tør.';
     changeCheck.hidden=false;
-    changeCheck.textContent=`Hvis hun allerede er tilpas med 200 g, kan hun blive i det. Vejrvalget er ${wardrobeMatch.name.replace('fuld hals på','fuld hals på fold')} (200 g i alt). Er hun svedig eller kold, så tjek hende før et skift.`;
+    changeCheck.textContent=`Hvis hun allerede er tilpas med 200 g, kan hun blive i det. Vejrvalget er ${wardrobeMatch.name} (200 g i alt). Er hun svedig eller kold, så tjek hende før et skift.`;
     reason=need.detail;
     confidence=Math.min(confidence,3);
   }
@@ -2617,7 +2619,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
     displayedRec=displayedMatch.name;
     if(keepIfComfortable)displayedRec=`Behold 300 g, hvis hun har det på og er lun og tør · ${displayedRec}`;
     else if(retainedRug)displayedRec=`Behold ${retainedRug.grams} g · ${displayedRec}`;
-    if(reg==='winter' && outdoor.length && displayedMatch.config?.neckMode==='full'){
+    if(reg==='winter' && outdoor.length && displayedMatch.config?.neckMode==='full' && !coldNightAndCoolTurnout){
       displayedRec=displayedRec.replace('fuld hals på','fuld hals på fold');
       if(night.length && (s.rugInBox||'same')==='same' && (s.stableClimate||'balina')!=='cold_draft'){
         reason+=' I den tørre, trækfri boks kan halsen tages af.';
