@@ -1,4 +1,8 @@
 (() => {
+  const handCheck = 'Tommelfingrene op, håndleddene lige og albuerne bløde.';
+  const footCheck = 'Fodballen i bøjlen, tæerne naturligt frem og hælene lidt lavere.';
+  const positionCheck = handCheck + ' ' + footCheck;
+
   const chapters = [
     ['Opvarmning og opstilling', [
       ['Hej, og velkommen.', 2.5],
@@ -11,6 +15,7 @@
       ['Tag så en rolig indånding.', 3],
       ['Og mærk, hvordan skuldrene kan falde lidt, når du puster ud.', 25],
       ['Bliv ved med at trække vejret roligt. Lad skuldrene blive tunge.', 30],
+      [positionCheck, 12],
       ['Mærk efter, hvor benene ligger. Hvis de er gledet frem, så slip lidt i hoften, og lad dem finde tilbage under dig. Forestil dig, at øre, skulder, hofte og hæl ligger nogenlunde på linje.', 70],
       ['Lad knæene blive bløde, og mærk, hvordan Balinas skridt bevæger dit bækken. Prøv bare at følge med. Læg mærke til, hvordan den ene hofte løfter sig, og så den anden.', 75],
       ['Bliv lidt i den samme rytme. Kig frem, og lad Balina skridte videre, mens du mærker efter, om du kan sidde lidt mere afslappet.', 85],
@@ -21,12 +26,13 @@
       ['Mærk nu, om benene kan hænge lidt tungere, mens fødderne bliver i bøjlerne. Giv plads i knæene, så hofterne stadig kan følge skridten.', 75],
       ['På en lige, overskuelig strækning kan du prøve at lette dig fra sadlen. Fold lidt i hoften, og find balancen over bøjlerne. Bliv der et øjeblik.', 8],
       ['Sæt dig så stille ned igen, og lad Balina skridte videre, mens du får vejret roligt.', 75],
-      ['Når du er klar, prøver vi én gang til. Læn dig lidt frem fra hoften, og løft dig lige fri af sadlen. Se frem ad stien.', 8],
+      ['Find fodballen i bøjlen, og lad hælen synke lidt. Når du er klar, så læn dig lidt frem fra hoften, og løft dig lige fri af sadlen. Se frem ad stien.', 8],
       ['Kom blødt tilbage i sadlen. Mærk efter, om benene falder lidt roligere på plads denne gang.', 90],
     ]],
     ['Tempo og overgange', [
       ['Nu prøver vi at forkorte skridten lidt. Pust ud, ret dig let op, og gør bevægelsen i sædet mindre. Luk blidt om tøjlen, og giv efter, så snart Balina svarer.', 35],
       ['Så må hun gerne skridte lidt mere frem igen. Giv en lille hjælp med læggene, og lad hofterne følge de friskere skridt.', 50],
+      [handCheck, 5],
       ['Prøv igen. Pust ud, og bed om nogle lidt kortere skridt. Så snart du mærker, at hun svarer, kan du bløde hånden op.', 35],
       ['Og så frem igen. Mærk, hvordan hun træder lidt mere energisk frem under dig.', 60],
       ['Nu kan du selv veksle et par gange. Tag nogle kortere skridt, rid så frem igen, og giv jer tid til at finde rytmen mellem skiftene.', 70],
@@ -114,13 +120,13 @@
         aids: 'Lad benene hænge blødt og lige tungt. Behold en let kontakt, mens albuerne følger skridten.',
         cues: [
         ['Mærk, hvordan Balinas skridt bevæger dit bækken. Blødgør knæene, se frem, og lad hoften følge med nogle skridt.', 40],
-        ['Tjek, om begge fødder hviler lige i bøjlerne. Slip spændingen i lårene, og mærk, om du sidder lige tungt på begge sædeben.', 35],
+        [footCheck + ' Slip spændingen i lårene, og mærk, om du sidder lige tungt på begge sædeben.', 35],
       ]},
-      {id: 'hands', name: 'Rolige hænder og blød kontakt', reminder: 'Rolig hånd, blød albue.',
+      {id: 'hands', name: 'Rolige hænder og blød kontakt', reminder: 'Tommelfingre op, rolig hånd og blød albue.',
         purpose: 'Vi øver en jævn kontakt, mens Balinas hals bevæger sig i skridten.',
         aids: 'Lad benene hvile ved gjorden. Hold hænderne blødt foran dig, og lad bevægelsen gå gennem albuerne.',
         cues: [
-        ['Lad albuerne følge Balinas hals, mens hænderne bliver foran dig. Mærk, om du kan bevare en blød kontakt gennem flere skridt.', 40, 'Tag tøjlerne op, til du har en let kontakt på begge sider.'],
+        [handCheck + ' Lad albuerne følge Balinas hals, mens hænderne bliver roligt foran dig.', 40, 'Tag tøjlerne op, til du har en let kontakt på begge sider.'],
         ['Pust ud, og slip lidt i fingrene, hvis du mærker, at du holder fast. Prøv at bevare den samme lette kontakt.', 30],
       ]},
       {id: 'halt', name: 'Skridt – parade – skridt', reminder: 'Skridt lige ind. Skridt lige ud.',
@@ -266,12 +272,14 @@
       <p data-ride-field="estimate" class="small" role="status"></p>
       <details data-ride-field="reminders" hidden>
         <summary>Huskeregler</summary>
+        <p data-ride-field="position" class="small"></p>
         <ul data-ride-field="reminderList" class="small"></ul>
       </details>
       <ol data-ride-field="order" class="small"></ol>`;
     trotLabel.after(panel);
     const fields = Object.fromEntries([...panel.querySelectorAll('[data-ride-field]')]
       .map(element => [element.dataset.rideField, element]));
+    fields.position.textContent = positionCheck;
     const practiceTranscript = document.createElement('details');
     practiceTranscript.hidden = true;
     const summary = document.createElement('summary');
@@ -367,13 +375,19 @@
             ['Hvad øver vi?', exercise.purpose, 2],
             ['Ben og tøjler', exercise.aids, 3],
             ['Nulstilling', 'Træk roligt vejret ind.', 3],
-            ['Nulstilling', 'Pust langsomt ud, slip skuldrene, og kig frem mellem Balinas ører. Lad vægten falde ned i hælene.', 8],
+            ['Nulstilling', 'Pust langsomt ud, slip skuldrene, og kig frem mellem Balinas ører.', 4],
+            ['Nulstilling', positionCheck, 8],
           ];
           introduction.forEach(([phase, words, seconds]) => {
             cues.push({title: exercise.name, phase, words, seconds, continuous: true});
           });
         }
-        exercise.cues.forEach(([words, seconds, prepare, preparationSeconds = exercise.advanced ? 18 : 10]) => {
+        exercise.cues.forEach(([words, seconds, prepare, preparationSeconds = exercise.advanced ? 18 : 10], cueIndex) => {
+          if (cueIndex === (repeat ? 0 : 1)) cues.push({
+            title: exercise.name, phase: 'Tjek opstillingen',
+            words: index % 2 === 0 ? 'Tommelfingre op, bløde albuer.' : 'Tæer frem, tunge hæle.',
+            seconds: 3, continuous: true,
+          });
           if (prepare) cues.push({
             title: exercise.name, phase: 'Gør klar', words: prepare, seconds: preparationSeconds, continuous: true, preparation: true,
           });
