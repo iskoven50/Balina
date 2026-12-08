@@ -369,7 +369,7 @@ body{background:linear-gradient(160deg,#fffdfa 0%,#faf7fc 56%,#fefaf8 100%);colo
 .balina-title .sub{font-size:.78rem;line-height:1.35;margin-top:4px}
 .balina-title .sub strong{display:none}
 .balina-title .statusbar{display:none}
-.app-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:0 0 16px;padding:5px;border:1px solid #f1e6ee;border-radius:19px;background:#fff;box-shadow:0 4px 18px rgba(96,69,92,.03)}
+.app-nav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:0 0 16px;padding:5px;border:1px solid #f1e6ee;border-radius:19px;background:#fff;box-shadow:0 4px 18px rgba(96,69,92,.03)}
 .app-nav a{min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;border-radius:13px;padding:11px 6px;color:#7c7080;font-size:.82rem;font-weight:700;transition:background .15s}
 .app-nav a span{font-size:1.22rem;line-height:1}
 .app-nav a[aria-current="page"]{background:#f8eaf3;color:#754e70}
@@ -425,7 +425,7 @@ footer{font-size:.7rem;padding:15px 4px}
 .app-nav a:nth-child(2){background:#e1ebe2}
 .app-nav a:nth-child(3){background:#eae2f0}
 .app-nav a:nth-child(4){background:#f5e8dc}
-.app-nav a:nth-child(5){background:#e1eaf0}
+.app-nav a[data-nav="more"]{background:#e1eaf0}
 .app-nav a[aria-current="page"]{color:#584157;box-shadow:inset 0 0 0 2px rgba(112,75,102,.28);filter:saturate(1.12)}
 .balina-photo{object-position:center 39%;border-color:#ecdce4}
 .balina-looks{margin:14px 0 18px;padding:16px;border:1px solid #eee0e9;border-radius:18px;background:#fffafc}
@@ -459,6 +459,10 @@ footer{font-size:.7rem;padding:15px 4px}
 .balina-look.current{border:2px solid #a67b9b;box-shadow:0 2px 12px rgba(125,77,110,.13)}
 .balina-look.current:after{content:'Anbefalet';display:block;background:#f2e4ed;color:#70536c;font-size:.66rem;font-weight:700;padding:4px}
 @media(max-width:700px){.balina-look-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:7px}.balina-look{min-width:145px;max-width:145px;scroll-snap-align:start}.balina-looks{padding:12px}.app-nav a{padding:8px 2px}}
+.app-nav a[data-nav="exercises"]{background:#e8eddd}
+body[data-view="exercises"] main.grid > #oevelser{display:block}
+#oevelser .actions{flex-wrap:wrap}
+@media(max-width:375px){.app-nav a{font-size:.61rem}}
 </style>
 
 <style id="balina-hero-ux-v9613">
@@ -496,6 +500,7 @@ footer{font-size:.7rem;padding:15px 4px}
       <a href="#garderobe" data-nav="rugs"><span aria-hidden="true">♧</span>Dækkener</a>
       <a href="#kalender" data-nav="calendar"><span aria-hidden="true">▦</span>Kalender</a>
       <a href="#sundhed" data-nav="care"><span aria-hidden="true">♡</span>Pleje</a>
+      <a href="#oevelser" data-nav="exercises"><span aria-hidden="true">♞</span>Øvelser</a>
       <a href="#mere" data-nav="more"><span aria-hidden="true">☷</span>Mere</a>
     </nav>
 
@@ -815,6 +820,25 @@ footer{font-size:.7rem;padding:15px 4px}
 </details>
 </section>
 
+<section class="card wide" id="oevelser">
+  <h2>Øvelser</h2>
+  <h3>Dressur i skoven</h3>
+  <p class="small muted">Et guidet lydpas med Balina på ca. 30–35 min. Start forfra, eller vælg den del, du vil ride. Hav appen åben under oplæsningen.</p>
+  <label for="rideChapter">Start ved
+    <select id="rideChapter"></select>
+  </label>
+  <label class="small" style="flex-direction:row;align-items:center">
+    <input id="rideIncludeTrot" type="checkbox" style="width:auto;min-height:0"> Tag den korte travøvelse med
+  </label>
+  <div class="actions">
+    <button id="ridePlay" type="button" disabled>Start lydpas</button>
+    <button id="ridePause" class="secondary" type="button" disabled>Sæt på pause</button>
+    <button id="rideStop" class="secondary" type="button" disabled>Stop</button>
+  </div>
+  <p id="rideStatus" class="small" role="status">Indlæser lydpasset …</p>
+  <details id="rideTranscript"><summary>Læs øvelserne</summary></details>
+</section>
+
 <section class="card wide" id="backup"><details class="legal-note"><summary>ⓘ Om anbefalingerne og ansvar</summary><p>Balinas dækkenguide er vejledende og bygger på vejrudsigt og registrerede oplysninger. Kontrollér altid Balinas faktiske tilstand, pels, pasform og komfort. En beregning kan ikke erstatte ejerens vurdering eller faglig rådgivning fra dyrlæge, foderrådgiver eller beslagsmed. Prognoser og indtastede oplysninger kan være fejlbehæftede. Undlad at gemme personoplysninger om andre i noter eller billeder.</p></details>
 <details class="fold-section"><summary>💾 Backup / flyt til ny telefon<span class="fold-hint">Eksport og import af data</span></summary><div class="fold-body">
 <div class="actions">
@@ -826,13 +850,13 @@ footer{font-size:.7rem;padding:15px 4px}
 </section>
 
 </main>
-<footer>Balina v9.6.23 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.6.24 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
 
 // v9.4: one page at a time; old deep links continue to work.
-const PAGE_BY_HASH={hjem:'home',daekken:'home',garderobe:'rugs',kalender:'calendar',sundhed:'care',mere:'more',status:'profile',foder:'feed',konto:'account',stoerrelser:'sizes',backup:'backup'};
+const PAGE_BY_HASH={hjem:'home',daekken:'home',garderobe:'rugs',kalender:'calendar',sundhed:'care',oevelser:'exercises',mere:'more',status:'profile',foder:'feed',konto:'account',stoerrelser:'sizes',backup:'backup'};
 function openHashSection(){
   const id=decodeURIComponent(location.hash.slice(1))||'hjem';
   const page=PAGE_BY_HASH[id]||'home';
@@ -2913,4 +2937,5 @@ function updateQuarterRug(){
  if(rec){new MutationObserver(markBlanket).observe(rec,{childList:true,subtree:true,characterData:true});markBlanket();}
 })();
 </script>
+<script src="ride-exercises.js"></script>
 </body></html>
