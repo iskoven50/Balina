@@ -67,89 +67,152 @@
 
   function createTrainingPlanner(chapterSelect, includeTrot, transcript, playbackRate, refreshPlayback) {
     const exercises = [
-      {id: 'turn', name: 'Drej hesten i skridt', reminder: 'Blik først. Blød støtte på udvendig tøjle.', cues: [
+      {id: 'turn', name: 'Drej hesten i skridt', reminder: 'Blik først. Blød støtte på udvendig tøjle.',
+        purpose: 'Vi øver at dreje Balina i skridt og beholde den samme takt.',
+        aids: 'Kig derhen, hvor du vil hen. Vis retningen med indvendig hånd, hold indvendigt ben let ved gjorden, og lad udvendig tøjle støtte.',
+        cues: [
         ['Se til venstre, derhen hvor du vil ride. Lad skuldrene følge, vis Balina vejen med venstre hånd, og behold blød støtte på højre tøjle. Prøv en bue, og rid så lige frem.', 35, 'Find et bredt, frit sted, hvor du kan dreje til venstre i skridt.'],
         ['Kig til højre, vis Balina vejen med højre hånd, og lad venstre hånd støtte blødt. Rid buen, og mærk, om skridten holder samme takt.', 35, 'Gør klar til en bue til højre.'],
       ]},
-      {id: 'circles', name: 'Stor volte og ligeud', arena: true, reminder: 'Se rundt på volten. Rid ligeud, når du er tilbage på sporet.', cues: [
+      {id: 'circles', name: 'Stor volte og ligeud', arena: true, reminder: 'Se rundt på volten. Rid ligeud, når du er tilbage på sporet.',
+        purpose: 'Vi rider en stor volte og finder tilbage på en lige linje.',
+        aids: 'Indvendigt ben bliver ved gjorden. Udvendig hånd støtter buen, og begge hænder følger lige frem, når volten er færdig.',
+        cues: [
         ['Følg buen omkring venstre ben, og kig et stykke foran dig. Når du er tilbage ved startpunktet, så rid lige frem igen.', 40, 'Find et sted på banen, hvor der er plads til en stor volte til venstre.'],
         ['Rid samme størrelse volte til højre. Mærk, om du kan holde både buen og takten med en blød indvendig hånd.', 40, 'Skift til højre volte, og find et sted med god plads.'],
       ]},
-      {id: 'walkTrot', name: 'Skridt – trav – skridt', reminder: 'Find takten før skiftet. Giv efter, når Balina svarer.', cues: [
+      {id: 'walkTrot', name: 'Skridt – trav – skridt', reminder: 'Find takten før skiftet. Giv efter, når Balina svarer.',
+        purpose: 'Vi øver rolige overgange fra skridt til trav og tilbage igen.',
+        aids: 'Brug begge lægge let til trav, og lad hånden følge. Til skridt puster du ud og lukker kort om tøjlerne. Giv efter, når Balina svarer.',
+        cues: [
         ['Bed om trav, og find takten i letridningen. Tag nogle rolige travtrin, før du puster ud og går tilbage til skridt i dit eget tempo.', 40, 'Find en fri, lige strækning med fast underlag, og få en aktiv skridt.'],
         ['Prøv en overgang mere. Bed let om trav, giv efter, når Balina svarer, og kom tilbage i skridt, mens rytmen stadig er rolig.', 40],
       ]},
-      {id: 'risingTrot', name: 'Letridning og skift af diagonal', arena: true, reminder: 'Rejs dig, når Balinas udvendige forben går frem. Sid ned én takt ekstra for at skifte diagonal.', cues: [
+      {id: 'risingTrot', name: 'Letridning og skift af diagonal', arena: true, reminder: 'Rejs dig, når Balinas udvendige forben går frem. Sid ned én takt ekstra for at skifte diagonal.',
+        purpose: 'Vi øver letridning på den rigtige diagonal og skifter den, når vi skifter volte.',
+        aids: 'Lad benene hvile ved gjorden, og hold hænderne roligt over manken med let støtte på begge tøjler. Rejs dig, når det udvendige forben går frem, og sæt dig, når det går tilbage.',
+        cues: [
         ['Rid frem i en rolig trav. Mærk, hvordan du løfter dig i takt med bevægelsen. Find Balinas højre skulder med et kort blik, og se frem igen. Rejs dig, når det højre forben går frem, og sæt dig, når det går tilbage.', 40, 'Start på venstre volte. Du rider mod uret, med banens midte til venstre.', 12],
         ['Bliv siddende én takt ekstra, og find den nye rytme. Tjek med et kort blik på Balinas venstre skulder, at du rejser dig, når venstre forben går frem, og se så frem igen. Gå tilbage i skridt, når takten har været jævn et stykke tid.', 45, 'Skift til højre volte, når der er plads. Nu rider du med uret, med banens midte til højre.', 20],
       ]},
-      {id: 'canterDepart', name: 'Galopanspring fra trav', arena: true, reminder: 'Indvendigt ben ved gjorden. Udvendigt ben lidt tilbage.', cues: [
+      {id: 'canterDepart', name: 'Galopanspring fra trav', arena: true, reminder: 'Indvendigt ben ved gjorden. Udvendigt ben lidt tilbage.',
+        purpose: 'Vi øver et roligt galopanspring fra trav på begge volter.',
+        aids: 'Galopsidens ben bliver ved gjorden. Det andet ben glider lidt tilbage. Hold en blød støtte på udvendig tøjle, og giv plads frem, når Balina springer an.',
+        cues: [
         ['Lad venstre ben blive ved gjorden, og før højre ben lidt tilbage. Bed om anspring, og giv plads frem med hånden. Rid nogle rolige spring, og gå ned via trav til skridt, når I er klar.', 55, 'Når Balina er varm, så find en rolig, aktiv trav på venstre hånd.'],
         ['Lad højre ben blive ved gjorden, og før venstre ben lidt tilbage. Giv en rolig hjælp til anspring. Bliv midt over Balina, og gå tilbage til trav og skridt i dit eget tempo.', 55, 'Skift til højre hånd, når der er ro igen. Find travens takt først.'],
       ]},
-      {id: 'walkCanter', name: 'Galopanspring fra skridt', arena: true, advanced: true, reminder: 'Aktiv skridt før anspring. Indvendigt ben ved gjorden, udvendigt ben lidt tilbage.', cues: [
+      {id: 'walkCanter', name: 'Galopanspring fra skridt', arena: true, advanced: true, reminder: 'Aktiv skridt før anspring. Indvendigt ben ved gjorden, udvendigt ben lidt tilbage.',
+        purpose: 'Vi øver galopanspring fra en aktiv skridt.',
+        aids: 'Galopsidens ben bliver ved gjorden, og det modsatte glider lidt tilbage. Hold kontakten let, og lad hånden følge anspringet.',
+        cues: [
         ['Behold venstre schenkel ved gjorden, og før højre schenkel lidt tilbage. Bed roligt om venstre galop. Rid nogle få spring, og gå ned via trav, hvis det giver jer en roligere overgang.', 55, 'På venstre hånd finder du en aktiv, afspændt skridt, når Balina er varm.'],
         ['Højre ben bliver ved gjorden, og venstre kommer lidt tilbage. Bed om højre galop, og giv efter, når hun springer an. Kom roligt tilbage i skridt, og ros hende.', 55, 'Skift til højre hånd. Vent på en aktiv skridt, før du beder igen.'],
       ]},
-      {id: 'seat', name: 'Rytterens balance i skridt', reminder: 'Vægt over midten. Bløde knæ, der lader hofterne følge.', cues: [
+      {id: 'seat', name: 'Rytterens balance i skridt', reminder: 'Vægt over midten. Bløde knæ, der lader hofterne følge.',
+        purpose: 'Vi øver at sidde midt over Balina og følge hendes skridt med sædet.',
+        aids: 'Lad benene hænge blødt og lige tungt. Behold en let kontakt, mens albuerne følger skridten.',
+        cues: [
         ['Mærk, hvordan Balinas skridt bevæger dit bækken. Blødgør knæene, se frem, og lad hoften følge med nogle skridt.', 40],
         ['Tjek, om begge fødder hviler lige i bøjlerne. Slip spændingen i lårene, og mærk, om du sidder lige tungt på begge sædeben.', 35],
       ]},
-      {id: 'hands', name: 'Rolige hænder og blød kontakt', reminder: 'Rolig hånd, blød albue.', cues: [
+      {id: 'hands', name: 'Rolige hænder og blød kontakt', reminder: 'Rolig hånd, blød albue.',
+        purpose: 'Vi øver en jævn kontakt, mens Balinas hals bevæger sig i skridten.',
+        aids: 'Lad benene hvile ved gjorden. Hold hænderne blødt foran dig, og lad bevægelsen gå gennem albuerne.',
+        cues: [
         ['Lad albuerne følge Balinas hals, mens hænderne bliver foran dig. Mærk, om du kan bevare en blød kontakt gennem flere skridt.', 40, 'Tag tøjlerne op, til du har en let kontakt på begge sider.'],
         ['Pust ud, og slip lidt i fingrene, hvis du mærker, at du holder fast. Prøv at bevare den samme lette kontakt.', 30],
       ]},
-      {id: 'halt', name: 'Skridt – parade – skridt', reminder: 'Skridt lige ind. Skridt lige ud.', cues: [
+      {id: 'halt', name: 'Skridt – parade – skridt', reminder: 'Skridt lige ind. Skridt lige ud.',
+        purpose: 'Vi øver parade, så Balina kan standse og skridte lige frem igen.',
+        aids: 'Pust ud, og luk kort om begge tøjler. Blødgør hånden, når hun står. Bed om skridt med begge lægge.',
+        cues: [
         ['Pust ud, ret dig let op, og bed roligt om parade. Blødgør hånden, når hun står. Vent et øjeblik, og skridt lige frem igen.', 40, 'Find en fri lige strækning, og rid frem i en aktiv skridt.'],
         ['Prøv igen. Mærk efter, om de sidste skridt inden paraden og de første bagefter føles lige rolige.', 35],
       ]},
-      {id: 'tempo', name: 'Temposkift i skridt', reminder: 'Skift længden på skridtene. Behold takten.', cues: [
+      {id: 'tempo', name: 'Temposkift i skridt', reminder: 'Skift længden på skridtene. Behold takten.',
+        purpose: 'Vi øver kortere og friskere skridt med samme takt.',
+        aids: 'Til de kortere skridt gør du sædet roligere og lukker kort om tøjlen. Giv efter, og brug begge lægge let til at ride frem igen.',
+        cues: [
         ['Pust ud, gør sædet lidt roligere, og bed om nogle kortere skridt. Giv efter, når Balina svarer.', 30],
         ['Bed om en friskere skridt, og lad hofterne følge. Veksl et par gange i dit eget tempo, mens skridten bliver ved med at være taktfast.', 45],
       ]},
-      {id: 'bends', name: 'Bløde buer og sporskifte', reminder: 'Bue, ligeud, ny bue.', cues: [
+      {id: 'bends', name: 'Bløde buer og sporskifte', reminder: 'Bue, ligeud, ny bue.',
+        purpose: 'Vi rider bløde buer til begge sider med et lige stykke imellem.',
+        aids: 'Se ind i buen. Hold indvendigt ben let ved gjorden, vis vejen med indvendig hånd, og lad udvendig tøjle støtte.',
+        cues: [
         ['Kig ind i en blød bue til venstre, og lad Balina følge med. Ret ligeud igen, og mærk, om takten bliver ved med at være jævn.', 30, 'Find et bredt, frit sted til en blød bue.'],
         ['Prøv en lige så stor bue til højre. Rid lige frem igen, og mærk den samme bløde kontakt.', 35],
       ]},
-      {id: 'poles', name: 'Skridtbomme', arena: true, reminder: 'Sigt efter midten. Samme takt før, over og efter bommene.', cues: [
+      {id: 'poles', name: 'Skridtbomme', arena: true, reminder: 'Sigt efter midten. Samme takt før, over og efter bommene.',
+        purpose: 'Vi rider lige over skridtbommene og bevarer takten.',
+        aids: 'Hold begge lægge blødt ved gjorden. Lad begge hænder følge frem, så Balina kan se bommene og bruge halsen.',
+        cues: [
         ['Sigt efter midten, og lad Balina se bommene og strække halsen. Rid lige frem nogle skridt efter den sidste bom.', 40, 'Find de bomme, der er lagt til skridt. Hvis du rider uden bomme i dag, så brug tiden på en aktiv skridt.'],
         ['Prøv igen fra den anden side, når der er plads. Sigt efter midten, og lad hende selv finde skridtene.', 40, 'Rid rundt i en stor bue, så du kan komme lige på igen.'],
       ]},
-      {id: 'legYield', name: 'Schenkelvigning', reminder: 'Skråt frem og til siden. Let stillet væk fra den vej, I går.', cues: [
-        ['Stil Balina ganske let til venstre. Bed med venstre schenkel, og støt blødt på højre tøjle. Bed om et par skridt skråt frem mod højre, og ret så ligeud og ros.', 40, 'Find et frit stykke med plads til at flytte jer mod højre.'],
-        ['Stil let til højre, og bed med højre schenkel, mens venstre hånd støtter. Tag et par skridt skråt frem mod venstre, og rid ligeud igen.', 40, 'Find nu plads til at flytte jer mod venstre.'],
+      {id: 'legYield', name: 'Schenkelvigning', reminder: 'Skråt frem og til siden. Let stillet væk fra den vej, I går.',
+        purpose: 'I en schenkelvigning går Balina skråt frem og til siden. Kroppen er næsten lige, med en lille stilling væk fra den vej, hun går.',
+        aids: 'Vil du mod højre, flytter venstre ben, venstre tøjle stiller ganske let, og højre tøjle regulerer tempo og skuldre. Mod venstre bytter du om. Husk, at benet flytter, og den modsatte tøjle støtter.',
+        cues: [
+        ['Stil Balina ganske let til venstre. Bed med venstre schenkel, og støt blødt på højre tøjle. Bed om et par skridt skråt frem mod højre, og ret så ligeud og ros.', 40, 'Find den venstre side af en fri strækning, så I har plads til at flytte jer mod højre.'],
+        ['Stil let til højre, og bed med højre schenkel, mens venstre hånd støtter. Tag et par skridt skråt frem mod venstre, og rid ligeud igen.', 40, 'Rid lige frem først, og find den højre side af en fri strækning til næste forsøg.'],
       ]},
-      {id: 'shoulderIn', name: 'Versade', arena: true, reminder: 'Forparten ind. Bagparten bliver på sporet.', cues: [
-        ['Tænk starten på en volte, og før skuldrene ind. Behold bøjningen omkring venstre ben, og støt på højre tøjle. Rid nogle få skridt, og ret ligeud igen.', 45, 'Find langsiden på venstre hånd, med midten af banen til venstre.'],
-        ['Før skuldrene let ind, behold bøjning om højre ben, og støt blødt på venstre tøjle. Tag nogle få skridt, og rid ligeud.', 45, 'Skift volte, og find langsiden på højre hånd.'],
+      {id: 'shoulderIn', name: 'Versade', arena: true, reminder: 'Forparten ind. Bagparten bliver på sporet.',
+        purpose: 'I versade kommer Balinas skuldre ind fra sporet, mens bagparten bliver ude på sporet.',
+        aids: 'Indvendigt ben ligger ved gjorden og bevarer bøjningen. Udvendigt ben ligger lidt tilbage og passer på bagparten. Indvendig tøjle viser en let stilling, og udvendig hånd regulerer vinklen.',
+        cues: [
+        ['Tænk starten på en volte, og før skuldrene ind. Behold bøjningen omkring venstre ben, og støt på højre tøjle. Prøv fem eller seks skridt, og ret ligeud igen.', 45, 'Rid på venstre volte, mod uret, og find langsiden med midten af banen til venstre.'],
+        ['Før skuldrene let ind, behold bøjning om højre ben, og støt blødt på venstre tøjle. Tag nogle få skridt, og rid ligeud.', 45, 'Skift til højre volte, med uret, og find langsiden med midten af banen til højre.'],
       ]},
-      {id: 'halfPass', name: 'Traversade på diagonalen', arena: true, reminder: 'Bøj ind i bevægelsesretningen. Forparten fører lidt.', cues: [
-        ['Behold en let bøjning omkring højre ben. Lad venstre schenkel bede bagparten følge med. Lad forparten føre lidt på diagonalen, og rid ligeud efter nogle få skridt.', 45, 'Gør klar til en kort diagonal mod højre.'],
-        ['Bøj omkring venstre ben, og lad højre schenkel føre bagparten med mod venstre. Ret ligeud efter et par gode skridt, og ros.', 45, 'Find en kort diagonal mod venstre.'],
+      {id: 'halfPass', name: 'Traversade på diagonalen', arena: true, reminder: 'Bøj ind i bevægelsesretningen. Forparten fører lidt.',
+        purpose: 'I traversade går Balina skråt frem og til siden med bøjning den vej, hun går. Forparten fører lidt.',
+        aids: 'Benet i bevægelsesretningen bliver ved gjorden. Det modsatte ben ligger lidt tilbage og fører bagparten med. Indvendig hånd beder om en let stilling, og udvendig tøjle støtter skuldrene.',
+        cues: [
+        ['Behold en let bøjning omkring højre ben. Lad venstre schenkel bede bagparten følge med. Lad forparten føre lidt på diagonalen, og rid ligeud efter nogle få skridt.', 45, 'Find en kort diagonal skråt frem mod højre på banen.'],
+        ['Bøj omkring venstre ben, og lad højre schenkel føre bagparten med mod venstre. Ret ligeud efter et par gode skridt, og ros.', 45, 'Rid lige frem først, og find så en kort diagonal skråt frem mod venstre.'],
       ]},
-      {id: 'shoulderFore', name: 'Skulder-for i skridt', arena: true, reminder: 'Skuldrene en anelse ind. Behold skridtrytmen.', cues: [
+      {id: 'shoulderFore', name: 'Skulder-for i skridt', arena: true, reminder: 'Skuldrene en anelse ind. Behold skridtrytmen.',
+        purpose: 'I skulder-for fører vi Balinas skuldre en anelse ind, mens hun bliver ved med at søge frem.',
+        aids: 'Indvendigt ben bliver ved gjorden. Bed om en let stilling med indvendig hånd, og brug udvendig tøjle til at holde vinklen lille.',
+        cues: [
         ['Før Balinas skuldre en anelse ind fra sporet. Behold den bløde støtte på højre tøjle, og rid ligeud efter nogle få skridt.', 35, 'Rid langs sporet på venstre hånd.'],
         ['Hold vinklen lille, og lad Balina søge frem i samme takt. Rid ligeud, når du har mærket nogle gode skridt.', 35, 'Skift til højre hånd, og find en lige strækning.'],
       ]},
-      {id: 'haunchesIn', name: 'Travers langs langsiden', arena: true, advanced: true, reminder: 'Forparten på sporet. Bagparten ind.', cues: [
+      {id: 'haunchesIn', name: 'Travers langs langsiden', arena: true, advanced: true, reminder: 'Forparten på sporet. Bagparten ind.',
+        purpose: 'I travers langs langsiden bliver forparten på sporet, mens bagparten kommer lidt ind.',
+        aids: 'Indvendigt ben holder bøjningen ved gjorden. Udvendigt ben ligger lidt tilbage og beder bagparten ind. Udvendig tøjle støtter forparten på sporet.',
+        cues: [
         ['Behold en let bøjning til venstre, og bed med højre ben lidt bag gjorden. Lad bagparten komme lidt ind, mens forparten bliver på sporet. Ret ligeud efter nogle få skridt.', 40, 'Find langsiden på venstre hånd.'],
         ['Behold forparten på sporet. Bed med venstre ben om lidt bagpart ind, og hold skridten rolig. Ret ligeud og ros.', 40, 'Skift volte, og find langsiden på højre hånd.'],
       ]},
-      {id: 'simpleChange', name: 'Simpelt galopskift via skridt', arena: true, advanced: true, reminder: 'Galop, skridt, ny galop. Find ro i skridten før anspringet.', cues: [
+      {id: 'simpleChange', name: 'Simpelt galopskift via skridt', arena: true, advanced: true, reminder: 'Galop, skridt, ny galop. Find ro i skridten før anspringet.',
+        purpose: 'I et simpelt galopskift skifter vi galop gennem skridt.',
+        aids: 'Gå ned i skridt med en rolig udånding og en kort anholdning. Blødgør hænderne. Når skridten er tydelig, kommer den nye galopsides ben ved gjorden, og det andet glider tilbage.',
+        cues: [
         ['Gå roligt fra venstre galop til skridt. Find nogle tydelige skridt, og bed så om højre galop. Rid nogle få spring, og kom tilbage i skridt i dit eget tempo.', 60, 'Når Balina er varm, finder du en balanceret venstre galop og en fri strækning.'],
         ['Gå fra højre galop til skridt. Vent på ro i skridten, skift hjælperne, og bed om venstre galop. Giv en skridtpause bagefter.', 60, 'Når I er klar, finder du en rolig højre galop til skiftet den anden vej.'],
       ]},
-      {id: 'canterTempo', name: 'Temposkift i galop', arena: true, advanced: true, reminder: 'Længere spring, samme takt. Tilbage til grundgaloppen i balance.', cues: [
+      {id: 'canterTempo', name: 'Temposkift i galop', arena: true, advanced: true, reminder: 'Længere spring, samme takt. Tilbage til grundgaloppen i balance.',
+        purpose: 'Vi øver et par længere galopspring og finder tilbage til grundgaloppen.',
+        aids: 'Lad sædet følge, og brug begge lægge let til mere fremdrift. På vej tilbage puster du ud og bruger en kort, blød anholdning.',
+        cues: [
         ['Bed om nogle få større spring, mens rytmen er jævn. Vend tilbage til grundgaloppen, før Balina mister balancen, og tag en skridtpause, når du er klar.', 45, 'Find en balanceret galop og en fri, lige strækning.'],
         ['Prøv igen på den anden volte. Rid nogle større spring, find tilbage til grundgaloppen med en rolig udånding, og gå ned i skridt.', 45, 'Skift volte, og find en jævn grundgalop igen.'],
       ]},
-      {id: 'counterCanter', name: 'Kontragalop', arena: true, advanced: true, reminder: 'Behold samme galop gennem en flad bue og hold rytmen jævn.', cues: [
-        ['Rid en flad bue, og behold højre galop hele vejen. Sid midt over Balina, og hold buen så stor, at rytmen bliver ved med at være jævn. Rid roligt ned i trav og skridt bagefter.', 55, 'Når Balina er varm, så find en rolig højre galop og plads til en flad bue.'],
-        ['Prøv buen i venstre galop nu. Behold venstre galop, og gå tilbage til trav og skridt, mens balancen stadig er god.', 55, 'Gør klar på ny i en rolig venstre galop.'],
+      {id: 'counterCanter', name: 'Kontragalop', arena: true, advanced: true, reminder: 'Behold samme galop gennem en flad bue og hold rytmen jævn.',
+        purpose: 'I kontragalop holder Balina højre galop gennem en bue til venstre, eller venstre galop gennem en bue til højre.',
+        aids: 'Benet på galopsiden bliver ved gjorden, og det modsatte bliver lidt tilbage. Behold en let stilling til galopsiden med blød støtte på den anden tøjle gennem buen.',
+        cues: [
+        ['Spring an i højre galop med højre ben ved gjorden og venstre lidt tilbage. Når takten er jævn, så rid en flad bue mod venstre. Behold benenes placering, og støt blødt på venstre tøjle. Gå ned i trav og skridt, når du har redet buen.', 55, 'Når Balina er varm, gør du klar på højre volte, med uret. Find god plads til at ride en flad bue mod venstre.'],
+        ['Spring an i venstre galop med venstre ben ved gjorden og højre lidt tilbage. Rid en flad bue mod højre, når galoppen er lige så rolig som før. Støt blødt med højre hånd. Gå ned i trav og skridt bagefter.', 55, 'Skridt, til I er klar igen. Skift til venstre volte, mod uret, og find plads til en bue mod højre.'],
       ]},
-      {id: 'changes', name: 'Changementer', arena: true, advanced: true, reminder: 'Lige og balanceret først. Skift hjælperne roligt, og rid lige frem bagefter.', cues: [
-        ['Forbered med en lille halv parade. Når galoppen er lige og energisk, kan du bede om ét skift til venstre. Rid lige frem bagefter, og skridt, når du er klar.', 55, 'Når Balina er varm, finder du en balanceret højre galop og et frit sted at ride lige frem.'],
-        ['Bed om ét skift til højre, hvis galoppen er klar. Bliv midt over Balina, skift hjælperne roligt, og rid lige frem. Gå ned i skridt og ros hende.', 55, 'Når I igen er klar, finder du en rolig venstre galop.'],
+      {id: 'changes', name: 'Changementer', arena: true, advanced: true, reminder: 'Lige og balanceret først. Skift hjælperne roligt, og rid lige frem bagefter.',
+        purpose: 'I et changement skifter Balina galop i ét galopspring, mens hun er i luften.',
+        aids: 'Sid midt over Balina med bløde hænder. Det nye galopben kommer ved gjorden, og det andet glider lidt tilbage og giver en let hjælp.',
+        cues: [
+        ['Spring an i højre galop. Når galoppen er lige og i balance, så forbered med en lille halv parade og blødgør hånden. Før venstre ben frem til gjorden og højre lidt tilbage, og bed om ét skift. Rid nogle spring lige frem, og gå ned i skridt.', 55, 'Når Balina er varm, gør du klar til højre galop. Find en fri linje, hvor du kan ride lige frem før og efter skiftet.'],
+        ['Spring an i venstre galop. Når galoppen er lige og i balance, så forbered med en lille halv parade. Hold hænderne bløde, før højre ben frem til gjorden og venstre lidt tilbage, og bed om ét skift. Rid lige frem, og gå ned i skridt og ros Balina.', 55, 'Skridt, til I er klar igen. Gør så klar til venstre galop og en fri, lige linje.'],
       ]},
     ];
     const focusOptions = [
@@ -218,10 +281,11 @@
     transcript.after(practiceTranscript);
     const selected = new Map();
     const exerciseControls = new Map();
+    const canterIds = ['canterDepart', 'walkCanter', 'canterTempo', 'simpleChange', 'counterCanter', 'changes'];
     const singleGroups = [
       ['Grundridning', ['turn', 'circles', 'walkTrot', 'risingTrot', 'seat', 'hands', 'halt', 'tempo', 'bends', 'poles']],
       ['Schenkelvigning og sidebevægelser', ['legYield', 'shoulderFore', 'shoulderIn', 'haunchesIn', 'halfPass']],
-      ['Galoparbejde', ['canterDepart', 'walkCanter', 'canterTempo', 'simpleChange', 'counterCanter', 'changes']],
+      ['Galoparbejde', canterIds],
     ];
     const availableAtVenue = exercise => !exercise.arena || fields.place.value === 'arena';
 
@@ -280,11 +344,11 @@
       const single = mode.value === 'single';
       const selection = getSelection();
       if (!selection.size) return {message: single ? 'Vælg en øvelse for at starte.' : 'Vælg et fokus eller mindst én øvelse.'};
-      const hasAdvanced = exercises.some(exercise => exercise.advanced && selection.has(exercise.id));
+      const hasCanter = canterIds.some(id => selection.has(id));
       const cues = single ? [] : [
         {title: 'Opvarmning', words: 'Start i en frisk, rolig skridt. Giv Balina lidt længere tøjle, kig frem, og pust ud. Mærk, om du sidder over midten med bløde knæ og hænder. Lad hende varme op i sit eget tempo.', seconds: 210, flexible: true},
       ];
-      if (hasAdvanced && !single) cues.push({
+      if (hasCanter && !single) cues.push({
         title: 'Opvarmning inden galop', seconds: 210, flexible: true,
         words: 'Brug de næste minutter til let trav på begge volter og lidt almindelig galop, hvis Balina er klar. Vælg et roligt tempo. Hvis hun stadig har brug for at blive varm, så sæt lydpasset på pause, til I er klar.',
       });
@@ -293,15 +357,27 @@
         return Array.from({length: repetitions}, (_, index) => ({exercise, repeat: index > 0}));
       });
       rounds.forEach(({exercise, repeat}, index) => {
-        cues.push({
-          title: exercise.name, words: repeat ? 'Tag en runde mere, når I er klar.' : exercise.reminder,
-          seconds: 3, continuous: true,
-        });
+        if (repeat) {
+          cues.push({
+            title: exercise.name, phase: 'Huskeregel', words: 'Tag en runde mere, når I er klar. ' + exercise.reminder,
+            seconds: 3, continuous: true,
+          });
+        } else {
+          const introduction = [
+            ['Hvad øver vi?', exercise.purpose, 2],
+            ['Ben og tøjler', exercise.aids, 3],
+            ['Nulstilling', 'Træk roligt vejret ind.', 3],
+            ['Nulstilling', 'Pust langsomt ud, slip skuldrene, og kig frem mellem Balinas ører. Lad vægten falde ned i hælene.', 8],
+          ];
+          introduction.forEach(([phase, words, seconds]) => {
+            cues.push({title: exercise.name, phase, words, seconds, continuous: true});
+          });
+        }
         exercise.cues.forEach(([words, seconds, prepare, preparationSeconds = exercise.advanced ? 18 : 10]) => {
           if (prepare) cues.push({
-            title: exercise.name, words: prepare, seconds: preparationSeconds, continuous: true, preparation: true,
+            title: exercise.name, phase: 'Gør klar', words: prepare, seconds: preparationSeconds, continuous: true, preparation: true,
           });
-          cues.push({title: exercise.name, words, seconds, continuous: true});
+          cues.push({title: exercise.name, phase: 'Rid øvelsen', words, seconds, continuous: true});
         });
         if (index < rounds.length - 1) cues.push({
           title: 'Skridtpause', words: index % 2 === 0 ? 'Lad Balina skridte roligt frem et øjeblik.' : 'Skridt videre, og gør klar til næste runde.',
@@ -352,7 +428,9 @@
         const item = document.createElement('li');
         const name = document.createElement('strong');
         name.textContent = exercise.name;
-        item.append(name, ' · ' + exercise.reminder);
+        const aids = document.createElement('p');
+        aids.textContent = exercise.aids;
+        item.append(name, ' · ' + exercise.reminder, aids);
         return item;
       });
       fields.reminderList.replaceChildren(...reminders);
@@ -367,7 +445,12 @@
       practiceText.replaceChildren(...(plan.cues || []).map(cue => {
         const paragraph = document.createElement('p');
         const pauseLabel = cue.preparation ? 'til at gøre klar' : 'før næste instruktion';
-        paragraph.textContent = cue.words + (cue.seconds ? ` (${cue.seconds} sek. ${pauseLabel})` : '');
+        if (cue.phase) {
+          const phase = document.createElement('strong');
+          phase.textContent = cue.phase + ' · ';
+          paragraph.append(phase);
+        }
+        paragraph.append(cue.words + (cue.seconds ? ` (${cue.seconds} sek. ${pauseLabel})` : ''));
         return paragraph;
       }));
       practiceTranscript.hidden = mode.value === 'trail' || !plan.cues;
