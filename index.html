@@ -843,7 +843,13 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 <section class="card wide" id="feedback">
   <h2>Feedback til Balina</h2>
   <p class="section-lead">Hvad fungerer, og hvad kunne gøre appen bedre i stalden eller på rideturen?</p>
-  <form id="feedbackForm">
+  <form id="feedbackAccess">
+    <label for="feedbackCode">Adgangskode</label>
+    <input id="feedbackCode" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="actions"><button type="submit">Åbn feedback</button></div>
+    <p id="feedbackAccessStatus" class="small muted" role="status"></p>
+  </form>
+  <form id="feedbackForm" hidden>
     <div class="formgrid">
       <label>Tema <select name="topic" required><option value="">Vælg et tema</option><option>Dækken og vejr</option><option>Ridning, øvelser og lyd</option><option>Foder og tilskud</option><option>Pleje, smed og udstyr</option><option>Kalender og staldvagter</option><option>Andet i appen</option></select></label>
       <label>Hvad vil du dele? <select name="kind" required><option value="">Vælg en type</option><option>En idé</option><option>En fejl</option><option>Noget der virker godt</option></select></label>
@@ -897,6 +903,29 @@ window.addEventListener('DOMContentLoaded',openHashSection);
 
 {
   const form = document.getElementById('feedbackForm');
+  const access = document.getElementById('feedbackAccess');
+  const code = document.getElementById('feedbackCode');
+  const accessStatus = document.getElementById('feedbackAccessStatus');
+
+  access.addEventListener('submit', async event => {
+    event.preventDefault();
+    try {
+      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code.value));
+      const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+      if (hex !== 'eab420c6d6c78cdabb4b7ff15ff9506be15d265956c11ffe4fa7ea0effebdf3f') {
+        accessStatus.textContent = 'Koden var forkert. Prøv igen.';
+        code.select();
+        return;
+      }
+      code.value = '';
+      access.hidden = true;
+      form.hidden = false;
+      form.elements.topic.focus();
+    } catch {
+      accessStatus.textContent = 'Koden kunne ikke kontrolleres. Åbn Balina via HTTPS, og prøv igen.';
+    }
+  });
+
   const message = document.getElementById('feedbackMessage');
   const share = document.getElementById('feedbackShare');
   const status = document.getElementById('feedbackStatus');
