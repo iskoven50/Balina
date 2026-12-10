@@ -951,7 +951,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
           <p id="feedbackAccessStatus" class="small muted" role="status"></p>
           <div id="feedbackInboxContent" hidden>
             <div class="feedback-toolbar">
-              <h3>Indsendt feedback</h3>
+              <h3 id="feedbackInboxTitle" tabindex="-1">Indsendt feedback</h3>
               <button type="button" class="secondary" id="feedbackLock">Lås indbakken</button>
             </div>
             <div id="feedbackEntries"></div>
@@ -1121,6 +1121,7 @@ window.addEventListener('DOMContentLoaded',openHashSection);
       next = result.next;
       older.hidden = !next;
       inboxStatus.textContent = entries.childElementCount ? '' : 'Der er ingen feedback endnu.';
+      if (!append) document.getElementById('feedbackInboxTitle').focus();
     } catch (error) {
       if (request.signal.aborted) return;
       inboxStatus.textContent = error instanceof TypeError ? 'Kunne ikke hente indbakken. Prøv igen.' : error.message;
