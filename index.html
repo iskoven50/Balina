@@ -493,6 +493,14 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
   #credits .credits-intro>a{margin-bottom:68px}
   #credits .credits-grid{grid-template-columns:1fr}
 }
+
+#feedback .feedback-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:clamp(16px,4vw,36px)}
+#feedback .feedback-inbox{margin:0;border:1px solid #dce5dc;border-radius:14px;background:#f2f6f1}
+#feedback .feedback-inbox summary{padding:14px 16px;color:#234039;font-weight:700;cursor:pointer}
+#feedback .feedback-inbox-body{padding:0 16px 16px}
+#feedback #feedbackEntries{margin-top:12px;overflow-wrap:anywhere}
+#feedback [hidden]{display:none!important}
+@media(max-width:620px){#feedback .feedback-layout{grid-template-columns:1fr}}
 </style>
 
 <style id="balina-hero-ux-v9613">
@@ -873,14 +881,10 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 
 <section class="card wide" id="feedback">
   <h2>Feedback til Balina</h2>
-  <p class="section-lead">Hvad fungerer, og hvad kunne gøre appen bedre i stalden eller på rideturen?</p>
-  <form id="feedbackAccess">
-    <label for="feedbackCode">Adgangskode</label>
-    <input id="feedbackCode" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false">
-    <div class="actions"><button type="submit">Åbn feedback</button></div>
-    <p id="feedbackAccessStatus" class="small muted" role="status"></p>
-  </form>
-  <form id="feedbackForm" hidden>
+  <div class="feedback-layout">
+    <div>
+      <p class="section-lead">Hvad fungerer, og hvad kunne gøre appen bedre i stalden eller på rideturen?</p>
+  <form id="feedbackForm">
     <div class="formgrid">
       <label>Tema <select name="topic" required><option value="">Vælg et tema</option><option>Dækken og vejr</option><option>Ridning, øvelser og lyd</option><option>Foder og tilskud</option><option>Pleje, smed og udstyr</option><option>Kalender og staldvagter</option><option>Andet i appen</option></select></label>
       <label>Hvad vil du dele? <select name="kind" required><option value="">Vælg en type</option><option>En idé</option><option>En fejl</option><option>Noget der virker godt</option></select></label>
@@ -888,12 +892,28 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
     <label for="feedbackMessage">Din feedback</label>
     <textarea id="feedbackMessage" name="message" rows="5" maxlength="2000" required placeholder="Fx: Jeg vil gerne kunne sætte en øvelse på pause fra låseskærmen."></textarea>
     <div class="actions">
-      <button type="submit" id="feedbackShare" hidden>Del feedback</button>
-      <button type="submit" class="secondary">Kopiér feedback</button>
+      <button type="submit">Send feedback</button>
     </div>
-    <p id="feedbackStatus" class="small muted" role="status">Du vælger selv, hvem du vil dele din feedback med.</p>
-    <textarea id="feedbackCopyText" aria-label="Feedback klar til at kopiere" rows="5" hidden readonly></textarea>
+    <p id="feedbackStatus" class="small muted" role="status"></p>
   </form>
+    </div>
+    <details id="feedbackDisclosure" class="feedback-inbox">
+      <summary>Åbn feedback</summary>
+      <div class="feedback-inbox-body">
+  <form id="feedbackAccess">
+    <label for="feedbackCode">Adgangskode</label>
+    <input id="feedbackCode" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="actions"><button type="submit">Vis beskeder</button></div>
+  </form>
+  <p id="feedbackAccessStatus" class="small muted" role="status"></p>
+  <div id="feedbackInboxContent" hidden>
+    <div class="actions"><button type="button" class="secondary" id="feedbackLock">Lås indbakken</button></div>
+    <div id="feedbackEntries" class="section-list"></div>
+    <button type="button" class="secondary" id="feedbackOlder" hidden>Vis ældre beskeder</button>
+  </div>
+</div>
+    </details>
+  </div>
 </section>
 <section class="card wide" id="credits" aria-labelledby="creditsTitle">
   <header class="credits-hero">
@@ -954,42 +974,34 @@ window.addEventListener('hashchange',openHashSection);
 window.addEventListener('DOMContentLoaded',openHashSection);
 
 {
+  const service = 'https://balina-feedback.peacefulboat8.chatgpt.site';
   const form = document.getElementById('feedbackForm');
-  const access = document.getElementById('feedbackAccess');
-  const code = document.getElementById('feedbackCode');
-  const accessStatus = document.getElementById('feedbackAccessStatus');
-
-  access.addEventListener('submit', async event => {
-    event.preventDefault();
-    try {
-      const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code.value));
-      const hex = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
-      if (hex !== 'eab420c6d6c78cdabb4b7ff15ff9506be15d265956c11ffe4fa7ea0effebdf3f') {
-        accessStatus.textContent = 'Koden var forkert. Prøv igen.';
-        code.select();
-        return;
-      }
-      code.value = '';
-      access.hidden = true;
-      form.hidden = false;
-      form.elements.topic.focus();
-    } catch {
-      accessStatus.textContent = 'Koden kunne ikke kontrolleres. Åbn Balina via HTTPS, og prøv igen.';
-    }
-  });
-
   const message = document.getElementById('feedbackMessage');
-  const share = document.getElementById('feedbackShare');
   const status = document.getElementById('feedbackStatus');
-  const copyText = document.getElementById('feedbackCopyText');
+  const access = document.getElementById('feedbackAccess');
+  const disclosure = document.getElementById('feedbackDisclosure');
+  const code = document.getElementById('feedbackCode');
+  const inboxStatus = document.getElementById('feedbackAccessStatus');
+  const inbox = document.getElementById('feedbackInboxContent');
+  const entries = document.getElementById('feedbackEntries');
+  const older = document.getElementById('feedbackOlder');
+  let unlockedCode = '';
+  let next = null;
+  let inboxRequest;
 
-  share.hidden = typeof navigator.share !== 'function';
-  form.addEventListener('input', () => {
-    message.setCustomValidity('');
-    copyText.hidden = true;
-    status.textContent = 'Du vælger selv, hvem du vil dele din feedback med.';
-  });
+  async function send(path, data, signal) {
+    const response = await fetch(service + path, {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(data),
+      signal,
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error);
+    return result;
+  }
 
+  message.addEventListener('input', () => message.setCustomValidity(''));
   form.addEventListener('submit', async event => {
     event.preventDefault();
     const words = message.value.trim();
@@ -998,25 +1010,90 @@ window.addEventListener('DOMContentLoaded',openHashSection);
       message.reportValidity();
       return;
     }
-    const data = new FormData(form);
-    const text = ['Feedback til Balina', 'Tema: ' + data.get('topic'), 'Type: ' + data.get('kind'), '', words].join('\n');
-    copyText.hidden = true;
+    const button = form.querySelector('button');
+    const data = Object.fromEntries(new FormData(form));
+    button.disabled = true;
+    status.textContent = 'Sender …';
     try {
-      if (event.submitter === share) {
-        await navigator.share({text});
-        status.textContent = 'Feedbacken blev delt.';
-      } else {
-        await navigator.clipboard.writeText(text);
-        status.textContent = 'Feedbacken er kopieret og klar til at indsætte i en besked.';
-      }
+      await send('/submit', {...data, message: words});
+      form.reset();
+      status.textContent = 'Tak! Din feedback er sendt.';
     } catch (error) {
-      if (error.name === 'AbortError') return;
-      copyText.value = text;
-      copyText.hidden = false;
-      copyText.select();
-      status.textContent = 'Markér og kopiér teksten herunder.';
+      status.textContent = error instanceof TypeError ? 'Kunne ikke sende feedback. Prøv igen.' : error.message;
+    } finally {
+      button.disabled = false;
     }
   });
+
+  function lock() {
+    inboxRequest?.abort();
+    unlockedCode = '';
+    next = null;
+    code.value = '';
+    access.hidden = false;
+    inbox.hidden = true;
+    entries.replaceChildren();
+    older.hidden = true;
+    inboxStatus.textContent = '';
+  }
+
+  async function readInbox(secret, append) {
+    inboxRequest?.abort();
+    const request = new AbortController();
+    inboxRequest = request;
+    const button = append ? older : access.querySelector('button');
+    button.disabled = true;
+    inboxStatus.textContent = 'Henter feedback …';
+    try {
+      const result = await send('/inbox', {code: secret, before: append ? next : null}, request.signal);
+      if (request.signal.aborted) return;
+      unlockedCode = secret;
+      code.value = '';
+      access.hidden = true;
+      inbox.hidden = false;
+      if (!append) entries.replaceChildren();
+      for (const entry of result.entries) {
+        const card = document.createElement('article');
+        card.className = 'item';
+        const title = document.createElement('strong');
+        title.textContent = entry.topic + ' · ' + entry.kind;
+        const date = document.createElement('small');
+        date.textContent = new Date(entry.created_at).toLocaleString('da-DK');
+        const text = document.createElement('p');
+        text.textContent = entry.message;
+        text.style.whiteSpace = 'pre-wrap';
+        card.append(title, date, text);
+        entries.append(card);
+      }
+      next = result.next;
+      older.hidden = !next;
+      inboxStatus.textContent = entries.childElementCount ? '' : 'Der er ingen feedback endnu.';
+    } catch (error) {
+      if (request.signal.aborted) return;
+      inboxStatus.textContent = error instanceof TypeError ? 'Kunne ikke hente indbakken. Prøv igen.' : error.message;
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  access.addEventListener('submit', event => {
+    event.preventDefault();
+    readInbox(code.value, false);
+  });
+  older.addEventListener('click', () => readInbox(unlockedCode, true));
+  document.getElementById('feedbackLock').addEventListener('click', () => {
+    lock();
+    code.focus();
+  });
+  disclosure.addEventListener('toggle', () => {
+    if (disclosure.open) code.focus();
+    else lock();
+  });
+  window.addEventListener('hashchange', () => {
+    disclosure.open = false;
+    lock();
+  });
+  window.addEventListener('pagehide', lock);
 }
 function updateHomeSummary(){
   const pairs=[['nextAppointmentBig','homeNextAppointment'],['nextAppointmentMeta','homeNextAppointmentMeta'],['farrierCountdown','homeFarrier']];
