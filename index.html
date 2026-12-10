@@ -463,6 +463,36 @@ footer{font-size:.7rem;padding:15px 4px}
 body[data-view="exercises"] main.grid > #oevelser{display:block}
 #oevelser .actions{flex-wrap:wrap}
 @media(max-width:375px){.app-nav a{font-size:.61rem}}
+
+#credits{--credit-ink:#172a27;--credit-brass:#e8c794;--credit-paper:#f6f3eb;background:var(--credit-paper);padding:clamp(12px,3vw,26px);border:1px solid #e8e1d3;color:var(--credit-ink)}
+#credits .credits-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:1.04fr 1fr;min-height:290px;overflow:hidden;border-radius:17px;background:#172a27;color:#fff8e9}
+#credits .credits-intro{align-self:end;padding:clamp(22px,5vw,56px);z-index:1}
+#credits .credits-intro>a{display:inline-block;margin-bottom:clamp(25px,6vw,68px);color:var(--credit-brass);font-size:.85rem;font-weight:650;text-decoration:none}
+#credits .credits-intro>a:hover{text-decoration:underline}
+#credits .credits-hero h2{color:#fff8e9;margin:0;font:400 clamp(3.2rem,8vw,6.1rem)/.95 Georgia,serif;letter-spacing:-.065em}
+#credits .credits-hero p{margin:14px 0 0;color:#e3ddcf;font-size:clamp(.95rem,2vw,1.08rem);line-height:1.5}
+#credits .credits-photo{position:relative;min-width:0;min-height:100%}
+#credits .credits-photo img{display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%}
+#credits .credits-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#172a27 0%,transparent 42%),linear-gradient(0deg,#172a2766,transparent 58%);pointer-events:none}
+#credits .credits-feature{margin:clamp(12px,2.5vw,22px) 0;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:clamp(13px,3vw,24px);background:#dce7dc;border-radius:15px;padding:clamp(17px,3vw,26px)}
+#credits .credits-feature .credit-mark{background:#234039;color:#fff8e9}
+#credits .credits-feature h3{margin:0 0 4px;color:var(--credit-ink);font:500 clamp(1.45rem,3vw,2.05rem)/1.12 Georgia,serif}
+#credits .credits-feature p,#credits .credit-card p{margin:0;color:#45574f;line-height:1.5}
+#credits .credits-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#credits .credit-card{display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;align-items:start;gap:12px;padding:clamp(14px,2.5vw,22px);background:#fffdf8;border:1px solid #e8e2d5;border-radius:14px}
+#credits .credit-mark{display:grid;place-items:center;width:43px;height:43px;border-radius:11px;background:#efe7d5;color:#2c443b;font-size:.81rem;font-weight:750;line-height:1}
+#credits .credit-card:first-child{grid-column:1/-1;background:#f1e7d2;border-color:#e8d8ba}
+#credits .credit-card:first-child .credit-mark{background:#15302a;color:#fff8e9}
+#credits .credit-card h3{margin:0 0 4px;color:var(--credit-ink);font-size:1.03rem;line-height:1.35}
+#credits .credit-card h3 a{color:inherit;text-decoration:underline;text-decoration-color:#8b9b8e;text-underline-offset:3px}
+#credits a:focus-visible{outline:2px solid #aa7137;outline-offset:4px;border-radius:3px}
+@media(max-width:550px){
+  #credits .credits-hero{grid-template-columns:1fr;min-height:300px;align-items:end}
+  #credits .credits-photo{position:absolute;inset:0;z-index:-1}
+  #credits .credits-photo::after{background:linear-gradient(0deg,#172a27 5%,#172a27d9 35%,#172a2744 72%),linear-gradient(90deg,#172a2770,transparent 68%)}
+  #credits .credits-intro>a{margin-bottom:68px}
+  #credits .credits-grid{grid-template-columns:1fr}
+}
 </style>
 
 <style id="balina-hero-ux-v9613">
@@ -865,15 +895,25 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
     <textarea id="feedbackCopyText" aria-label="Feedback klar til at kopiere" rows="5" hidden readonly></textarea>
   </form>
 </section>
-<section class="card wide" id="credits">
-  <h2>Credits</h2>
-  <div class="section-list">
-    <div class="item"><strong>Balina og hendes ryttere</strong><span>Rideøvelserne og hestelogbogen tager udgangspunkt i Balinas hverdag.</span></div>
-    <div class="item"><strong><a href="https://elevenlabs.io/">ElevenLabs</a></strong><span>Tekst-til-tale til indtalte rideøvelser.</span></div>
-    <div class="item"><strong>Browserens oplæser</strong><span>Afspiller de guidede lydpas, som appen sammensætter ud fra dine valg.</span></div>
-    <div class="item"><strong><a href="https://open-meteo.com/">Open-Meteo</a></strong><span>Vejrprognoser til Dækkenvagten.</span></div>
-    <div class="item"><strong>ChatGPT og Codex</strong><span>Hjælp til manuskripter og udvikling af appen.</span></div>
-    <div class="item"><strong><a href="https://pages.github.com/">GitHub Pages</a></strong><span>Hosting af Balina-appen.</span></div>
+<section class="card wide" id="credits" aria-labelledby="creditsTitle">
+  <header class="credits-hero">
+    <div class="credits-intro">
+      <a href="#mere">Tilbage til Mere</a>
+      <h2 id="creditsTitle">Credits</h2>
+      <p>Menneskene og værktøjerne bag Balina-appen.</p>
+    </div>
+    <div class="credits-photo"><img src="balina-profil.jpg" alt="Balina" decoding="async" loading="lazy"></div>
+  </header>
+  <article class="credits-feature">
+    <span class="credit-mark" aria-hidden="true">B</span>
+    <div><h3>Balina og hendes ryttere</h3><p>Rideøvelserne og hestelogbogen tager udgangspunkt i Balinas hverdag.</p></div>
+  </article>
+  <div class="credits-grid">
+    <article class="credit-card"><span class="credit-mark" aria-hidden="true">II</span><div><h3><a href="https://elevenlabs.io/">ElevenLabs</a></h3><p>Tekst-til-tale til indtalte rideøvelser.</p></div></article>
+    <article class="credit-card"><span class="credit-mark" aria-hidden="true">Vejr</span><div><h3><a href="https://open-meteo.com/">Open-Meteo</a></h3><p>Vejrprognoser til Dækkenvagten.</p></div></article>
+    <article class="credit-card"><span class="credit-mark" aria-hidden="true">Lyd</span><div><h3>Browserens oplæser</h3><p>Læser de lydpas op, som du sammensætter i appen.</p></div></article>
+    <article class="credit-card"><span class="credit-mark" aria-hidden="true">AI</span><div><h3>ChatGPT og Codex</h3><p>Hjælp til manuskripter og udvikling af appen.</p></div></article>
+    <article class="credit-card"><span class="credit-mark" aria-hidden="true">Web</span><div><h3><a href="https://pages.github.com/">GitHub Pages</a></h3><p>Hosting af Balina-appen.</p></div></article>
   </div>
 </section>
 <section class="card wide" id="backup"><details class="legal-note"><summary>ⓘ Om anbefalingerne og ansvar</summary><p>Balinas dækkenguide er vejledende og bygger på vejrudsigt og registrerede oplysninger. Kontrollér altid Balinas faktiske tilstand, pels, pasform og komfort. En beregning kan ikke erstatte ejerens vurdering eller faglig rådgivning fra dyrlæge, foderrådgiver eller beslagsmed. Prognoser og indtastede oplysninger kan være fejlbehæftede. Undlad at gemme personoplysninger om andre i noter eller billeder.</p></details>
