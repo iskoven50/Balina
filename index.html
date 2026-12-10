@@ -376,7 +376,7 @@ body{background:linear-gradient(160deg,#fffdfa 0%,#faf7fc 56%,#fefaf8 100%);colo
 .app-nav a:focus-visible,.more-grid a:focus-visible,.overview-tile:focus-visible{outline:3px solid #b78cae;outline-offset:3px}
 main.grid{display:block}main.grid>.card,main.grid>.home-summary{margin-bottom:14px}
 body[data-view] main.grid > section,body[data-view] main.grid > .home-summary{display:none}
-body[data-view="home"] #homeSummary,body[data-view="home"] #daekken,body[data-view="rugs"] #garderobe,body[data-view="calendar"] #kalender,body[data-view="care"] #sundhed,body[data-view="more"] #mere,body[data-view="profile"] #status,body[data-view="feed"] #foder,body[data-view="account"] #konto,body[data-view="sizes"] #stoerrelser,body[data-view="backup"] #backup{display:block}
+body[data-view="home"] #homeSummary,body[data-view="home"] #daekken,body[data-view="rugs"] #garderobe,body[data-view="calendar"] #kalender,body[data-view="care"] #sundhed,body[data-view="more"] #mere,body[data-view="profile"] #status,body[data-view="feed"] #foder,body[data-view="account"] #konto,body[data-view="sizes"] #stoerrelser,body[data-view="backup"] #backup,body[data-view="feedback"] #feedback{display:block}
 .card{padding:22px;border-radius:20px;background:#fff;border:1px solid #f2e9f0}
 .welcome-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 15px}
 .welcome-row h2{margin:4px 0 4px;font-size:1.3rem}.welcome-row p{margin:0;color:var(--muted);font-size:.83rem}
@@ -520,6 +520,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
       <a href="#foder"><span class="more-icon peach">♧</span><span><strong>Foderplan</strong><small>Foder og tilskud</small></span><span aria-hidden="true">›</span></a>
       <a href="#konto"><span class="more-icon cream">◫</span><span><strong>Hestekonto</strong><small>Saldo, udgifter og indbetalinger</small></span><span aria-hidden="true">›</span></a>
       <a href="#stoerrelser"><span class="more-icon blue">⌁</span><span><strong>Størrelser & udstyr</strong><small>Mål og pasform</small></span><span aria-hidden="true">›</span></a>
+      <a href="#feedback"><span class="more-icon peach" aria-hidden="true">✎</span><span><strong>Feedback</strong><small>Del en idé, fortæl hvad der virker, eller meld en fejl</small></span><span aria-hidden="true">›</span></a>
       <a href="#backup"><span class="more-icon lilac">⇩</span><span><strong>Backup & indstillinger</strong><small>Gem eller gendan dine data</small></span><span aria-hidden="true">›</span></a>
     </div>
   </section>
@@ -839,6 +840,24 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
   <details id="rideTranscript"><summary>Læs øvelserne</summary></details>
 </section>
 
+<section class="card wide" id="feedback">
+  <h2>Feedback til Balina</h2>
+  <p class="section-lead">Hvad fungerer, og hvad kunne gøre appen bedre i stalden eller på rideturen?</p>
+  <form id="feedbackForm">
+    <div class="formgrid">
+      <label>Tema <select name="topic" required><option value="">Vælg et tema</option><option>Dækken og vejr</option><option>Ridning, øvelser og lyd</option><option>Foder og tilskud</option><option>Pleje, smed og udstyr</option><option>Kalender og staldvagter</option><option>Andet i appen</option></select></label>
+      <label>Hvad vil du dele? <select name="kind" required><option value="">Vælg en type</option><option>En idé</option><option>En fejl</option><option>Noget der virker godt</option></select></label>
+    </div>
+    <label for="feedbackMessage">Din feedback</label>
+    <textarea id="feedbackMessage" name="message" rows="5" maxlength="2000" required placeholder="Fx: Jeg vil gerne kunne sætte en øvelse på pause fra låseskærmen."></textarea>
+    <div class="actions">
+      <button type="submit" id="feedbackShare" hidden>Del feedback</button>
+      <button type="submit" class="secondary">Kopiér feedback</button>
+    </div>
+    <p id="feedbackStatus" class="small muted" role="status">Du vælger selv, hvem du vil dele din feedback med.</p>
+    <textarea id="feedbackCopyText" aria-label="Feedback klar til at kopiere" rows="5" hidden readonly></textarea>
+  </form>
+</section>
 <section class="card wide" id="backup"><details class="legal-note"><summary>ⓘ Om anbefalingerne og ansvar</summary><p>Balinas dækkenguide er vejledende og bygger på vejrudsigt og registrerede oplysninger. Kontrollér altid Balinas faktiske tilstand, pels, pasform og komfort. En beregning kan ikke erstatte ejerens vurdering eller faglig rådgivning fra dyrlæge, foderrådgiver eller beslagsmed. Prognoser og indtastede oplysninger kan være fejlbehæftede. Undlad at gemme personoplysninger om andre i noter eller billeder.</p></details>
 <details class="fold-section"><summary>💾 Backup / flyt til ny telefon<span class="fold-hint">Eksport og import af data</span></summary><div class="fold-body">
 <div class="actions">
@@ -856,13 +875,13 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 <script>
 
 // v9.4: one page at a time; old deep links continue to work.
-const PAGE_BY_HASH={hjem:'home',daekken:'home',garderobe:'rugs',kalender:'calendar',sundhed:'care',oevelser:'exercises',mere:'more',status:'profile',foder:'feed',konto:'account',stoerrelser:'sizes',backup:'backup'};
+const PAGE_BY_HASH={hjem:'home',daekken:'home',garderobe:'rugs',kalender:'calendar',sundhed:'care',oevelser:'exercises',mere:'more',status:'profile',foder:'feed',konto:'account',stoerrelser:'sizes',backup:'backup',feedback:'feedback'};
 function openHashSection(){
   const id=decodeURIComponent(location.hash.slice(1))||'hjem';
   const page=PAGE_BY_HASH[id]||'home';
   document.body.dataset.view=page;
   document.querySelectorAll('.app-nav a').forEach(a=>{
-    const selected=a.dataset.nav===(['profile','feed','account','sizes','backup'].includes(page)?'more':page);
+    const selected=a.dataset.nav===(['profile','feed','account','sizes','backup','feedback'].includes(page)?'more':page);
     if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   const section=document.getElementById(id);
@@ -875,6 +894,49 @@ function openHashSection(){
 }
 window.addEventListener('hashchange',openHashSection);
 window.addEventListener('DOMContentLoaded',openHashSection);
+
+{
+  const form = document.getElementById('feedbackForm');
+  const message = document.getElementById('feedbackMessage');
+  const share = document.getElementById('feedbackShare');
+  const status = document.getElementById('feedbackStatus');
+  const copyText = document.getElementById('feedbackCopyText');
+
+  share.hidden = typeof navigator.share !== 'function';
+  form.addEventListener('input', () => {
+    message.setCustomValidity('');
+    copyText.hidden = true;
+    status.textContent = 'Du vælger selv, hvem du vil dele din feedback med.';
+  });
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const words = message.value.trim();
+    if (!words) {
+      message.setCustomValidity('Skriv din feedback.');
+      message.reportValidity();
+      return;
+    }
+    const data = new FormData(form);
+    const text = ['Feedback til Balina', 'Tema: ' + data.get('topic'), 'Type: ' + data.get('kind'), '', words].join('\n');
+    copyText.hidden = true;
+    try {
+      if (event.submitter === share) {
+        await navigator.share({text});
+        status.textContent = 'Feedbacken blev delt.';
+      } else {
+        await navigator.clipboard.writeText(text);
+        status.textContent = 'Feedbacken er kopieret og klar til at indsætte i en besked.';
+      }
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      copyText.value = text;
+      copyText.hidden = false;
+      copyText.select();
+      status.textContent = 'Markér og kopiér teksten herunder.';
+    }
+  });
+}
 function updateHomeSummary(){
   const pairs=[['nextAppointmentBig','homeNextAppointment'],['nextAppointmentMeta','homeNextAppointmentMeta'],['farrierCountdown','homeFarrier']];
   pairs.forEach(([src,dst])=>{const a=document.getElementById(src),b=document.getElementById(dst);if(a&&b)b.textContent=a.textContent||'Ikke registreret';});
