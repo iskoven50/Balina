@@ -494,13 +494,30 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
   #credits .credits-grid{grid-template-columns:1fr}
 }
 
-#feedback .feedback-layout{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;gap:clamp(16px,4vw,36px)}
-#feedback .feedback-inbox{margin:0;border:1px solid #dce5dc;border-radius:14px;background:#f2f6f1}
-#feedback .feedback-inbox summary{padding:14px 16px;color:#234039;font-weight:700;cursor:pointer}
-#feedback .feedback-inbox-body{padding:0 16px 16px}
-#feedback #feedbackEntries{margin-top:12px;overflow-wrap:anywhere}
+#feedback{--feedback-ink:#234039;--feedback-line:#dce5dc;color:var(--feedback-ink)}
+#feedback .feedback-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start;gap:clamp(14px,3vw,24px)}
+#feedback .feedback-panel{margin:0;padding:clamp(16px,3vw,24px);border:1px solid var(--feedback-line);border-radius:16px;background:#fff}
+#feedback .feedback-panel h3{margin:0 0 6px;font-size:1.13rem;color:var(--feedback-ink)}
+#feedback .feedback-panel-intro{margin:0 0 17px;color:#4e6259;font-size:.95rem;line-height:1.5}
+#feedback .feedback-inbox{background:#f2f6f1}
+#feedback .feedback-inbox details,#feedback .feedback-inbox form{margin:0}
+#feedback .feedback-inbox details{border:0;background:transparent;padding:0}
+#feedback .feedback-inbox summary{width:fit-content;padding:0;color:var(--feedback-ink);font-weight:700;cursor:pointer}
+#feedback .feedback-inbox-body{padding-top:14px}
+#feedback .feedback-inbox input{max-width:22rem}
+#feedback label{font-weight:650}
+#feedback select,#feedback input,#feedback textarea{font-size:1rem}
+#feedback textarea{min-height:110px;resize:vertical}
+#feedback [role="status"]:empty{display:none}
+#feedback #feedbackEntries{display:grid;gap:10px;margin:12px 0;overflow-wrap:anywhere}
+#feedback .feedback-entry{padding:14px;background:#fff;border:1px solid var(--feedback-line);border-radius:10px}
+#feedback .feedback-entry strong{display:block;color:var(--feedback-ink);font-size:1rem}
+#feedback .feedback-entry-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 9px;margin:6px 0 0;color:#52655e;font-size:.81rem}
+#feedback .feedback-entry-type{display:inline-block;padding:2px 7px;border-radius:6px;background:#e6eee6;color:#304e42;font-weight:650}
+#feedback .feedback-entry p{margin:10px 0 0;white-space:pre-wrap;line-height:1.55;color:#283d34}
+#feedback .feedback-lock{margin-top:12px}
 #feedback [hidden]{display:none!important}
-@media(max-width:620px){#feedback .feedback-layout{grid-template-columns:1fr}}
+@media(max-width:680px){#feedback .feedback-layout{grid-template-columns:1fr}}
 </style>
 
 <style id="balina-hero-ux-v9613">
@@ -879,40 +896,54 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
   <details id="rideTranscript"><summary>Læs øvelserne</summary></details>
 </section>
 
-<section class="card wide" id="feedback">
-  <h2>Feedback til Balina</h2>
+<section class="card wide" id="feedback" aria-labelledby="feedbackTitle">
+  <h2 id="feedbackTitle">Feedback til Balina</h2>
   <div class="feedback-layout">
-    <div>
-      <p class="section-lead">Hvad fungerer, og hvad kunne gøre appen bedre i stalden eller på rideturen?</p>
-  <form id="feedbackForm">
-    <div class="formgrid">
-      <label>Tema <select name="topic" required><option value="">Vælg et tema</option><option>Dækken og vejr</option><option>Ridning, øvelser og lyd</option><option>Foder og tilskud</option><option>Pleje, smed og udstyr</option><option>Kalender og staldvagter</option><option>Andet i appen</option></select></label>
-      <label>Hvad vil du dele? <select name="kind" required><option value="">Vælg en type</option><option>En idé</option><option>En fejl</option><option>Noget der virker godt</option></select></label>
+    <div class="feedback-panel">
+      <h3>Skriv feedback</h3>
+      <p class="feedback-panel-intro">Meld et problem, foreslå en forbedring eller fortæl, hvad der virker godt.</p>
+      <form id="feedbackForm">
+        <div class="formgrid">
+          <label for="feedbackTopic">Hvad handler det om?
+            <select id="feedbackTopic" name="topic" required>
+              <option value="">Vælg et tema</option>
+              <option>Dækken og vejr</option><option>Ridning, øvelser og lyd</option><option>Foder og tilskud</option>
+              <option>Pleje, smed og udstyr</option><option>Kalender og staldvagter</option><option>Andet i appen</option>
+            </select>
+          </label>
+          <label for="feedbackKind">Hvad vil du dele?
+            <select id="feedbackKind" name="kind" required>
+              <option value="">Vælg en type</option>
+              <option>En idé</option><option value="En fejl">Et problem</option><option>Noget der virker godt</option>
+            </select>
+          </label>
+        </div>
+        <label for="feedbackMessage">Beskriv det med dine egne ord</label>
+        <textarea id="feedbackMessage" name="message" rows="5" maxlength="2000" required placeholder="Fx: Lyden stopper, når jeg låser telefonen."></textarea>
+        <div class="actions"><button type="submit">Send feedback</button></div>
+        <p id="feedbackStatus" class="small muted" role="status"></p>
+      </form>
     </div>
-    <label for="feedbackMessage">Din feedback</label>
-    <textarea id="feedbackMessage" name="message" rows="5" maxlength="2000" required placeholder="Fx: Jeg vil gerne kunne sætte en øvelse på pause fra låseskærmen."></textarea>
-    <div class="actions">
-      <button type="submit">Send feedback</button>
+    <div class="feedback-panel feedback-inbox">
+      <h3>Indbakke</h3>
+      <p class="feedback-panel-intro">Læs indsendte beskeder med adgangskoden.</p>
+      <details id="feedbackDisclosure">
+        <summary>Åbn feedback</summary>
+        <div class="feedback-inbox-body">
+          <form id="feedbackAccess">
+            <label for="feedbackCode">Adgangskode</label>
+            <input id="feedbackCode" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false">
+            <div class="actions"><button type="submit">Vis beskeder</button></div>
+          </form>
+          <p id="feedbackAccessStatus" class="small muted" role="status"></p>
+          <div id="feedbackInboxContent" hidden>
+            <div id="feedbackEntries"></div>
+            <button type="button" class="secondary" id="feedbackOlder" hidden>Vis ældre beskeder</button>
+            <div class="actions feedback-lock"><button type="button" class="secondary" id="feedbackLock">Lås indbakken</button></div>
+          </div>
+        </div>
+      </details>
     </div>
-    <p id="feedbackStatus" class="small muted" role="status"></p>
-  </form>
-    </div>
-    <details id="feedbackDisclosure" class="feedback-inbox">
-      <summary>Åbn feedback</summary>
-      <div class="feedback-inbox-body">
-  <form id="feedbackAccess">
-    <label for="feedbackCode">Adgangskode</label>
-    <input id="feedbackCode" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false">
-    <div class="actions"><button type="submit">Vis beskeder</button></div>
-  </form>
-  <p id="feedbackAccessStatus" class="small muted" role="status"></p>
-  <div id="feedbackInboxContent" hidden>
-    <div class="actions"><button type="button" class="secondary" id="feedbackLock">Lås indbakken</button></div>
-    <div id="feedbackEntries" class="section-list"></div>
-    <button type="button" class="secondary" id="feedbackOlder" hidden>Vis ældre beskeder</button>
-  </div>
-</div>
-    </details>
   </div>
 </section>
 <section class="card wide" id="credits" aria-labelledby="creditsTitle">
@@ -1054,15 +1085,21 @@ window.addEventListener('DOMContentLoaded',openHashSection);
       if (!append) entries.replaceChildren();
       for (const entry of result.entries) {
         const card = document.createElement('article');
-        card.className = 'item';
+        card.className = 'feedback-entry';
         const title = document.createElement('strong');
-        title.textContent = entry.topic + ' · ' + entry.kind;
-        const date = document.createElement('small');
-        date.textContent = new Date(entry.created_at).toLocaleString('da-DK');
+        title.textContent = entry.topic;
+        const meta = document.createElement('div');
+        meta.className = 'feedback-entry-meta';
+        const kind = document.createElement('span');
+        kind.className = 'feedback-entry-type';
+        kind.textContent = entry.kind === 'En fejl' ? 'Et problem' : entry.kind;
+        const date = document.createElement('time');
+        date.dateTime = entry.created_at;
+        date.textContent = new Date(entry.created_at).toLocaleString('da-DK', {dateStyle:'medium', timeStyle:'short'});
+        meta.append(kind, date);
         const text = document.createElement('p');
         text.textContent = entry.message;
-        text.style.whiteSpace = 'pre-wrap';
-        card.append(title, date, text);
+        card.append(title, meta, text);
         entries.append(card);
       }
       next = result.next;
