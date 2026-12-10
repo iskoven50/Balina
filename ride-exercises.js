@@ -372,7 +372,7 @@
       <div data-ride-field="recording" hidden>
         <p class="small">Indtalt lyd · Drej hesten i skridt</p>
         <audio controls preload="none" style="max-width:100%" aria-label="Drej hesten i skridt">
-          <source src="audio/drej-hesten-i-skridt.mp3" type="audio/mpeg">
+          <source src="audio/drej-hesten-i-skridt.m4a" type="audio/mp4">
         </audio>
       </div>
       <div data-ride-field="customSelection">
