@@ -374,6 +374,7 @@
         <audio controls preload="none" style="max-width:100%" aria-label="Drej hesten i skridt">
           <source src="audio/drej-hesten-i-skridt.m4a" type="audio/mp4">
         </audio>
+        <p class="small"><a href="audio/drej-hesten-i-skridt.m4a">Åbn lydfilen direkte</a></p>
       </div>
       <div data-ride-field="customSelection">
       <label>Træningsfokus <select data-ride-field="focus"><option value="">Jeg vælger selv</option></select></label>
@@ -682,6 +683,7 @@
     syncMode();
     renderPlan();
     return {
+      recording: () => fields.recording.hidden ? null : recording,
       usesPlanner: () => mode !== 'trail',
       cues: () => plan.cues,
       issue: () => mode !== 'trail' && !plan.cues ? plan : null,
@@ -803,11 +805,21 @@
     if (hasSpeech) updateControls();
   });
 
+  function playRecording(recording) {
+    recording.play().catch(() => {
+      status.textContent = 'Lydfilen kunne ikke afspilles. Prøv igen eller åbn lydfilen direkte.';
+    });
+  }
+
   if (!hasSpeech) {
     audioSettings.hidden = true;
     status.textContent = speechUnavailable;
     play.disabled = false;
-    play.addEventListener('click', () => showStartIssue({title: 'Oplæsning er ikke tilgængelig', message: speechUnavailable}));
+    play.addEventListener('click', () => {
+      const recording = planner.recording();
+      if (recording) playRecording(recording);
+      else showStartIssue({title: 'Oplæsning er ikke tilgængelig', message: speechUnavailable});
+    });
     return;
   }
 
@@ -888,16 +900,18 @@
   });
 
   function updateControls() {
-    play.disabled = running;
+    const recording = planner.recording();
+    const recordingPlaying = Boolean(recording && !recording.paused && !recording.ended);
+    play.disabled = running || recordingPlaying;
     if (!queue.length) {
       const issue = planner.issue();
       if (issue) status.textContent = issue.title + '.';
       else if (status.dataset.validation === 'true') status.textContent = 'Klar til at starte.';
       status.dataset.validation = String(Boolean(issue));
     }
-    play.textContent = queue.length ? 'Fortsæt' : 'Start lydpas';
-    pause.disabled = !running;
-    stop.disabled = !queue.length;
+    play.textContent = queue.length ? 'Fortsæt' : recording ? 'Start indtalt lyd' : 'Start lydpas';
+    pause.disabled = !running && !recordingPlaying;
+    stop.disabled = !queue.length && !recordingPlaying && !(recording?.currentTime > 0 && !recording.ended);
     chapterSelect.disabled = Boolean(queue.length);
     includeTrot.disabled = Boolean(queue.length);
     planner.lock(Boolean(queue.length));
@@ -975,6 +989,11 @@
   }
 
   function startRide() {
+    const recording = planner.recording();
+    if (recording && !queue.length) {
+      playRecording(recording);
+      return;
+    }
     if (!queue.length) {
       const issue = planner.issue();
       if (issue) {
@@ -1004,8 +1023,23 @@
     updateControls();
     runCue();
   }
-  pause.addEventListener('click', () => suspend('På pause. Tryk Fortsæt, når du er klar.'));
+  const exerciseRecording = section.querySelector('[data-ride-field="recording"] audio');
+  for (const event of ['play', 'pause', 'ended']) {
+    exerciseRecording.addEventListener(event, updateControls);
+  }
+  pause.addEventListener('click', () => {
+    const recording = planner.recording();
+    if (recording && !queue.length) recording.pause();
+    else suspend('På pause. Tryk Fortsæt, når du er klar.');
+  });
   stop.addEventListener('click', () => {
+    const recording = planner.recording();
+    if (recording && !queue.length) {
+      recording.pause();
+      recording.currentTime = 0;
+      updateControls();
+      return;
+    }
     queue = [];
     previewing = false;
     suspend('Lydpasset er stoppet.');
