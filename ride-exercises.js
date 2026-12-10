@@ -369,6 +369,12 @@
         <label>Vælg én øvelse <select data-ride-field="singleExercise"></select></label>
         <label>Gentagelser <select data-ride-field="singleRepetitions"></select></label>
       </div>
+      <div data-ride-field="recording" hidden>
+        <p class="small">Indtalt lyd · Drej hesten i skridt</p>
+        <audio controls preload="none" style="max-width:100%" aria-label="Drej hesten i skridt">
+          <source src="audio/drej-hesten-i-skridt.mp3" type="audio/mpeg">
+        </audio>
+      </div>
       <div data-ride-field="customSelection">
       <label>Træningsfokus <select data-ride-field="focus"><option value="">Jeg vælger selv</option></select></label>
       <p class="small muted ride-hint">Vælg i riderækkefølge, eller tilpas forslaget fra dit træningsfokus.</p>
@@ -401,6 +407,10 @@
     trotLabel.after(panel);
     const fields = Object.fromEntries([...panel.querySelectorAll('[data-ride-field]')]
       .map(element => [element.dataset.rideField, element]));
+    const recording = fields.recording.querySelector('audio');
+    window.addEventListener('hashchange', () => {
+      if (location.hash !== '#oevelser') recording.pause();
+    });
     fields.position.textContent = positionCheck;
     transcript.before(fields.reminders);
     const practiceTranscript = document.createElement('details');
@@ -569,6 +579,8 @@
 
     let plan;
     function renderPlan() {
+      fields.recording.hidden = mode !== 'single' || fields.singleExercise.value !== 'turn';
+      if (fields.recording.hidden) recording.pause();
       for (const exercise of exercises) {
         const {row, checkbox, repetitions} = exerciseControls.get(exercise.id);
         const available = availableAtVenue(exercise);
@@ -681,6 +693,7 @@
       lock(locked) {
         modeButtons.forEach(button => { button.disabled = locked; });
         panel.inert = locked;
+        if (locked) recording.pause();
       },
     };
   }
