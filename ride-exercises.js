@@ -653,7 +653,10 @@
       if (warmupPanel.hidden) warmupAudio.pause();
     }
 
-    chapterSelect.addEventListener('change', syncWarmupRecording);
+    chapterSelect.addEventListener('change', () => {
+      syncWarmupRecording();
+      refreshPlayback();
+    });
     function syncMode() {
       syncWarmupRecording();
       const trail = mode === 'trail';
@@ -702,7 +705,8 @@
     syncMode();
     renderPlan();
     return {
-      recording: () => fields.recording.hidden ? null : recording,
+      warmupSelected: () => !warmupPanel.hidden,
+      recording: () => !warmupPanel.hidden ? warmupAudio : fields.recording.hidden ? null : recording,
       usesPlanner: () => mode !== 'trail',
       cues: () => plan.cues,
       issue: () => mode !== 'trail' && !plan.cues ? plan : null,
@@ -737,6 +741,12 @@
   const player = document.createElement('div');
   player.className = 'ride-player';
   const actions = play.parentElement;
+  const guidedPlay = document.createElement('button');
+  guidedPlay.type = 'button';
+  guidedPlay.className = 'secondary';
+  guidedPlay.textContent = 'Start guidet tur';
+  guidedPlay.hidden = true;
+  actions.append(guidedPlay);
   actions.before(player);
   player.append(status, actions);
   const musicToggle = document.createElement('label');
@@ -933,6 +943,8 @@
       status.dataset.validation = String(Boolean(issue));
     }
     play.textContent = queue.length ? 'Fortsæt' : recording ? 'Start indtalt lyd' : 'Start lydpas';
+    guidedPlay.hidden = !planner.warmupSelected() || Boolean(queue.length);
+    guidedPlay.disabled = recordingPlaying;
     pause.disabled = !running && !recordingPlaying;
     stop.disabled = !queue.length && !recordingPlaying && !(recording?.currentTime > 0 && !recording.ended);
     chapterSelect.disabled = Boolean(queue.length);
@@ -1011,9 +1023,9 @@
     speech.speak(utterance);
   }
 
-  function startRide() {
+  function startRide({guided = false} = {}) {
     const recording = planner.recording();
-    if (recording && !queue.length) {
+    if (!guided && recording && !queue.length) {
       playRecording(recording);
       return;
     }
@@ -1030,7 +1042,8 @@
     }
     startPlayback();
   }
-  play.addEventListener('click', startRide);
+  play.addEventListener('click', () => startRide());
+  guidedPlay.addEventListener('click', () => startRide({guided: true}));
   audioFields.preview.addEventListener('click', () => {
     previewing = true;
     queue = chapters[0][1].slice(0, 3).map(([words, seconds], index) => ({
@@ -1046,9 +1059,10 @@
     updateControls();
     runCue();
   }
-  const exerciseRecording = section.querySelector('[data-ride-field="recording"] audio');
-  for (const event of ['play', 'pause', 'ended']) {
-    exerciseRecording.addEventListener(event, updateControls);
+  for (const recording of section.querySelectorAll('audio')) {
+    for (const event of ['play', 'pause', 'ended']) {
+      recording.addEventListener(event, updateControls);
+    }
   }
   pause.addEventListener('click', () => {
     const recording = planner.recording();
