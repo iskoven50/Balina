@@ -424,6 +424,7 @@
     const recordings = new Map([
       ['turn', 'audio/drej-hesten-i-skridt.m4a'],
       ['circles', 'audio/stor-volte-og-ligeud.m4a'],
+      ['walkTrot', 'audio/skridt-trav-skridt.m4a'],
     ]);
     window.addEventListener('hashchange', () => {
       if (location.hash !== '#oevelser') recording.pause();
