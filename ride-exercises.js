@@ -382,11 +382,9 @@
         <label>Gentagelser <select data-ride-field="singleRepetitions"></select></label>
       </div>
       <div data-ride-field="recording" hidden>
-        <p class="small">Indtalt lyd · Drej hesten i skridt</p>
-        <audio controls preload="none" style="max-width:100%" aria-label="Drej hesten i skridt">
-          <source src="audio/drej-hesten-i-skridt.m4a" type="audio/mp4">
-        </audio>
-        <p class="small"><a href="audio/drej-hesten-i-skridt.m4a">Åbn lydfilen direkte</a></p>
+        <p class="small"></p>
+        <audio controls preload="none" style="max-width:100%"></audio>
+        <p class="small"><a>Åbn lydfilen direkte</a></p>
       </div>
       <div data-ride-field="customSelection">
       <label>Træningsfokus <select data-ride-field="focus"><option value="">Jeg vælger selv</option></select></label>
@@ -421,6 +419,12 @@
     const fields = Object.fromEntries([...panel.querySelectorAll('[data-ride-field]')]
       .map(element => [element.dataset.rideField, element]));
     const recording = fields.recording.querySelector('audio');
+    const recordingTitle = fields.recording.querySelector('p');
+    const recordingLink = fields.recording.querySelector('a');
+    const recordings = new Map([
+      ['turn', 'audio/drej-hesten-i-skridt.m4a'],
+      ['circles', 'audio/stor-volte-og-ligeud.m4a'],
+    ]);
     window.addEventListener('hashchange', () => {
       if (location.hash !== '#oevelser') recording.pause();
     });
@@ -592,8 +596,19 @@
 
     let plan;
     function renderPlan() {
-      fields.recording.hidden = mode !== 'single' || fields.singleExercise.value !== 'turn';
-      if (fields.recording.hidden) recording.pause();
+      const exerciseId = fields.singleExercise.value;
+      const source = mode === 'single' ? recordings.get(exerciseId) : null;
+      fields.recording.hidden = !source;
+      if (!source) {
+        recording.pause();
+      } else if (recording.getAttribute('src') !== source) {
+        const name = exercises.find(exercise => exercise.id === exerciseId).name;
+        recording.pause();
+        recording.src = source;
+        recording.setAttribute('aria-label', name);
+        recordingTitle.textContent = 'Indtalt lyd · ' + name;
+        recordingLink.href = source;
+      }
       for (const exercise of exercises) {
         const {row, checkbox, repetitions} = exerciseControls.get(exercise.id);
         const available = availableAtVenue(exercise);
