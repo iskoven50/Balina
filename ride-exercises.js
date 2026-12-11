@@ -348,6 +348,18 @@
     const trailDescription = description.textContent;
     const chapterLabel = chapterSelect.parentElement;
     const trotLabel = includeTrot.parentElement;
+    const warmupPanel = document.createElement('div');
+    warmupPanel.className = 'ride-info';
+    warmupPanel.innerHTML = `
+      <p class="small"><strong>Indtalt lyd · Opvarmning og opstilling</strong></p>
+      <audio controls preload="none" style="max-width:100%" aria-label="Opvarmning og opstilling">
+        <source src="audio/opvarmning-og-opstilling.m4a" type="audio/mp4">
+      </audio>`;
+    chapterLabel.after(warmupPanel);
+    const warmupAudio = warmupPanel.querySelector('audio');
+    window.addEventListener('hashchange', () => {
+      if (location.hash !== '#oevelser') warmupAudio.pause();
+    });
     const modeGroup = document.createElement('div');
     modeGroup.className = 'ride-modes';
     modeGroup.setAttribute('role', 'group');
@@ -636,7 +648,14 @@
         selected.set(id, keepRepetitions ? (previous.get(id) || 1) : 1);
       }
     }
+    function syncWarmupRecording() {
+      warmupPanel.hidden = mode !== 'trail' || chapterSelect.value !== '0';
+      if (warmupPanel.hidden) warmupAudio.pause();
+    }
+
+    chapterSelect.addEventListener('change', syncWarmupRecording);
     function syncMode() {
+      syncWarmupRecording();
       const trail = mode === 'trail';
       const single = mode === 'single';
       modeButtons.forEach(button => button.setAttribute('aria-pressed', String(button.value === mode)));
@@ -695,7 +714,11 @@
       lock(locked) {
         modeButtons.forEach(button => { button.disabled = locked; });
         panel.inert = locked;
-        if (locked) recording.pause();
+        warmupPanel.inert = locked;
+        if (locked) {
+          recording.pause();
+          warmupAudio.pause();
+        }
       },
     };
   }
