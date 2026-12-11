@@ -836,7 +836,14 @@
 
   const planner = createTrainingPlanner(section, chapterSelect, includeTrot, transcript, playbackRate, () => {
     if (hasSpeech) updateControls();
+    else updateRecordingOnlyControls();
   });
+
+  function updateRecordingOnlyControls() {
+    const recording = planner.recording();
+    play.textContent = recording ? 'Start indtalt lyd' : 'Start lydpas';
+    status.textContent = recording ? 'Klar til at starte.' : speechUnavailable;
+  }
 
   function playRecording(recording) {
     recording.play().catch(() => {
@@ -846,7 +853,7 @@
 
   if (!hasSpeech) {
     audioSettings.hidden = true;
-    status.textContent = speechUnavailable;
+    updateRecordingOnlyControls();
     play.disabled = false;
     play.addEventListener('click', () => {
       const recording = planner.recording();
