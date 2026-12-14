@@ -773,7 +773,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 <div class="observation-grid">
   <label>Dækken<select id="obsRug"></select></label>
   <label>Varmeliner<select id="obsLiner"><option value="0">Uden liner</option></select></label>
-  <label>Temperatur/komfort<select id="obsComfort"><option value="cold">Kold</option><option value="comfortable" selected>Behageligt lun</option><option value="warm">Varm</option><option value="sweaty">Svedig</option></select></label>
+  <label>Temperatur/komfort<select id="obsComfort"><option value="cold">Kold</option><option value="cool">Lidt kølig</option><option value="comfortable" selected>Behageligt lun</option><option value="warm">Varm</option><option value="sweaty">Svedig</option></select></label>
   <label>Under dækkenet<select id="obsDry"><option value="dry">Tør</option><option value="damp">Fugtig</option><option value="wet">Gennemvåd</option></select></label>
   <label style="grid-column:1/-1">Note<input id="obsNote" placeholder="Fx nat 10–12 °C, dag 15 °C"></label>
 </div>
@@ -1757,7 +1757,7 @@ function renderWardrobe(){
 function renderRugObservations(){
   const host=document.getElementById('rugObservationList');if(!host)return;
   const list=Array.isArray(getState().rugObservations)?getState().rugObservations:[];
-  const comfort={cold:'Kold',comfortable:'Behageligt lun',warm:'Varm',sweaty:'Svedig'},dry={dry:'Tør',damp:'Fugtig',wet:'Gennemvåd'};
+  const comfort={cold:'Kold',cool:'Lidt kølig',comfortable:'Behageligt lun',warm:'Varm',sweaty:'Svedig'},dry={dry:'Tør',damp:'Fugtig',wet:'Gennemvåd'};
   host.innerHTML=list.slice(-8).reverse().map(x=>`<div class="item"><strong>${esc(x.date)} · ${esc(x.rugName)}${x.linerGrams?` + ${x.linerGrams} g liner`:x.linerGrams===0?' · uden liner':''}</strong><span class="small muted">${comfort[x.comfort]||x.comfort} · ${dry[x.dry]||x.dry}${x.note?' · '+esc(x.note):''}</span></div>`).join('')||'<div class="small muted">Ingen efterkontroller registreret endnu.</div>';
 }
 function addRugObservation(){
@@ -2278,7 +2278,7 @@ async function fetchWeather(lat,lon,force=false){
   if(!force){
     try{
       const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
-      if(cached && now-cached.savedAt < 30*60*1000 && (cached.primary?.length || cached.control?.length)){
+      if(cached?.historyHours===48 && now-cached.savedAt < 30*60*1000 && (cached.primary?.length || cached.control?.length)){
         analyseDualWeather(
           (cached.primary?.length?cached.primary:cached.control).map(x=>({...x,date:new Date(x.date)})),
           (cached.control?.length?cached.control:cached.primary).map(x=>({...x,date:new Date(x.date)})),
@@ -2294,7 +2294,7 @@ async function fetchWeather(lat,lon,force=false){
 
   const vars="temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation,rain,snowfall,weather_code,wind_speed_10m,wind_gusts_10m,shortwave_radiation,cloud_cover";
   const base={
-    latitude:lat,longitude:lon,hourly:vars,daily:"sunrise,sunset",forecast_days:"3",timezone:"Europe/Copenhagen"
+    latitude:lat,longitude:lon,hourly:vars,daily:"sunrise,sunset",past_days:"2",forecast_days:"3",timezone:"Europe/Copenhagen"
   };
 
   function url(model){
@@ -2321,7 +2321,7 @@ async function fetchWeather(lat,lon,force=false){
       if(!h?.time?.length) throw new Error('vejrserveren returnerede ingen timedata');
       return h.time.map((t,i)=>({
         date:new Date(t),
-        temp:Number(h.temperature_2m[i]),
+        temp:Number(h.temperature_2m[i]??NaN),
         feels:Number(h.apparent_temperature[i]),
         rh:Number((h.relative_humidity_2m||[])[i]||0),
         dew:Number((h.dew_point_2m||[])[i]??h.temperature_2m[i]),
@@ -2340,7 +2340,7 @@ async function fetchWeather(lat,lon,force=false){
     const control=weatherData[1]?rows(weatherData[1]):[];
     if(!primary.length&&!control.length)throw new Error('vejrkilderne mangler brugbare timedata');
     localStorage.setItem(cacheKey,JSON.stringify({
-      savedAt:now,
+      savedAt:now,historyHours:48,
       daylight:weatherData.find(data=>data?.daily?.sunrise?.length&&data?.daily?.sunset?.length)?.daily,
       primary:primary.map(x=>({...x,date:x.date.toISOString()})),
       control:control.map(x=>({...x,date:x.date.toISOString()}))
@@ -2431,6 +2431,7 @@ function analyseDualWeather(primary,control,win,sourceLabel,singleSource=false){
   }
 }
 function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
+  const history=rows.filter(x=>x.date<win.start && +x.date>=+win.start-48*3600000);
   // Hele perioden fra nu til det registrerede næste dækkenskift.
   rows=rows.filter(x=>x.date>=win.start&&x.date<win.end);
   if(!rows.length)throw new Error('ingen vejrtimer i den valgte anbefalingsperiode');
@@ -2444,6 +2445,19 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   const arr=outdoor.length?outdoor:rows;
   const min=(a,k)=>Math.min(...a.map(x=>x[k])), max=(a,k)=>Math.max(...a.map(x=>x[k])), sum=(a,k)=>a.reduce((v,x)=>v+x[k],0);
 
+  // Kun et signal om ekstra kontrol. Modeltimer er ikke målte staldtemperaturer.
+  const hour=3600000;
+  const frozenHours=(from,to)=>history.filter(x=>x.temp<0 && +x.date>=+win.start-from*hour && +x.date<+win.start-to*hour).length;
+  const repeatedFrost=frozenHours(48,24)>=8 && frozenHours(24,0)>=8;
+  const sustainedFrost=(hours,limit,count)=>{
+    let run=0,previous;
+    return hours.some(x=>{
+      run=x.temp<=limit ? (+x.date-previous===hour?run+1:1) : 0;
+      previous=+x.date;
+      return run>=count;
+    });
+  };
+  const hardFrost=sustainedFrost(history.filter(x=>+x.date>=+win.start-12*hour).concat(rows),-5,4);
   const nightMin=night.length?min(night,'temp'):min(rows,'temp');
   const nightFeelsMin=night.length?min(night,'feels'):min(rows,'feels');
   const tmax=max(rows,'temp'), modelWarmMax=modelMeta?Math.max(modelMeta.tmaxA||-99,modelMeta.tmaxB||-99):-99;
@@ -2595,7 +2609,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   }else{
     if(veryHotPeriod||(hotPeriod&&sunnyPeriod)){
       rec='Intet dækken';reason='Den varme del af foldperioden bliver varm/solrig, mens natten er tør og trækfri i boksen.';
-    }else if(exposure>=11 && nightMin<=-5 && coldHours5>=8 && warmMax<=3 && heat<=1 && (clipped.count || coatSeason!=='winter' || coldSensitivity==='very_sensitive')){
+    }else if(exposure>=11 && sustainedFrost(rows,-5,4) && nightMin<=-5 && coldHours5>=8 && warmMax<=3 && heat<=1 && (clipped.count || coatSeason!=='winter' || coldSensitivity==='very_sensitive')){
       rec='Vandtæt 400 g';reason='Vedvarende hård frost, lav dagtemperatur og nedsat isolering kan begrunde et tungt vinterdækken. Kontrollér altid hestens komfort.';
     }else if(exposure>=10 && heat<=2 && nightMin<=-1 && coldHours5>=6 && warmMax<=7 && (clipped.count || coatSeason!=='winter' || coldSensitivity==='sensitive' || coldSensitivity==='very_sensitive')){
       rec='Vandtæt 250 g';reason='Vedvarende kulde og hestens aktuelle isolering peger på et mellembehov omkring 250 g. Det er et vejledende skøn, ikke et eksakt gramkrav.';
@@ -2761,6 +2775,8 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   const lastObservation=Array.isArray(s.rugObservations)?s.rugObservations.at(-1):null;
   const observationAge=win.start.getTime()-lastObservation?.observedAt;
   const recentObservation=observationAge>=-3600000 && observationAge<=48*3600000;
+  const frostCheck=reg==='winter' && heat<=1 && warmMax<=3 && (hardFrost || repeatedFrost) &&
+    sustainedFrost(rows, -0.1, 4);
   const leanHorse=bcsScore!==null ? bcsScore<5 : s.bcs==='under';
   const coldNightAndCoolTurnout=boxNightRelevant && (s.stableClimate||'balina')!=='warm' &&
     leanHorse && nightColdHours5>=3 && outdoor.length>0 && coldHours7>=4 && warmMax<=8 && heat<=2;
@@ -2769,15 +2785,20 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   let retainedRug=null;
   const canKeepObservedRug=coolWinterTurnout ||
     (coldNightAndCoolTurnout && rec==='Vandtæt 200 g' && lastObservation?.linerGrams===200);
-  if(canKeepObservedRug && heat<=2 && recentObservation &&
-     lastObservation?.comfort==='comfortable' && lastObservation.dry==='dry' &&
+  const coolCheck=recentObservation && ['cool','cold'].includes(lastObservation?.comfort) &&
+    lastObservation.dry==='dry' && lastObservation.linerGrams===200 && lastObservation.rugId==='ameco100' &&
+    reg==='winter' && (coldHours7>=4 || frostCheck) && warmMax<=8 && heat<=2 &&
+    ['Vandtæt 100 g','Vandtæt 200 g','Vandtæt 250 g','Vandtæt 300 g'].includes(rec);
+  if((canKeepObservedRug || coolCheck) && heat<=2 && recentObservation &&
+     (coolCheck || lastObservation?.comfort==='comfortable') && lastObservation.dry==='dry' &&
      lastObservation.linerGrams>0){
     retainedRug=wardrobeConfigs().find(c=>c.rug.id===lastObservation.rugId &&
       c.liner===lastObservation.linerGrams && [200,300].includes(c.grams) &&
       c.rug.waterproof==='yes' && c.rug.waterproofCondition!=='no' && c.rug.fit!=='caution');
     if(retainedRug){
       rec=`Vandtæt ${retainedRug.grams} g`;
-      reason=coldNightAndCoolTurnout && retainedRug.grams===300
+      reason=coolCheck ? 'Balina var kølig i 300 g ved sidste tjek. Mærk efter bag skulderen. Behold kun sættet, hvis hun nu er tilpas lun og tør. Er hun stadig kold, så få hende i læ og kontakt Ditte.'
+        :coldNightAndCoolTurnout && retainedRug.grams===300
         ?'Balina var behageligt lun og tør med 300 g. Hun er slank, og flere kolde timer i den uisolerede stald efterfølges af kølige foldtimer.'
         :`Balina var behageligt lun og tør med ${retainedRug.grams} g, og foldperioden forbliver kølig.`;
     }
@@ -2832,7 +2853,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   }
   const clippedNeckNeedsCover=clipped.neck>=.5 && (maxWind>=5 || rainTotal>=2 || feelsMin<=7+horseAdj);
   const fullNeckPreferred=clippedNeckNeedsCover||deepColdGreyNight||coldWetWindNight||summerRainRelevant||(sustainedRain&&(maxWind>=5.5||feelsMin<=6+horseAdj))||coldExposedTurnout||(!coolWinterTurnout&&need.target>=200&&feelsMin<=3+horseAdj);
-  const winterTurnoutNeckPreferred=coldNightAndCoolTurnout || (coolWinterTurnout && (wetHours>0 || windy));
+  const winterTurnoutNeckPreferred=Boolean(coolCheck && retainedRug) || coldNightAndCoolTurnout || (coolWinterTurnout && (wetHours>0 || windy));
   // Hals kan give ekstra beskyttelse i regn, uden at grambehovet sættes op.
   const rainNeckPreferred=rainSensitivity==='very_sensitive' && wetHours>=2 && rainTotal>=0.5 && shelter!=='yes' && maxWind>=4;
   need.neckPreferred=need.kind==='none'?null:(fullNeckPreferred||rainNeckPreferred||winterTurnoutNeckPreferred)?'full':need.target<=50?'half':null;
@@ -2885,15 +2906,62 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
     reason=need.detail;
     confidence=Math.min(confidence,3);
   }
+  if(coolCheck && retainedRug){
+    need.label='Tjek Balina før et skift fra 300 g';
+    changeCheck.hidden=false;
+    changeCheck.textContent=reason;
+    confidence=Math.min(confidence,3);
+  }
+  if(frostCheck && wardrobeMatch.ok && wardrobeMatch.config?.grams<=300 &&
+      !(recentObservation && ['warm','sweaty'].includes(lastObservation.comfort))){
+    const bravo=wardrobeConfigs().some(c=>c.rug.id==='bravo400' && c.grams===400 &&
+      !c.liner && c.neckMode==='full' && c.rug.fit!=='caution' && c.rug.waterproofCondition!=='no');
+    const why=repeatedFrost?'Frost i begge de seneste døgn og flere frosttimer i vente.':'Flere timers hård frost og fortsat frost i udsigten.';
+    const step=bravo && wardrobeMatch.config.grams===300
+      ? ' Hvis hun stadig er kold i tørre 300 g, så kontakt Ditte og overvej Bravo 400 g med hals uden liner. Tjek igen efter skift.'
+      : ' Hvis hun er kold, så få hende i læ og kontakt Ditte før et skift.';
+    changeCheck.hidden=false;
+    changeCheck.textContent=why+' Mærk bag skulderen ved ind- og udlukning.'+step;
+    confidence=Math.min(confidence,3);
+  }
+  if(frostCheck && boxNightRelevant && (s.stableClimate||'balina')!=='warm' &&
+      sustainedFrost(night,-5,4)){
+    const coldIn400=recentObservation && lastObservation.comfort==='cold' &&
+      lastObservation.dry==='dry' && lastObservation.rugId==='bravo400' && lastObservation.linerGrams===0;
+    const reserve=coldIn400 && wardrobeConfigs().find(c=>c.rug.id==='bravo400' &&
+      c.grams===500 && c.liner===100 && c.neckMode==='full' && c.rug.fit!=='caution' &&
+      c.rug.waterproofCondition==='normal');
+    const boxNote='Stalden kan være tæt på udetemperaturen ved indlukning. Tjek temperaturen i boksen og mærk bag skulderen igen inden udlukning.';
+    if(coldIn400){
+      const advice='Balina var kold i tørre 400 g. Tjek hende nu og kontakt Ditte før et skift. '+
+        (reserve?'Hvis hun stadig fryser, kan Bravo 400 g + 100 g liner med hals (500 g i alt) overvejes under opsyn. Tjek pasform og varme igen. ':'')+
+        'Kontakt dyrlægen ved vedvarende kulde eller sløvhed.';
+      changeCheck.textContent=advice+' '+boxNote;
+      need.label='Tjek Balina før dækkenskift';
+      need.detail=reason=advice;
+      wardrobeMatch.review=true;
+    }else{
+      changeCheck.textContent=(changeCheck.hidden?'':changeCheck.textContent+' ')+boxNote;
+    }
+    changeCheck.hidden=false;
+    confidence=Math.min(confidence,2);
+  }
   const optimalEl=document.getElementById('optimalNeed'); if(optimalEl)optimalEl.textContent=need.label;
   const optimalReason=document.getElementById('optimalNeedReason'); if(optimalReason)optimalReason.textContent=need.detail;
   let displayedRec='';
-  if(wardrobeMatch.ok){
+  if(wardrobeMatch.review){
+    displayedRec='Kold i 400 g ved sidste tjek · vurder Balina nu';
+    document.getElementById('recommendation').textContent=displayedRec;
+    document.getElementById('reason').textContent=reason;
+    document.getElementById('reasonFull').textContent=reason;
+    wardrobeMatch.config=null;
+  }else if(wardrobeMatch.ok){
     const displayedMatch=keepIfComfortable ? conditionalMatch : wardrobeMatch;
     displayedRec=displayedMatch.name;
     if(keepIfComfortable)displayedRec=`Behold 300 g, hvis hun har det på og er lun og tør · ${displayedRec}`;
+    else if(coolCheck && retainedRug)displayedRec=`Tjek Balina først · 300 g hvis lun og tør · ${displayedRec}`;
     else if(retainedRug)displayedRec=`Behold ${retainedRug.grams} g · ${displayedRec}`;
-    if(reg==='winter' && outdoor.length && displayedMatch.config?.neckMode==='full' && !coldNightAndCoolTurnout){
+    if(reg==='winter' && outdoor.length && displayedMatch.config?.neckMode==='full' && !coldNightAndCoolTurnout && !coolCheck){
       displayedRec=displayedRec.replace('fuld hals på','fuld hals på fold');
       if(night.length && (s.rugInBox||'same')==='same' && (s.stableClimate||'balina')!=='cold_draft'){
         reason+=' I den tørre, trækfri boks kan halsen tages af.';
