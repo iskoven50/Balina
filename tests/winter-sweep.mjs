@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
 let script=html.match(/<script>([\s\S]*?)<\/script>/)[1].replace(/try\{ init\(\); \}catch\(e\)\{[\s\S]*?\n\}/,'');
 const elements=new Map(),storage=new Map();
-const el=id=>({id,value:'',textContent:'',innerHTML:'',style:{},classList:{add(){},remove(){}},querySelector(){return null}});
+const el=id=>({id,addEventListener(){},value:'',textContent:'',innerHTML:'',style:{},classList:{add(){},remove(){}},querySelector(){return null}});
 const document={getElementById(id){if(!elements.has(id))elements.set(id,el(id));return elements.get(id)},querySelector(){return null},addEventListener(){},createElement(){return el('created')}};
 const context={console,document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},location:{hash:'',reload(){}},window:{addEventListener(){}},alert(){},confirm(){return true},prompt(){return null},fetch:async()=>{throw Error('no live fetch')},URL,URLSearchParams,Blob,FileReader:class{}};
 vm.createContext(context);vm.runInContext(script,context);vm.runInContext('migrateV920();migrateV921();migrateV964()',context);
@@ -52,6 +52,10 @@ for (const scenario of exposedTurnoutCases) {
 }
 
 const comfortCases = [
+  ...['cold','comfortable'].map(comfort=>({comfort,rugId:'bravo400',dry:'dry',ageHours:1,dayTemp:-4,nightTemp:-8,linerGrams:0,expected:'reserve'})),
+  ...['long','repeat','brief','thaw'].map(frost=>({frost,comfort:'cool',dry:'dry',ageHours:1,dayTemp:frost==='thaw'?6:-2,nightTemp:frost==='thaw'?4:-2,linerGrams:200,expected:'check'})),
+  ...['cold','cool'].map(comfort=>({comfort,dry:'dry',ageHours:1,dayTemp:6,linerGrams:200,expected:'check'})),
+  {comfort:'cool',dry:'dry',ageHours:1,dayTemp:10,linerGrams:200,expected:0},
   { comfort:'comfortable', dry:'dry', ageHours:1, dayTemp:6, linerGrams:200, expected:300 },
   { comfort:'warm', dry:'dry', ageHours:1, dayTemp:6, linerGrams:200, expected:200 },
   { comfort:'comfortable', dry:'damp', ageHours:1, dayTemp:6, linerGrams:200, expected:200 },
@@ -84,12 +88,21 @@ for (const scenario of comfortCases) {
       rows.push({date, temp:fold?scenario.dayTemp:(scenario.nightTemp??3), feels:3, rh:75, dew:0,
         p:rain, rain, snow:0, code:0, wind:scenario.screenshot&&fold?6:3, gust:scenario.screenshot&&fold?11:6, rad:0});
     }
+    if(scenario.frost)for(let i=1;i<=48;i++)rows.unshift({...rows[0],date:new Date(+start-i*3600000),temp:scenario.frost==="repeat"?-2:i<=(scenario.frost==="brief"?1:6)?-7:2});
     analyseWeatherCore(rows,{start,end},'test',null);
     return {choice:document.getElementById('recommendation').textContent,
       note:document.getElementById('blanketChangeCheck').textContent};
   })()`,context);
   const expected=scenario.expected;
-  assert.match(recommendation.choice, expected===null?/Ingen konkret anbefaling/:
+  if(expected==='reserve'){
+    assert.match(recommendation.note,/temperaturen i boksen/);
+    assert.equal(recommendation.note.includes('500 g'),scenario.comfort==='cold');
+    if(scenario.comfort==='cold')assert.match(recommendation.choice,/vurder Balina nu/);
+    continue;
+  }
+  if(scenario.frost)assert.equal(recommendation.note.includes("Bravo 400 g"),["long","repeat"].includes(scenario.frost),scenario.frost+JSON.stringify(recommendation));
+  assert.match(recommendation.choice, expected==='check'?/^Tjek Balina først.*300 g.*200 g liner · fuld hals på/:
+    expected===null?/Ingen konkret anbefaling/:
     expected==='conditional'?/^Behold 300 g, hvis hun har det på og er lun og tør.*AmECO.*200 g liner/:
     expected===300?/^Behold 300 g.*AmECO.*200 g liner · fuld hals på/:
     expected===0?/^Intet dækken$/:/100 g liner/, JSON.stringify(scenario));
