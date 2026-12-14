@@ -592,31 +592,43 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
     </div>
   </section>
 
+<style>
+#daekken .recommendation-grid{grid-template-columns:1fr}
+#daekken .notice{padding:16px}
+#daekken [hidden]{display:none!important}
+#quickChoice{margin:0 0 5px}
+#daekken #recommendation.compactChoice,#daekken #blanketChangeCheck{font-size:.94rem;font-weight:600;line-height:1.45;letter-spacing:normal}
+#choiceDetails{background:transparent;border:0;border-top:1px solid #dfcfdf;padding:0;margin:12px 0 0;font-size:.88rem}
+#choiceDetails summary{padding:11px 0 0;cursor:pointer;color:#694968}
+#choiceDetails>div{margin-top:8px}
+</style>
 <section class="card wide" id="daekken">
 <div id="nextReminder"></div>
-<div class="section-eyebrow">DÆKKENVAGT · BALINA</div><h2>Dagens dækken <span aria-hidden="true">♡</span></h2><p class="section-lead">Et enkelt valg, tilpasset Balina og vejret.</p>
+<div class="section-eyebrow">DÆKKENVAGT · BALINA</div><h2>Dagens dækken <span aria-hidden="true">♡</span></h2>
 <div id="weatherStatus" class="muted">Henter lokal vejrprognose…</div>
 
 
 <div id="dryingAdvice"></div>
 <div class="recommendation-grid">
-  <div class="need-card">
-    <div class="small muted">BEREGNET BEHOV</div>
-    <div id="optimalNeed" class="need-title">—</div>
-    <div id="optimalNeedReason" class="need-explain">—</div>
-  </div>
   <div class="notice">
     <div id="recommendationHeading" class="small muted">DAGENS ANBEFALING</div>
+    <div id="quickChoice" class="bigrec" hidden></div>
     <div id="recommendation" class="bigrec">—</div>
-    <div id="recommendationPeriod" class="small" style="margin-top:5px;font-weight:700">—</div>
-    <div id="confidenceBox" style="margin-top:8px"></div>
     <p id="blanketChangeCheck" class="attention" hidden></p>
+    <details id="choiceDetails">
+      <summary>Hvorfor dette valg?</summary>
+      <div id="recommendationPeriod"></div>
+      <div id="optimalNeed" class="need-title"></div>
+      <div id="optimalNeedReason"></div>
+      <div id="choiceExtra"></div>
+      <div id="confidenceBox"></div>
+    </details>
   </div>
 </div>
 
 <section class="balina-looks" aria-label="Balinas dækkener">
  <h3>Balinas dækkener ♡</h3>
- <p>Se dækkenerne i garderoben. Det anbefalede dækken er fremhævet, og en eventuel liner vises på kortet. Billederne er illustrationer.</p>
+ <p>Det anbefalede dækken er fremhævet.</p>
  <div class="balina-look-grid">
   <div class="balina-look" data-look="none"><img loading="lazy" src="balina-uden-daekken.jpg" alt="Balina uden dækken"><strong>Uden dækken</strong><small>Naturlig pels</small></div>
   <div class="balina-look" data-look="summer"><img loading="lazy" src="balina-rambo-summer.jpg" alt="Illustration af Balina med Rambo Summer Series"><strong>Rambo Summer Series</strong><small>100 g rygliner</small></div>
@@ -1628,7 +1640,7 @@ function renderDryingAdvice(state=getState()){
   const host=document.getElementById('dryingAdvice');if(!host)return;
   const heading=document.getElementById('recommendationHeading');
   const wet=state.horseWetness||'dry';
-  if(heading)heading.textContent=wet==='dry'?'DAGENS ANBEFALING':'NÅR BALINA ER TØR – BEDSTE MATCH I GARDEROBEN';
+  if(heading)heading.hidden=wet==='dry';if(heading)heading.textContent=wet==='dry'?'DAGENS ANBEFALING':'NÅR BALINA ER TØR – BEDSTE MATCH I GARDEROBEN';
   if(wet==='dry'){host.innerHTML='';return}
   const dryLiner=Array.isArray(state.linerInventory)&&state.linerInventory.find(x=>x.id==='dry0'&&x.owned);
   let text='';
@@ -2351,6 +2363,7 @@ async function fetchWeather(lat,lon,force=false){
   }catch(e){
     console.error(e);
     document.getElementById('weatherStatus').textContent='Vejrprognosen kunne ikke hentes: '+e.message;
+    for(const id of ['quickChoice','blanketChangeCheck','choiceDetails'])document.getElementById(id).hidden=true;
     document.getElementById('recommendation').textContent='Ingen anbefaling endnu';
     document.getElementById('reason').textContent='Dækkenvagten giver ikke en anbefaling, før lokale vejrdata kan hentes.';
     const cb=document.getElementById('confidenceBox'); if(cb)cb.innerHTML='';
@@ -3012,6 +3025,27 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
       if(node)node.textContent=(node.textContent?node.textContent+' ':'')+warning;
     }
     confidence=Math.min(confidence,2);
+  }
+  document.getElementById('choiceDetails').hidden=false;
+  const quick=document.getElementById('quickChoice');
+  const recNode=document.getElementById('recommendation'),extraInfo=document.getElementById('choiceExtra');
+  const cfg=(keepIfComfortable?conditionalMatch:wardrobeMatch).config;
+  quick.hidden=true;
+  recNode.className='bigrec';
+  extraInfo.textContent='';
+  if(wardrobeMatch.ok && !wardrobeMatch.review && !wardrobeMatch.compromise &&
+     ['ameco100','bravo400'].includes(cfg?.rug.id)){
+    quick.hidden=false;
+    quick.textContent=keepIfComfortable?'Behold 300 g, hvis hun er lun og tør':
+      coolCheck && retainedRug?'Tjek Balina før skift':(retainedRug?'Behold ':'')+cfg.grams+' g i alt';
+    recNode.className='compactChoice';
+    recNode.textContent=(cfg.rug.id==='ameco100'?'AmECO':'Bravo')+' '+cfg.rug.grams+' g · '+
+      (cfg.liner?cfg.liner+' g liner':'uden liner')+' · '+
+      (cfg.neckMode==='full'?(displayedRec.includes('på fold')?'hals på fold':'med hals'):'uden hals');
+    if(keepIfComfortable && !frostCheck){
+      extraInfo.textContent=changeCheck.textContent;
+      changeCheck.hidden=true;
+    }
   }
   document.getElementById('recommendationPeriod').textContent=`Gælder: ${periodFmt(win.start)} → ${periodFmt(win.end)}`;
   document.getElementById('confidenceBox').innerHTML=`<div class="small muted">Hvor sikkert er valget?</div>${confidenceHtml(confidence)}<div class="small muted">Skalaen viser usikkerhed i vejr og isoleringsbehov. Ved et mellembehov er garderobevalget et vejledende kompromis.</div>`;
