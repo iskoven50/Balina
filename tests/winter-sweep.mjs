@@ -48,7 +48,7 @@ for (const scenario of exposedTurnoutCases) {
       choice:document.getElementById('recommendation').textContent};
   })()`, context);
   assert.match(result.need, /^Behold 300 g, hvis/, scenario.name);
-  if (scenario.windyHours === 6) assert.match(result.choice, /200 g liner · fuld hals på/);
+  if (scenario.windyHours === 6) assert.match(result.choice, /200 g liner · med hals/);
 }
 
 const comfortCases = [
@@ -90,7 +90,7 @@ for (const scenario of comfortCases) {
     }
     if(scenario.frost)for(let i=1;i<=48;i++)rows.unshift({...rows[0],date:new Date(+start-i*3600000),temp:scenario.frost==="repeat"?-2:i<=(scenario.frost==="brief"?1:6)?-7:2});
     analyseWeatherCore(rows,{start,end},'test',null);
-    return {choice:document.getElementById('recommendation').textContent,
+    return {choice:(document.getElementById('quickChoice').hidden?'':document.getElementById('quickChoice').textContent+' ')+document.getElementById('recommendation').textContent,
       note:document.getElementById('blanketChangeCheck').textContent};
   })()`,context);
   const expected=scenario.expected;
@@ -101,11 +101,11 @@ for (const scenario of comfortCases) {
     continue;
   }
   if(scenario.frost)assert.equal(recommendation.note.includes("Bravo 400 g"),["long","repeat"].includes(scenario.frost),scenario.frost+JSON.stringify(recommendation));
-  assert.match(recommendation.choice, expected==='check'?/^Tjek Balina først.*300 g.*200 g liner · fuld hals på/:
+  assert.match(recommendation.choice, expected==='check'?/^Tjek Balina før skift.*AmECO 100 g.*200 g liner · med hals/:
     expected===null?/Ingen konkret anbefaling/:
-    expected==='conditional'?/^Behold 300 g, hvis hun har det på og er lun og tør.*AmECO.*200 g liner/:
-    expected===300?/^Behold 300 g.*AmECO.*200 g liner · fuld hals på/:
+    expected==='conditional'?/^Behold 300 g, hvis hun er lun og tør.*AmECO.*200 g liner/:
+    expected===300?/^Behold 300 g.*AmECO.*200 g liner · med hals/:
     expected===0?/^Intet dækken$/:/100 g liner/, JSON.stringify(scenario));
   if(expected==='conditional')assert.match(recommendation.note,/100 g liner.*200 g i alt/);
-  if(scenario.rain)assert.match(recommendation.choice,/fuld hals på/);
+  if(scenario.rain)assert.match(recommendation.choice,/med hals/);
 }
