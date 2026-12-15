@@ -432,6 +432,7 @@
       ['turn', 'audio/drej-hesten-i-skridt.m4a'],
       ['circles', 'audio/stor-volte-og-ligeud.m4a'],
       ['trotWalkTrot', 'audio/overgange-mellem-trav-og-skridt.m4a'],
+      ['hands', 'audio/rolige-haender-og-bloed-kontakt.m4a'],
       ['seat', 'audio/rytterens-balance-i-skridt.m4a'],
       ['walkTrot', 'audio/skridt-trav-skridt.m4a'],
     ]);
