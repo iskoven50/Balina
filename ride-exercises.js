@@ -432,6 +432,7 @@
       ['turn', 'audio/drej-hesten-i-skridt.m4a'],
       ['circles', 'audio/stor-volte-og-ligeud.m4a'],
       ['trotWalkTrot', 'audio/overgange-mellem-trav-og-skridt.m4a'],
+      ['seat', 'audio/rytterens-balance-i-skridt.m4a'],
       ['walkTrot', 'audio/skridt-trav-skridt.m4a'],
     ]);
     window.addEventListener('hashchange', () => {
@@ -726,13 +727,13 @@
       refreshPlayback();
     });
     const linkedExercise = location.hash === '#oevelser' &&
-      new URLSearchParams(location.search).get('exercise') === 'trotWalkTrot';
-    if (linkedExercise) {
+      new URLSearchParams(location.search).get('exercise');
+    if (recordings.has(linkedExercise)) {
       mode = 'single';
       fields.place.value = 'arena';
     }
     listSingleExercises();
-    if (linkedExercise) fields.singleExercise.value = 'trotWalkTrot';
+    if (recordings.has(linkedExercise)) fields.singleExercise.value = linkedExercise;
     syncMode();
     renderPlan();
     return {
