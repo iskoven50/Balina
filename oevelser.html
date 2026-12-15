@@ -1,0 +1,22 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Øvelser · Balina</title>
+<style>body{background:#fcf6f7;color:#423744;font:16px/1.5 system-ui;margin:0 auto;padding:18px;max-width:760px}section{background:white;border:1px solid #eddfe6;padding:18px;border-radius:22px;margin-top:16px}a{color:#684668;font-weight:600}button,select,input{font:inherit;color:inherit;max-width:100%;padding:10px;border:1px solid #e4d7de;border-radius:14px;background:#fff}button{background:#ebddea;cursor:pointer}button:disabled{opacity:.55}label{display:flex;flex-direction:column;gap:6px;margin:12px 0}.actions{display:flex;flex-wrap:wrap;gap:6px}audio{max-width:100%}*{box-sizing:border-box}h2{margin-top:0}</style>
+<a href="./#oevelser">‹ Balina · Hestelogbog</a>
+<section class="card wide" id="oevelser">
+  <h2>Øvelser</h2>
+  <h3>Dressur i skoven</h3>
+  <p class="small muted">Et guidet lydpas med Balina på ca. 30–35 min. Start forfra, eller vælg den del, du vil ride. Hav appen åben under oplæsningen.</p>
+  <label for="rideChapter">Start ved
+    <select id="rideChapter"></select>
+  </label>
+  <label class="small" style="flex-direction:row;align-items:center">
+    <input id="rideIncludeTrot" type="checkbox" style="width:auto;min-height:0"> Tag den korte travøvelse med
+  </label>
+  <div class="actions">
+    <button id="ridePlay" type="button" disabled>Start lydpas</button>
+    <button id="ridePause" class="secondary" type="button" disabled>Sæt på pause</button>
+    <button id="rideStop" class="secondary" type="button" disabled>Stop</button>
+  </div>
+  <p id="rideStatus" class="small" role="status">Indlæser lydpasset …</p>
+  <details id="rideTranscript"><summary>Læs øvelserne</summary></details>
+</section>
+<script src="ride-exercises.js?v=60f2edaf"></script></html>
