@@ -725,7 +725,14 @@
       renderPlan();
       refreshPlayback();
     });
+    const linkedExercise = location.hash === '#oevelser' &&
+      new URLSearchParams(location.search).get('exercise') === 'trotWalkTrot';
+    if (linkedExercise) {
+      mode = 'single';
+      fields.place.value = 'arena';
+    }
     listSingleExercises();
+    if (linkedExercise) fields.singleExercise.value = 'trotWalkTrot';
     syncMode();
     renderPlan();
     return {
