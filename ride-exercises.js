@@ -207,6 +207,13 @@
         ['Bed let om trav med læggene. Sig trave roligt sammen med hjælpen, hvis Balina kender ordet. Find takten. Når du vil ned i skridt, så pust ud, lav en lille halv parade, og giv efter.', 40, 'Find en fri, lige strækning med fast underlag, og få en aktiv skridt.'],
         ['Prøv en overgang mere. Bed let om trav, giv efter, når Balina svarer, og kom tilbage i skridt, mens rytmen stadig er rolig.', 40],
       ]},
+      {id: 'trotWalkTrot', name: 'Overgange mellem trav og skridt', arena: true, reminder: 'Rid seks til otte skridt, før du beder om trav igen.',
+        purpose: 'Øv bløde overgange fra trav til skridt og tilbage til trav på begge volter.',
+        aids: 'Pust ud, og luk kort fingrene om tøjlerne. Giv efter, når hesten skridter. Bed om trav med et let tryk fra begge lægge.',
+        cues: [
+        ['Forbered overgangen til skridt. Pust ud, luk fingrene om tøjlerne, og giv efter, når hesten skridter. Rid seks til otte skridt, og bed så blidt om trav igen.', 40, 'Find en rolig trav. Sid højt, sænk skuldrene, og se frem.'],
+        ['Skift volte, når du er klar. Gentag overgangen til skridt og tilbage til trav. Find den samme rolige rytme igen. Ros hesten, og giv den en lille skridtpause.', 40],
+      ]},
       {id: 'risingTrot', name: 'Letridning og skift af diagonal', arena: true, reminder: 'Rejs dig, når Balinas udvendige forben går frem. Sid ned én takt ekstra for at skifte diagonal.',
         purpose: 'Vi øver letridning på den rigtige diagonal og skifter den, når vi skifter volte.',
         aids: 'Lad benene hvile ved gjorden, og hold hænderne roligt over manken med let støtte på begge tøjler. Rejs dig, når det udvendige forben går frem, og sæt dig, når det går tilbage.',
@@ -424,6 +431,7 @@
     const recordings = new Map([
       ['turn', 'audio/drej-hesten-i-skridt.m4a'],
       ['circles', 'audio/stor-volte-og-ligeud.m4a'],
+      ['trotWalkTrot', 'audio/overgange-mellem-trav-og-skridt.m4a'],
       ['walkTrot', 'audio/skridt-trav-skridt.m4a'],
     ]);
     window.addEventListener('hashchange', () => {
@@ -443,7 +451,7 @@
     const exerciseControls = new Map();
     const canterIds = ['canterDepart', 'walkCanter', 'canterTempo', 'simpleChange', 'counterCanter', 'changes'];
     const singleGroups = [
-      ['Grundridning', ['turn', 'circles', 'walkTrot', 'risingTrot', 'seat', 'hands', 'halt', 'tempo', 'bends', 'poles']],
+      ['Grundridning', ['turn', 'circles', 'walkTrot', 'trotWalkTrot', 'risingTrot', 'seat', 'hands', 'halt', 'tempo', 'bends', 'poles']],
       ['Schenkelvigning og sidebevægelser', ['legYield', 'shoulderFore', 'shoulderIn', 'haunchesIn', 'halfPass']],
       ['Galoparbejde', canterIds],
     ];
