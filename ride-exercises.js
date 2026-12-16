@@ -358,8 +358,8 @@
     const warmupPanel = document.createElement('div');
     warmupPanel.className = 'ride-info';
     warmupPanel.innerHTML = `
-      <p class="small"><strong>Indtalt lyd · Opvarmning og opstilling</strong></p>
-      <audio controls preload="none" style="max-width:100%" aria-label="Opvarmning og opstilling">
+      <p class="small"><strong>Opvarmning og opstilling · AI-stemme fra elevenlabs.io</strong></p>
+      <audio controls preload="none" style="max-width:100%" aria-label="Opvarmning og opstilling · AI-stemme fra elevenlabs.io">
         <source src="audio/opvarmning-og-opstilling.m4a" type="audio/mp4">
       </audio>`;
     chapterLabel.after(warmupPanel);
@@ -617,8 +617,9 @@
         const name = exercises.find(exercise => exercise.id === exerciseId).name;
         recording.pause();
         recording.src = source;
-        recording.setAttribute('aria-label', name);
-        recordingTitle.textContent = 'Indtalt lyd · ' + name;
+        recordingTitle.textContent = name + ' · AI-stemme fra elevenlabs.io';
+        recording.setAttribute('aria-label', recordingTitle.textContent);
+        recordingLink.textContent = 'Åbn ' + recordingTitle.textContent;
         recordingLink.href = source;
       }
       for (const exercise of exercises) {

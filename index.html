@@ -449,13 +449,17 @@ footer{font-size:.7rem;padding:15px 4px}
 .quarter-gallery-title{font-size:.91rem;margin:15px 0 8px;color:#705a70}
 .quarter-card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
 .quarter-card{min-width:0;border:1px solid #eadce5;background:#fff;border-radius:12px;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:0;text-align:center}
-.quarter-card-photo{display:block;width:100%;height:clamp(145px,22vw,230px);object-fit:contain;object-position:center;background:#f7f3f5}
+.quarter-art{display:block;width:100%;aspect-ratio:1;background:url("illustrations/skridt.webp") 0 0/201% 201% no-repeat}
+[data-quarter="wool"] .quarter-art{background-position:right top}
+[data-quarter="rain"] .quarter-art{background-position:left bottom}
+[data-quarter="fleece"] .quarter-art{background-position:right bottom}
+.quarter-card strong{overflow-wrap:anywhere}
 .quarter-card strong{display:block;font-size:.75rem;line-height:1.3;padding:9px 6px 3px}
 .quarter-card small{display:block;font-size:.68rem;color:#827581;padding:0 6px 9px;line-height:1.35;flex:1}
 .quarter-card.current{border:2px solid #b67f9e;background:#fff4fa;box-shadow:0 2px 8px #e9d5e4}
 .quarter-card-tag{background:#f1ddea;border-radius:7px;margin:0 5px 6px;padding:5px;width:auto;font-size:.68rem;font-weight:700;color:#794e70}
 .quarter-card-tag[hidden]{display:none}
-@media(max-width:700px){.quarter-card-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:9px;padding-bottom:9px;-webkit-overflow-scrolling:touch}.quarter-card{flex:0 0 180px;scroll-snap-align:start}.quarter-card-photo{height:220px}}
+@media(max-width:700px){.quarter-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .balina-look.current{border:2px solid #a67b9b;box-shadow:0 2px 12px rgba(125,77,110,.13)}
 .balina-look.current:after{content:'Anbefalet';display:block;background:#f2e4ed;color:#70536c;font-size:.66rem;font-weight:700;padding:4px}
 @media(max-width:700px){.balina-look-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:7px}.balina-look{min-width:145px;max-width:145px;scroll-snap-align:start}.balina-looks{padding:12px}.app-nav a{padding:8px 2px}}
@@ -556,7 +560,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
       <div class="balina-title">
         <div class="eyebrow">BALINA – HESTELOGBOG</div>
         <h1>Balina</h1>
-        <div class="sub"><strong>Din hests hverdag samlet ét sted</strong><br>Dansk Varmblod · hoppe · 07-05-2011 · 164–165 cm · ca. 575 kg</div>
+        <div class="sub"><strong>Din hests hverdag samlet ét sted</strong><br>Dækkenvagt · kalender · pleje</div>
         <div class="statusbar" id="statusPills" style="justify-content:flex-start;margin-top:12px"></div>
       </div>
     </header>
@@ -605,6 +609,34 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 <section class="card wide" id="daekken">
 <div id="nextReminder"></div>
 <div class="section-eyebrow">DÆKKENVAGT · BALINA</div><h2>Dagens dækken <span aria-hidden="true">♡</span></h2>
+<style>
+#guideResult.general-horse .balina-looks,#guideResult.general-horse .quarter-rug-panel{display:none!important}
+#guideDialog{max-width:min(90vw,410px);box-sizing:border-box;border:1px solid #eadcea;border-radius:22px;padding:22px;color:#533f57;background:#fffafb;line-height:1.45}
+#guideDialog::backdrop{background:#38223d77}
+#guideDialog input{width:20px;height:20px;vertical-align:middle}
+#guideDialog button:disabled{opacity:.45}
+</style>
+<details class="period-settings"><summary>Hest og aktuelt dækken</summary>
+<label>Profil <select id="horsePicker" onchange="pickHorse(this.value)"></select></label>
+<button class="secondary" onclick="newHorse()">Tilføj hest</button><button id="removeHorseButton" class="secondary" onclick="removeHorse()" hidden>Slet profil</button>
+<p class="small">Profiler gemmes i denne browser. Vejret gælder Ny Hammersholt. Andre heste får en generel vurdering. Resten af appen tilhører Balina.</p>
+<div id="winterFields" onchange="useHilleroed()" class="profile-grid"></div>
+<button onclick="saveWinter()">Gem og vis anbefaling</button>
+</details>
+<div id="guideError" role="status"></div>
+<button id="guideOpen" type="button" onclick="askGuide(false)">Vis anbefaling</button>
+<dialog id="guideDialog" aria-labelledby="guideTitle">
+<h3 id="guideTitle">Før du bruger anbefalingen</h3>
+<p>Vejr og hesteprofil kan være upræcise. Tjek altid hesten under dækkenet, og vurdér selv, om den er tilpas.</p>
+<details><summary>Vilkår for brug · version 1 · app 9.7.0</summary>
+<p>Guiden er vejledende. Den garanterer hverken korrekt isolering eller pasform og erstatter ikke dyrlægens vurdering. Kontrollér vejr, udstyr og hestens tilstand før og efter et skift. Søg dyrlæge ved tegn på sygdom.</p>
+<p>Du vælger selv dækken og fører tilsyn med hesten. Vilkårene begrænser ikke rettigheder eller ansvar, som efter loven ikke kan fraviges.</p></details>
+<p><label><input id="guideCheck" type="checkbox" autocomplete="off" onchange="document.getElementById('guideAccept').disabled=!this.checked"> Jeg har læst, forstået og accepterer vilkårene for denne anbefaling.</label></p>
+<div class="actions"><button id="guideAccept" disabled type="button" onclick="acceptGuide()">Vis anbefaling</button>
+<button type="button" class="secondary" onclick="this.closest('dialog').close()">Annuller</button></div>
+</dialog>
+<div id="guideResult" hidden>
+<small>Vejledende · Vejrdata fra <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · bearbejdet i appen</small>
 <div id="weatherStatus" class="muted">Henter lokal vejrprognose…</div>
 
 
@@ -647,10 +679,10 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
  <h4 class="quarter-gallery-title">Balinas skridttæpper</h4>
  <p class="small muted">Se hele Balina med de forskellige skridttæpper. Det anbefalede valg er fremhævet. Billederne er illustrationer.</p>
  <div class="quarter-card-grid" id="quarterCards" aria-label="Mulige skridttæpper">
-  <div class="quarter-card" data-quarter="none"><img class="quarter-card-photo" loading="lazy" src="balina-skridt-uden.jpg" alt="Balina uden skridttæppe, med sadel og rideudstyr"><strong>Uden skridttæppe</strong><small>Ved mildt vejr</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
-  <div class="quarter-card" data-quarter="wool"><img class="quarter-card-photo" loading="lazy" src="balina-skridt-uld.jpg" alt="Mørkeblåt uldskridttæppe over bagparten bag sadlen"><strong>Uld</strong><small>Kun over bagparten</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
-  <div class="quarter-card" data-quarter="fleece"><img class="quarter-card-photo" loading="lazy" src="balina-skridt-refleks-fleece.jpg" alt="Balina med gult refleksskridttæppe over bagparten, med refleksbrystdel foran sadlen"><strong>Refleksskridttæppe</strong><small>Fleecefor · refleksbrystdel</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
-  <div class="quarter-card" data-quarter="rain"><img class="quarter-card-photo" loading="lazy" src="balina-skridt-vandafvisende.jpg" alt="Mørkeblåt vandafvisende skridttæppe over bagparten bag sadlen"><strong>Vandafvisende</strong><small>Ved regn og blæst</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
+  <div class="quarter-card" data-quarter="none"><span class="quarter-art" role="img" aria-label="Sadlet hest i solskin"></span><strong>Uden skridttæppe</strong><small>Mildt vejr</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
+  <div class="quarter-card" data-quarter="wool"><span class="quarter-art" role="img" aria-label="Hest med lavendelblåt uldtæppe over bagparten og et snefnug"></span><strong>Uld</strong><small>Kulde</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
+  <div class="quarter-card" data-quarter="rain"><span class="quarter-art" role="img" aria-label="Hest med salviegrønt skridttæppe under en regnbyge"></span><strong>Vandafvisende</strong><small>Regn og blæst</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
+  <div class="quarter-card" data-quarter="fleece"><span class="quarter-art" role="img" aria-label="Hest med gult reflekstæppe og refleksbrystdel i måneskin og tåge"></span><strong>Refleks med fleece</strong><small>Mørke og tåge</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
  </div>
  <p class="small muted">Skridttæppet bruges efter behov ved skridt, opvarmning og afskridtning. Tag det af, hvis Balina bliver varm. Brug det ikke under selve springningen.</p>
 </section>
@@ -709,9 +741,9 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 <div id="weatherTimeline" class="notice small"></div></details>
 
 <div class="actions">
-  <button onclick="fetchWeather(HILLEROED.lat,HILLEROED.lon,true)">Opdater vejr</button>
+  <button onclick="askGuide(true)">Opdater vejr</button>
 </div>
-<p class="small muted">Vejrkilde: to lokale prognosemodeller for Hillerød · appens egen Balina-vurdering · 30 min. cache.</p>
+<p class="small muted">Vejrkilde: lokale prognoser for Ny Hammersholt · appens egen Balina-vurdering · 30 min. cache.</p>
 
 <details>
   <summary>Sådan går Balina til daglig</summary>
@@ -721,7 +753,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
     <div class="actions"><a class="pill" href="#status" onclick="openHashSection()">Redigér forhold</a></div>
   </div>
 </details>
-</section>
+</div></section>
 
 <section class="card wide" id="status"><details class="fold-section"><summary>Balina lige nu<span class="fold-hint">De forhold, der justerer Balinas guldlogik</span></summary><div class="fold-body">
 <div id="profileReminder"></div>
@@ -746,7 +778,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 </div></details></section>
 
 <section class="card wide" id="konto">
-<details class="fold-section"><summary>🔒 Balinas hestekonto<span class="fold-hint">Privat ejerområde · saldo, køb og rådighedsbeløb</span></summary><div class="fold-body"><div class="module-note"><strong>Privat modul.</strong> I en delt profil skal økonomi som standard være skjult og kun kunne åbnes, hvis profilens ejer aktivt giver adgang. Denne lokale Balina-version har endnu ikke rigtig brugerlogin/adgangskontrol.</div>
+<details class="fold-section"><summary>🔒 Balinas hestekonto<span class="fold-hint">Lokalt på enheden · saldo, køb og rådighedsbeløb</span></summary><div class="fold-body"><div class="module-note"><strong>Privat modul.</strong> I en delt profil skal økonomi som standard være skjult og kun kunne åbnes, hvis profilens ejer aktivt giver adgang. Denne lokale Balina-version har endnu ikke rigtig brugerlogin/adgangskontrol.</div>
 <div class="weather-row account-summary">
 <div class="metric"><span>Aktuel saldo</span><b id="currentBalance" class="money">—</b></div>
 <div class="metric"><span>Øremærket nu</span><b id="reservedNow" class="money">—</b></div>
@@ -755,7 +787,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 
 <div class="notice small">
 <strong>Automatiske poster</strong><br>
-5.500 kr. ind pr. måned · opstaldning 3.200 kr. pr. måned · sundhedsforsikring 1.724,15 kr. kvartalsvis · ansvar 608,42 kr. årligt. Smed og undervisning registreres manuelt. Dækkener fra Store Hestedag: 1.600 kr. er medtaget.
+<details open id="budgetFields"><summary>Lokale beløb i kroner</summary><p>Bekræft startsaldo og faste beløb på denne enhed. Tidligere poster bevares. Manglende faste poster oprettes fra september 2026 ved gem.</p><div class="formgrid"><label>Startsaldo<input type="number" step="0.01" name="start" ></label><label>Månedlig indbetaling<input type="number" step="0.01" name="income" min="0"></label><label>Opstaldning pr. måned<input type="number" step="0.01" name="stable" min="0"></label><label>Sundhed pr. kvartal<input type="number" step="0.01" name="health" min="0"></label><label>Ansvar pr. år<input type="number" step="0.01" name="liability" min="0"></label><label>Undervisning hver 14. dag<input type="number" step="0.01" name="lesson" min="0"></label><label>Smed pr. besøg<input type="number" step="0.01" name="farrier" min="0"></label><label>Dyrlægebuffer<input type="number" step="0.01" name="vet" min="0"></label></div><button onclick="saveBudget()">Gem beløb</button></details>
 </div>
 <div id="disposableExplain" class="small muted"></div>
 <h3>Registrér køb eller indbetaling</h3>
@@ -766,7 +798,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 <div><label>Kategori</label><select id="txCategory"><option>Foder</option><option>Tilskud</option><option>Udstyr</option><option>Dækken</option><option>Smed</option><option>Undervisning</option><option>Opstaldning</option><option>Forsikring</option><option>Dyrlæge</option><option>Andet</option></select></div>
 <div style="grid-column:1/-1"><label>Beskrivelse</label><input id="txDesc" placeholder="Fx mash, Castus eller stigbøjleremme"></div>
 </div>
-<div class="actions"><button onclick="addTransaction()">Gem post</button><button class="secondary" onclick="prefillIncome()">Forbered 5.500 kr. indbetaling</button></div>
+<div class="actions"><button onclick="addTransaction()">Gem post</button><button class="secondary" onclick="prefillIncome()">Forbered indbetaling</button></div>
 
 <h3>Seneste poster</h3>
 <div style="overflow:auto"><table><thead><tr><th>Dato</th><th>Beskrivelse</th><th>Kategori</th><th class="num">Beløb</th><th></th></tr></thead><tbody id="txTable"></tbody></table></div>
@@ -987,11 +1019,15 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
     <span class="credit-mark" aria-hidden="true">B</span>
     <div><h3>Balina og hendes ryttere</h3><p>Rideøvelserne og hestelogbogen tager udgangspunkt i Balinas hverdag.</p></div>
   </article>
-  <div class="credits-grid">
-    <article class="credit-card"><span class="credit-mark" aria-hidden="true">II</span><div><h3><a href="https://elevenlabs.io/">ElevenLabs</a></h3><p>Tekst-til-tale til indtalte rideøvelser.</p></div></article>
+  <details class="legal-note"><summary>Privatliv og rettigheder</summary><p>Profiler, observationer, aftaler og budget ligger i browseren på denne enhed. Andre med adgang til browseren kan læse dem. Eksportér en sikkerhedskopi før du rydder webstedsdata. Sikkerhedskopien omfatter også dine hesteprofiler.</p><p>GitHub Pages leverer appen. Open-Meteo modtager områdets koordinater og tekniske forbindelsesdata ved vejrop­slag. Feedback åbner en ekstern tjeneste. Undgå personoplysninger i feedback. Browserens oplæsning kan bruge en ekstern stemmetjeneste.</p><p>Brugsvilkår for dækkenvalg vises ved hvert opslag. Kreditering giver ikke i sig selv tilladelse til at genbruge billeder eller lyd.</p></details><h3>Faglige kilder</h3><p>Kilderne giver baggrundsviden. Appens beregning og gramvalg er vores egne skøn og er ikke valideret af forskerne.</p><div class="credits-grid"><article class="credit-card"><span class="credit-mark">♡</span><div><h3><a href="https://extension.umn.edu/agriculture/animals-and-livestock/horse/caring-for-your-horse-in-the-winter">University of Minnesota Extension</a></h3><p>Vinterpleje, huld, læ og grovfoder.</p></div></article>
+<article class="credit-card"><span class="credit-mark">♡</span><div><h3><a href="https://www.bhs.org.uk/horse-care-and-welfare/health-care-management/seasonal-care/types-of-rugs-and-rugging-a-horse/">British Horse Society</a></h3><p>Dækkenvalg og risiko for overophedning.</p></div></article>
+<article class="credit-card"><span class="credit-mark">♡</span><div><h3><a href="https://www.sciencedirect.com/science/article/pii/S0168159118306361">Mejdell m.fl.</a></h3><p>Vejrets betydning for hestes præference for dækken.</p></div></article>
+<article class="credit-card"><span class="credit-mark">♡</span><div><h3><a href="https://pubmed.ncbi.nlm.nih.gov/31952637/">Studie om dækkenvægt</a></h3><p>Dækkenvægt og hudtemperatur hos heste.</p></div></article>
+
+    <article class="credit-card"><span class="credit-mark" aria-hidden="true">II</span><div><h3><a href="https://elevenlabs.io/">ElevenLabs</a></h3><p>Otte lydfiler med AI-stemmer fra elevenlabs.io. Kun til ikke-kommerciel brug.</p></div></article>
     <article class="credit-card"><span class="credit-mark" aria-hidden="true">Vejr</span><div><h3><a href="https://open-meteo.com/">Open-Meteo</a></h3><p>Vejrprognoser til Dækkenvagten.</p></div></article>
     <article class="credit-card"><span class="credit-mark" aria-hidden="true">Lyd</span><div><h3>Browserens oplæser</h3><p>Læser de lydpas op, som du sammensætter i appen.</p></div></article>
-    <article class="credit-card"><span class="credit-mark" aria-hidden="true">AI</span><div><h3>ChatGPT og Codex</h3><p>Hjælp til manuskripter og udvikling af appen.</p></div></article>
+    <article class="credit-card"><span class="credit-mark" aria-hidden="true">AI</span><div><h3>ChatGPT og Codex</h3><p>ChatGPT har genereret størstedelen af billederne. Appen bruger også egne fotos. ChatGPT og Codex har hjulpet med manuskripter og udvikling.</p></div></article>
     <article class="credit-card"><span class="credit-mark" aria-hidden="true">Web</span><div><h3><a href="https://pages.github.com/">GitHub Pages</a></h3><p>Hosting af Balina-appen.</p></div></article>
   </div>
 </section>
@@ -1001,17 +1037,18 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 <button class="secondary" onclick="exportData()">Eksportér data</button>
 <label style="margin:0"><input id="importFile" type="file" accept=".json" style="display:none" onchange="importData(event)"><span class="pill" style="cursor:pointer">Importér data</span></label>
 </div>
-<p class="small muted">V4 gemmer stadig lokalt på enheden. Eksport/import gør det muligt at tage backup eller flytte data. Fælles live-synkronisering mellem dig og Lærke kræver cloud-lagring i næste trin.</p>
+<p class="small muted">Appen gemmer lokalt på enheden. Eksport/import gør det muligt at tage backup eller flytte data. Fælles live-synkronisering mellem enheder kræver cloud-lagring i næste trin.</p>
 </div></details>
 </section>
 
 </main>
-<footer>Balina v9.6.25 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.7.0 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
 
 // v9.4: one page at a time; old deep links continue to work.
+let guideForce=false, guideRequest=0;
 const PAGE_BY_HASH={hjem:'home',daekken:'home',garderobe:'rugs',kalender:'calendar',sundhed:'care',oevelser:'exercises',mere:'more',status:'profile',foder:'feed',konto:'account',stoerrelser:'sizes',backup:'backup',feedback:'feedback',credits:'credits'};
 function openHashSection(){
   const id=decodeURIComponent(location.hash.slice(1))||'hjem';
@@ -1173,8 +1210,20 @@ function initHomeSummary(){
     sources.forEach(id=>{const node=document.getElementById(id);if(node)observer.observe(node,{childList:true,characterData:true,subtree:true});});
   }
 }
-const HILLEROED={lat:55.9279,lon:12.3008};
-const START_BAL=1197.53;
+const HILLEROED={lat:55.9061,lon:12.3317};
+function budget(){
+ const state=getState(),tx=state.transactions||[]
+ const prior=k=>Number(tx.filter(x=>x.autoKey?.startsWith(k+'-')).at(-1)?.amount)||0
+ return {income:prior('income'),stable:prior('stable'),health:prior('health'),liability:prior('liability'),lesson:prior('lesson'),farrier:0,vet:0,...state.budget970}
+}
+function saveBudget(){
+ const s=getState(),b={}
+ for(const e of document.querySelectorAll('#budgetFields input')){
+ if(!e.checkValidity()||e.value==='')return alert('Udfyld felterne. Skriv 0 for at fravælge en post.')
+ b[e.name]=Number(e.value)
+ }
+ s.budget970=b;setState(s);ensureAutomaticExpenses();renderTransactions()
+}
 const fmt=v=>new Intl.NumberFormat('da-DK',{style:'currency',currency:'DKK'}).format(v);
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const calendarDayDifference=(date,reference=today())=>Math.round((Date.parse(date+'T00:00:00Z')-Date.parse(reference+'T00:00:00Z'))/86400000);
@@ -1328,78 +1377,13 @@ function runHealthGuide(){
 }
 
 
-function migrateCalendarV913(){
-  const s=getState();
-  if(s.calendarV913Done)return;
-  s.lastFarrierDate='2026-09-21';
-  s.lastSaddleCleaning='2026-09-17';
-  if(!Array.isArray(s.appointments))s.appointments=[];
-  // Fredagsvagten er flyttet til mandag: fjern fremtidige fredags-staldvagter fra den gamle plan.
-  s.appointments=s.appointments.filter(a=>{
-    if(a.type!=='Staldvagt' || !a.date || a.date<'2026-09-23')return true;
-    const d=new Date(a.date+'T12:00:00');
-    return d.getDay()!==5;
-  });
-  // Undgå dubletter fra tidligere migrationer og opret fast mandagsvagt.
-  s.appointments=s.appointments.filter(a=>a.series!=='monday-duty' && !String(a.id||'').startsWith('monday-duty-'));
-  let d=new Date('2026-09-28T12:00:00'),end=new Date('2030-12-31T12:00:00');
-  while(d<=end){
-    const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    s.appointments.push({id:'monday-duty-'+ds,series:'monday-duty',type:'Staldvagt',date:ds,time:'',note:'Fast staldvagt hver mandag',reminder:'1',visibility:'shared'});
-    d.setDate(d.getDate()+7);
-  }
-  const specials=[
-    {id:'duty-2026-10-10',type:'Lørdagsvagt',date:'2026-10-10',time:'',note:'Staldvagt',reminder:'1',visibility:'shared'},
-    {id:'duty-2026-11-21',type:'Lørdagsvagt',date:'2026-11-21',time:'',note:'Staldvagt',reminder:'1',visibility:'shared'},
-    {id:'duty-2027-01-02',type:'Lørdagsvagt',date:'2027-01-02',time:'',note:'Staldvagt',reminder:'1',visibility:'shared'},
-    {id:'cikorie-duty-2026-10-04',type:'Staldvagt',date:'2026-10-04',time:'',note:'Passer Cikorie + staldvagt',reminder:'1',visibility:'shared'}
-  ];
-  specials.forEach(a=>{s.appointments=s.appointments.filter(x=>x.id!==a.id);s.appointments.push(a);});
-  s.calendarV913Done=true;
-  setState(s);
-}
-
-function migrateCalendarV914(){
-  const s=getState();
-  if(s.calendarV914Done)return;
-  s.lastFarrierDate='2026-09-21';
-  s.lastSaddleCleaning='2026-09-17';
-  if(!Array.isArray(s.appointments))s.appointments=[];
-
-  // Staldvagten har været mandag hele september: fjern gamle fredagsvagter og tidligere genererede mandagsrækker.
-  s.appointments=s.appointments.filter(a=>{
-    if(a.series==='monday-duty' || String(a.id||'').startsWith('monday-duty-')) return false;
-    if(a.type==='Staldvagt' && a.date){
-      const d=new Date(a.date+'T12:00:00');
-      if(d.getDay()===5) return false;
-    }
-    // Fjern tidligere kopier af de fire særvagter; de oprettes entydigt nedenfor.
-    const key=`${a.date||''}|${String(a.type||'').toLowerCase()}|${String(a.note||'').toLowerCase()}`;
-    if(a.date==='2026-10-10' && (String(a.type||'').toLowerCase().includes('lørdagsvagt') || String(a.note||'').toLowerCase().includes('staldvagt'))) return false;
-    if(a.date==='2026-11-21' && (String(a.type||'').toLowerCase().includes('lørdagsvagt') || String(a.note||'').toLowerCase().includes('staldvagt'))) return false;
-    if(a.date==='2027-01-02' && (String(a.type||'').toLowerCase().includes('lørdagsvagt') || String(a.note||'').toLowerCase().includes('staldvagt'))) return false;
-    if(a.date==='2026-10-04' && (String(a.note||'').toLowerCase().includes('cikorie') || String(a.type||'').toLowerCase().includes('staldvagt'))) return false;
-    return true;
-  });
-
-  // Fast mandagsvagt. Start 7/9 så historikken i september også er korrekt.
-  let d=new Date('2026-09-07T12:00:00'),end=new Date('2030-12-31T12:00:00');
-  while(d<=end){
-    const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    s.appointments.push({id:'monday-duty-'+ds,series:'monday-duty',type:'Staldvagt',date:ds,time:'14:00',note:'Fast staldvagt hver mandag',reminder:'1',visibility:'shared'});
-    d.setDate(d.getDate()+7);
-  }
-  [
-    {id:'duty-2026-10-10',type:'Lørdagsvagt',date:'2026-10-10',time:'08:00',note:'Staldvagt',reminder:'1',visibility:'shared'},
-    {id:'duty-2026-11-21',type:'Lørdagsvagt',date:'2026-11-21',time:'08:00',note:'Staldvagt',reminder:'1',visibility:'shared'},
-    {id:'duty-2027-01-02',type:'Lørdagsvagt',date:'2027-01-02',time:'08:00',note:'Staldvagt',reminder:'1',visibility:'shared'},
-    {id:'cikorie-duty-2026-10-04',type:'Staldvagt',date:'2026-10-04',time:'',note:'Passer Cikorie + staldvagt',reminder:'1',visibility:'shared'}
-  ].forEach(a=>s.appointments.push(a));
-  s.calendarV914Done=true;
-  setState(s);
-}
-
 function init(){
+  const initial=getState()
+  if(!initial.winter970){
+   if(!initial.profileConfirmedAt&&(!initial.coatSeason||initial.coatSeason==='early_transition'))initial.coatSeason='winter'
+   if(initial.bcsScore===undefined)initial.bcsScore=4.75
+   initial.winter970=true;setState(initial)
+  }
   migrateV901();
   migrateV902();
   migrateV910();
@@ -1409,8 +1393,8 @@ function init(){
   migrateV930();
   migrateV931();
   migrateV964();
-  migrateCalendarV913();
-  migrateCalendarV914();
+
+
   cleanDuplicateMondayDutyOnce();
   const st=getState();
   if(st.horseWetness && st.horseWetness!=='dry'){
@@ -1515,18 +1499,7 @@ function migrateV901(){
   if(s.coat==='unclipped'||s.coat==='clipped') s.coat='normal';
   if(!s.shelter) s.shelter='none';
   if(!s.periodEndTime) s.periodEndTime='15:00';
-  if(Array.isArray(s.transactions)){
-    s.transactions.forEach(t=>{if(/^stable-/.test(t.autoKey||'')){t.amount=3200;t.desc='Opstaldning';}});
-  }
-  if(Array.isArray(s.feedPlan)){
-    s.feedPlan=s.feedPlan.filter(x=>x.id!=='straw');
-    const optimal=s.feedPlan.find(x=>x.id==='optimal'); if(optimal){optimal.amount='3/4 mål';optimal.note='Gives én gang dagligt mens Balina går på døgnfold.';}
-    const wrap=s.feedPlan.find(x=>x.id==='wrap'); if(wrap){wrap.group='Grovfoder';wrap.amount='Morgen + eftermiddag';wrap.note='Lægges i bunker på jorden. Andre heste kan tage det fra Balina, så faktisk indtag kan være usikkert.';}
-    s.feedPlan.forEach(x=>{if(x.note===undefined)x.note='';});
-  }
-  if(Array.isArray(s.sizes)){
-    const blanket=s.sizes.find(x=>x.id==='blanket'); if(blanket){blanket.value='Amigo 145 · Summer Series 155 tilpasset';blanket.note='Balinas dækkenmål ca. 194 cm. Nye Amigo med halvhøj hals sidder bedst; Rambo Duo 155 udgår.';}
-  }
+
   setState(s);
 }
 function migrateV902(){
@@ -2112,12 +2085,13 @@ function registerLesson(){
   const date=prompt('Dato for undervisning (ÅÅÅÅ-MM-DD):',today());
   if(!date)return;
   const s=getState();
+  const price=prompt('Beløb for undervisning',String(budget().lesson||''));if(!price||!Number.isFinite(+price)||+price<0)return;
   s.lastLessonDate=date;
   s.transactions=s.transactions||[];
   const key='lesson-manual-'+date;
   if(!s.transactions.some(x=>x.autoKey===key)){
     s.transactions.unshift({
-      id:'manual-'+key,date,type:'expense',amount:150,
+      id:'manual-'+key,date,type:'expense',amount:+price,
       category:'Undervisning',desc:'Undervisning',
       autoKey:key,automatic:true
     });
@@ -2129,10 +2103,11 @@ function registerLesson(){
 
 function getLastFarrierDate(){
   const s=getState();
-  return s.lastFarrierDate || '2026-07-29';
+  return s.lastFarrierDate || '';
 }
 function renderFarrierCountdown(){
   const el=document.getElementById('farrierCountdown'),detail=document.getElementById('farrierDetail');if(!el)return;
+  if(!getLastFarrierDate()){el.textContent='Angiv smeddato';return}
   const last=new Date(getLastFarrierDate()+'T12:00:00'),now=new Date();now.setHours(12,0,0,0);
   const due=new Date(last);due.setDate(due.getDate()+42);const days=Math.ceil((due-now)/86400000);
   el.textContent=days>0?`${days} dage til smed`:days===0?'Smed i dag':`Overskredet med ${Math.abs(days)} ${Math.abs(days)===1?'dag':'dage'}`;
@@ -2145,10 +2120,11 @@ function registerFarrier(){
 }
 
 function ensureAutomaticExpenses(){
+  if(!getState().budget970)return;
   const s=getState(); s.transactions=s.transactions||[];
   const keys=new Set(s.transactions.filter(x=>x.autoKey).map(x=>x.autoKey));
   const add=(date,amount,category,desc,key,type='expense')=>{
-    if(keys.has(key))return;
+    if(!amount||keys.has(key))return;
     s.transactions.push({id:'auto-'+key,date,type,amount,category,desc,autoKey:key,automatic:true});
     keys.add(key);
   };
@@ -2157,31 +2133,31 @@ function ensureAutomaticExpenses(){
   let d=new Date('2026-09-01T00:00:00');
   while(d<=now){
     const y=d.getFullYear(),m=d.getMonth()+1,ds=`${y}-${String(m).padStart(2,'0')}-01`;
-    add(ds,5500,'Indbetaling','Månedlig indbetaling (5.000 + 500 kr.)',`income-${y}-${m}`,'income');
-    add(ds,3200,'Opstaldning','Opstaldning',`stable-${y}-${m}`);
+    add(ds,budget().income,'Indbetaling','Månedlig indbetaling',`income-${y}-${m}`,'income');
+    add(ds,budget().stable,'Opstaldning','Opstaldning',`stable-${y}-${m}`);
     d.setMonth(d.getMonth()+1);
   }
 
-  add('2026-09-05',1600,'Dækken','Dækkener – Store Hestedag','store-hestedag-2026');
+
 
   d=new Date('2026-08-31T00:00:00');
   while(d<=now){
     const ds=d.toISOString().slice(0,10);
-    add(ds,150,'Undervisning','Undervisning',`lesson-${ds}`);
+    add(ds,budget().lesson,'Undervisning','Undervisning',`lesson-${ds}`);
     d.setDate(d.getDate()+14);
   }
 
   d=new Date('2026-11-07T00:00:00');
   while(d<=now){
     const ds=d.toISOString().slice(0,10);
-    add(ds,1724.15,'Forsikring','Sundhedsforsikring',`health-${ds}`);
+    add(ds,budget().health,'Forsikring','Sundhedsforsikring',`health-${ds}`);
     d.setMonth(d.getMonth()+3);
   }
 
   d=new Date('2027-07-06T00:00:00');
   while(d<=now){
     const ds=d.toISOString().slice(0,10);
-    add(ds,608.42,'Forsikring','Ansvarsforsikring',`liability-${ds}`);
+    add(ds,budget().liability,'Forsikring','Ansvarsforsikring',`liability-${ds}`);
     d.setFullYear(d.getFullYear()+1);
   }
   setState(s);
@@ -2194,7 +2170,7 @@ function addTransaction(){
   s.transactions.unshift({id:String(Date.now())+Math.random(),date:document.getElementById('txDate').value||today(),type:document.getElementById('txType').value,amount,category:document.getElementById('txCategory').value,desc:document.getElementById('txDesc').value.trim()||document.getElementById('txCategory').value});
   setState(s);document.getElementById('txAmount').value='';document.getElementById('txDesc').value='';renderTransactions()
 }
-function prefillIncome(){document.getElementById('txType').value='income';document.getElementById('txAmount').value='5500';document.getElementById('txCategory').value='Andet';document.getElementById('txDesc').value='Månedlig indbetaling'}
+function prefillIncome(){document.getElementById('txType').value='income';document.getElementById('txAmount').value=budget().income;document.getElementById('txCategory').value='Andet';document.getElementById('txDesc').value='Månedlig indbetaling'}
 function deleteTx(id){const s=getState();s.transactions=(s.transactions||[]).filter(x=>x.id!==id);setState(s);renderTransactions()}
 
 function renderDisposableAmount(currentBalance){
@@ -2209,18 +2185,18 @@ function renderDisposableAmount(currentBalance){
 
   let reserved=0, parts=[];
 
-  const lastFarrier=new Date((s.lastFarrierDate||'2026-07-29')+'T12:00:00');
+  const lastFarrier=new Date((s.lastFarrierDate||today())+'T12:00:00');
   const farrierDue=new Date(lastFarrier); farrierDue.setDate(farrierDue.getDate()+42);
   if((farrierDue-now)/86400000 <= 30){
-    reserved+=1100;
-    parts.push('næste smed 1.100 kr.');
+    reserved+=budget().farrier;
+    parts.push('næste smed '+fmt(budget().farrier));
   }
 
   const healthLast=new Date('2026-08-07T12:00:00');
   const healthNext=new Date('2026-11-07T12:00:00');
   if(now>healthLast&&now<healthNext){
     const frac=Math.max(0,Math.min(1,(now-healthLast)/(healthNext-healthLast)));
-    const amt=1724.15*frac;
+    const amt=budget().health*frac;
     reserved+=amt;
     parts.push(`sundhedsforsikring ca. ${fmt(amt)}`);
   }
@@ -2229,7 +2205,7 @@ function renderDisposableAmount(currentBalance){
   const liabNext=new Date('2027-07-06T12:00:00');
   if(now>liabLast&&now<liabNext){
     const frac=Math.max(0,Math.min(1,(now-liabLast)/(liabNext-liabLast)));
-    const amt=608.42*frac;
+    const amt=budget().liability*frac;
     reserved+=amt;
     parts.push(`ansvar ca. ${fmt(amt)}`);
   }
@@ -2237,23 +2213,23 @@ function renderDisposableAmount(currentBalance){
   let futureIncome=0,futureExpenses=0;
   let d=new Date(now.getFullYear(),now.getMonth()+1,1,12);
   while(d<=end){
-    futureIncome+=5500;
-    futureExpenses+=3200;
+    futureIncome+=budget().income;
+    futureExpenses+=budget().stable;
     d.setMonth(d.getMonth()+1);
   }
 
   d=new Date('2026-11-07T12:00:00');
-  if(d>now&&d<=end)futureExpenses+=1724.15;
+  if(d>now&&d<=end)futureExpenses+=budget().health;
 
   d=new Date(lastFarrier); d.setDate(d.getDate()+46);
   while(d<=now)d.setDate(d.getDate()+46);
   while(d<=end){
-    futureExpenses+=1100;
+    futureExpenses+=budget().farrier;
     d.setDate(d.getDate()+46);
   }
 
   const projected=currentBalance+futureIncome-futureExpenses;
-  const vetTarget=4000;
+  const vetTarget=budget().vet;
   const vetReserveNeededNow=Math.max(0,vetTarget-projected);
 
   if(vetReserveNeededNow>0){
@@ -2268,29 +2244,33 @@ function renderDisposableAmount(currentBalance){
   freeEl.textContent=fmt(freeToday);
 
   const bufferText=vetReserveNeededNow>0
-    ? `${fmt(vetReserveNeededNow)} er medregnet i Øremærket nu for at beskytte målet om mindst 4.000 kr. til dyrlæge ved årsskiftet.`
-    : `Målet om mindst 4.000 kr. til dyrlæge ved årsskiftet ser ud til at kunne nås med de kendte indbetalinger og udgifter, så der øremærkes ikke ekstra til buffer i dag.`;
+    ? `${fmt(vetReserveNeededNow)} er medregnet i Øremærket nu for at beskytte målet om mindst ${fmt(vetTarget)} til dyrlæge ved årsskiftet.`
+    : `Målet om mindst ${fmt(vetTarget)} til dyrlæge ved årsskiftet ser ud til at kunne nås med de kendte indbetalinger og udgifter, så der øremærkes ikke ekstra til buffer i dag.`;
 
   info.innerHTML=
     `<strong>Øremærket nu:</strong> ${parts.length?parts.join(' · '):'ingen ekstra reservationer lige nu'}. `+
     `<br><strong>Frit beløb i dag:</strong> aktuel saldo minus det øremærkede. `+
     `<br><strong>Dyrlægebuffer 31/12:</strong> ${bufferText} `+
-    `<br><span class="muted">Undervisning medregnes først, når I registrerer den.</span>`;
+    `<br><span class="muted">Beløbene er lokale skøn. Tjek posterne ved ændringer.</span>`;
 }
 
 function renderTransactions(){
-  const list=txs(),bal=list.reduce((b,x)=>b+(x.type==='income'?x.amount:-x.amount),START_BAL);
-  document.getElementById('currentBalance').textContent=fmt(bal); renderDisposableAmount(bal);
+  const b=budget();for(const e of document.querySelectorAll('#budgetFields input'))e.value=b[e.name]??''
+  byId('budgetFields').open=b.start==null
+
+  const list=txs(),bal=list.reduce((b,x)=>b+(x.type==='income'?x.amount:-x.amount),budget().start||0);
+  document.getElementById('currentBalance').textContent=fmt(bal); if(b.start==null){for(const id of ['currentBalance','reservedNow','disposableAmount'])byId(id).textContent='—';byId('disposableExplain').textContent='Bekræft beløb for at vise saldo.'}else renderDisposableAmount(bal);
   document.getElementById('txTable').innerHTML=list.slice(0,30).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.desc)}</td><td>${esc(x.category)}</td><td class="num">${x.type==='income'?'+':'−'}${fmt(x.amount)}</td><td>${x.automatic?'<span class="small muted">Auto</span>':`<button class="secondary" style="padding:6px 9px" onclick="deleteTx('${x.id}')">Slet</button>`}</td></tr>`).join('')||'<tr><td colspan="5" class="muted">Ingen nye poster registreret endnu.</td></tr>'
 }
 async function fetchWeather(lat,lon,force=false){
-  const cacheKey='balinaWeatherDualModelV90';
+  const requestId=guideRequest;
+  const cacheKey='balinaWeatherNyHammersholt97';
   const now=Date.now();
 
   if(!force){
     try{
       const cached=JSON.parse(localStorage.getItem(cacheKey)||'null');
-      if(cached?.historyHours===48 && now-cached.savedAt < 30*60*1000 && (cached.primary?.length || cached.control?.length)){
+      if(cached?.historyHours===48 && cached.savedAt<=now && now-cached.savedAt < 30*60*1000 && (cached.primary?.length || cached.control?.length)){
         analyseDualWeather(
           (cached.primary?.length?cached.primary:cached.control).map(x=>({...x,date:new Date(x.date)})),
           (cached.control?.length?cached.control:cached.primary).map(x=>({...x,date:new Date(x.date)})),
@@ -2326,11 +2306,13 @@ async function fetchWeather(lat,lon,force=false){
       if(r.status!=='fulfilled'||!r.value.ok)return null;
       try{return await r.value.json()}catch(e){return null}
     }));
+    if(requestId!==guideRequest)return;
     if(!weatherData.some(Boolean))throw new Error('begge vejrkilder er utilgængelige');
 
     function rows(data){
       const h=data.hourly;
       if(!h?.time?.length) throw new Error('vejrserveren returnerede ingen timedata');
+      if(['temperature_2m','precipitation','wind_speed_10m','wind_gusts_10m','apparent_temperature','shortwave_radiation'].some(k=>h.time.some((t,i)=>new Date(t)>=new Date(Date.now()-3600000)&&new Date(t)<decisionWindow().end&&!Number.isFinite(h[k]?.[i]))))throw Error('Ufuldstændig vejrmodel')
       return h.time.map((t,i)=>({
         date:new Date(t),
         temp:Number(h.temperature_2m[i]??NaN),
@@ -2348,8 +2330,8 @@ async function fetchWeather(lat,lon,force=false){
       })).filter(x=>!isNaN(x.date)&&Number.isFinite(x.temp));
     }
 
-    const primary=weatherData[0]?rows(weatherData[0]):[];
-    const control=weatherData[1]?rows(weatherData[1]):[];
+    const safeRows=d=>{try{return d?rows(d):[]}catch{return []}};const primary=safeRows(weatherData[0]);
+    const control=safeRows(weatherData[1]);
     if(!primary.length&&!control.length)throw new Error('vejrkilderne mangler brugbare timedata');
     localStorage.setItem(cacheKey,JSON.stringify({
       savedAt:now,historyHours:48,
@@ -2362,13 +2344,14 @@ async function fetchWeather(lat,lon,force=false){
 
   }catch(e){
     console.error(e);
+    if(requestId!==guideRequest)return;
     document.getElementById('weatherStatus').textContent='Vejrprognosen kunne ikke hentes: '+e.message;
     for(const id of ['quickChoice','blanketChangeCheck','choiceDetails'])document.getElementById(id).hidden=true;
     document.getElementById('recommendation').textContent='Ingen anbefaling endnu';
     document.getElementById('reason').textContent='Dækkenvagten giver ikke en anbefaling, før lokale vejrdata kan hentes.';
     const cb=document.getElementById('confidenceBox'); if(cb)cb.innerHTML='';
     const ub=document.getElementById('uncertaintyBox'); if(ub)ub.innerHTML='';
-    const mb=document.getElementById('modelCompareBox'); if(mb)mb.innerHTML='';
+    const mb=document.getElementById('modelCompareBox'); if(mb)mb.innerHTML='';return false;
   }
 }
 function markSingleWeatherSource(){
@@ -2396,6 +2379,18 @@ function confidenceHtml(score){
 
 
 function analyseDualWeather(primary,control,win,sourceLabel,singleSource=false){
+  if(winterData().id==='balina'&&getState().regime==='winter'){
+    const end=new Date(win.start);
+    if(end.getHours()>=18)end.setDate(end.getDate()+1);
+    end.setHours(18,0,0,0);
+    const start=new Date(end);start.setHours(8);
+    const first=primary.filter(x=>x.date>=start && x.date<end && x.date>=win.start);
+    const later=[...primary,...control].filter(x=>x.date>=end && x.date<win.end);
+    if(first.filter(x=>x.temp<=7).length>=4 && first.every(x=>x.temp<=8) &&
+        later.some(x=>x.temp>=8 || x.temp>=Math.max(...first.map(y=>y.temp))+2)){
+      win={...win,end,recheck:true};
+    }
+  }
   const inWin=(rows)=>rows.filter(x=>x.date>=win.start&&x.date<win.end);
   const a=inWin(primary), b=inWin(control);
   if(!a.length||!b.length) throw new Error('mangler modeldata i anbefalingsperioden');
@@ -2431,6 +2426,7 @@ function analyseDualWeather(primary,control,win,sourceLabel,singleSource=false){
   const meta={rain24,rainA,rainB,tminA,tminB,tmaxA,tmaxB,wetA,wetB,windA,windB,gustA,gustB,
     rainConflict,majorRainConflict,tempConflict,penalty,singleSource,wetter,drier,chosenModel:scoreB>scoreA?'kontrolprognosen':'hovedprognosen'};
   analyseWeatherCore(merged,win,sourceLabel,meta);
+  applyWinter(a,b,win,meta);
 
   const box=document.getElementById('modelCompareBox');
   if(box){
@@ -2791,7 +2787,8 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   const frostCheck=reg==='winter' && heat<=1 && warmMax<=3 && (hardFrost || repeatedFrost) &&
     sustainedFrost(rows, -0.1, 4);
   const leanHorse=bcsScore!==null ? bcsScore<5 : s.bcs==='under';
-  const coldNightAndCoolTurnout=boxNightRelevant && (s.stableClimate||'balina')!=='warm' &&
+  const coolFirstFold=Boolean(win.recheck && leanHorse && coldHours7>=4 && warmMax<=8 && heat<=2);
+  const coldNightAndCoolTurnout=coolFirstFold || boxNightRelevant && (s.stableClimate||'balina')!=='warm' &&
     leanHorse && nightColdHours5>=3 && outdoor.length>0 && coldHours7>=4 && warmMax<=8 && heat<=2;
   const coolWinterTurnout=reg==='winter' && rec==='Vandtæt 100 g' && outdoor.length &&
     coldHours7>=4 && warmMax<=8;
@@ -2810,7 +2807,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
       c.rug.waterproof==='yes' && c.rug.waterproofCondition!=='no' && c.rug.fit!=='caution');
     if(retainedRug){
       rec=`Vandtæt ${retainedRug.grams} g`;
-      reason=coolCheck ? 'Balina var kølig i 300 g ved sidste tjek. Mærk efter bag skulderen. Behold kun sættet, hvis hun nu er tilpas lun og tør. Er hun stadig kold, så få hende i læ og kontakt Ditte.'
+      reason=coolCheck ? 'Balina var kølig i 300 g ved sidste tjek. Mærk efter bag skulderen. Behold kun sættet, hvis hun nu er tilpas lun og tør. Er hun stadig kold, så få hende i læ og kontakt ejeren.'
         :coldNightAndCoolTurnout && retainedRug.grams===300
         ?'Balina var behageligt lun og tør med 300 g. Hun er slank, og flere kolde timer i den uisolerede stald efterfølges af kølige foldtimer.'
         :`Balina var behageligt lun og tør med ${retainedRug.grams} g, og foldperioden forbliver kølig.`;
@@ -2819,11 +2816,11 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
 
   if(coolWinterTurnout && !retainedRug){
     rec='Vandtæt 200 g';
-    reason='Flere kølige foldtimer taler for 200 g i alt. Hvis Balina allerede har liner på og føles tilpas, så spørg Ditte, før du skifter.';
+    reason='Flere kølige foldtimer taler for 200 g i alt. Hvis Balina allerede har liner på og føles tilpas, så spørg ejeren, før du skifter.';
   }
   const changeCheck=document.getElementById('blanketChangeCheck');
   changeCheck.hidden=!coolWinterTurnout || Boolean(retainedRug);
-  changeCheck.textContent=changeCheck.hidden?'':'Har Balina allerede en varmere kombination på og er behageligt lun og tør? Spørg Ditte, før du skifter lineren.';
+  changeCheck.textContent=changeCheck.hidden?'':'Har Balina allerede en varmere kombination på og er behageligt lun og tør? Spørg ejeren, før du skifter lineren.';
 
   let confidence=5;
   // En enkelt prognose må aldrig præsenteres som et fuldt kontrolleret 5/5-valg.
@@ -2913,7 +2910,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   const keepIfComfortable=conditionalMatch && conditionalMatch.ok;
   if(keepIfComfortable){
     need.label='Behold 300 g, hvis Balina allerede har det på og er tilpas';
-    need.detail='Balinas lave huld, flere kolde timer i den uisolerede stald og den kølige foldperiode taler for at beholde 300 g, hvis hun er lun og tør.';
+    need.detail=coolFirstFold?'Kølige foldtimer og lavt huld taler for at beholde det nuværende sæt, hvis hun er tilpas.':'Balinas lave huld, flere kolde timer i den uisolerede stald og den kølige foldperiode taler for at beholde 300 g, hvis hun er lun og tør.';
     changeCheck.hidden=false;
     changeCheck.textContent=`Hvis hun allerede er tilpas med 200 g, kan hun blive i det. Vejrvalget er ${wardrobeMatch.name} (200 g i alt). Er hun svedig eller kold, så tjek hende før et skift.`;
     reason=need.detail;
@@ -2931,8 +2928,8 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
       !c.liner && c.neckMode==='full' && c.rug.fit!=='caution' && c.rug.waterproofCondition!=='no');
     const why=repeatedFrost?'Frost i begge de seneste døgn og flere frosttimer i vente.':'Flere timers hård frost og fortsat frost i udsigten.';
     const step=bravo && wardrobeMatch.config.grams===300
-      ? ' Hvis hun stadig er kold i tørre 300 g, så kontakt Ditte og overvej Bravo 400 g med hals uden liner. Tjek igen efter skift.'
-      : ' Hvis hun er kold, så få hende i læ og kontakt Ditte før et skift.';
+      ? ' Hvis hun stadig er kold i tørre 300 g, så kontakt ejeren og overvej Bravo 400 g med hals uden liner. Tjek igen efter skift.'
+      : ' Hvis hun er kold, så få hende i læ og kontakt ejeren før et skift.';
     changeCheck.hidden=false;
     changeCheck.textContent=why+' Mærk bag skulderen ved ind- og udlukning.'+step;
     confidence=Math.min(confidence,3);
@@ -2946,7 +2943,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
       c.rug.waterproofCondition==='normal');
     const boxNote='Stalden kan være tæt på udetemperaturen ved indlukning. Tjek temperaturen i boksen og mærk bag skulderen igen inden udlukning.';
     if(coldIn400){
-      const advice='Balina var kold i tørre 400 g. Tjek hende nu og kontakt Ditte før et skift. '+
+      const advice='Balina var kold i tørre 400 g. Tjek hende nu og kontakt ejeren før et skift. '+
         (reserve?'Hvis hun stadig fryser, kan Bravo 400 g + 100 g liner med hals (500 g i alt) overvejes under opsyn. Tjek pasform og varme igen. ':'')+
         'Kontakt dyrlægen ved vedvarende kulde eller sløvhed.';
       changeCheck.textContent=advice+' '+boxNote;
@@ -3047,6 +3044,10 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
       changeCheck.hidden=true;
     }
   }
+  if(win.recheck){
+    changeCheck.textContent=(changeCheck.hidden?'':changeCheck.textContent+' ')+'Mildere senere. Tjek igen ved indlukning.';
+    changeCheck.hidden=false;
+  }
   document.getElementById('recommendationPeriod').textContent=`Gælder: ${periodFmt(win.start)} → ${periodFmt(win.end)}`;
   document.getElementById('confidenceBox').innerHTML=`<div class="small muted">Hvor sikkert er valget?</div>${confidenceHtml(confidence)}<div class="small muted">Skalaen viser usikkerhed i vejr og isoleringsbehov. Ved et mellembehov er garderobevalget et vejledende kompromis.</div>`;
 
@@ -3076,7 +3077,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   if(attention)extra+=`<div class="attention"><strong>Vær opmærksom på:</strong> ${attention}</div>`;
   document.getElementById('uncertaintyBox').innerHTML=extra;
 
-  document.getElementById('weatherStatus').textContent=`Hillerød · ${fmt(win.start)} → ${fmt(win.end)} · ${sourceLabel}`;
+  document.getElementById('weatherStatus').textContent=`Ny Hammersholt · ${fmt(win.start)} → ${fmt(win.end)} · ${sourceLabel}`;
   const glance=document.getElementById('weatherGlance');
   if(glance)glance.innerHTML=[
     ['🌙','Nat',`${Math.round(nightMin)} °C`],
@@ -3119,18 +3120,196 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
     `${cons.length?`<br><strong>Trækker den anden vej:</strong> ${cons.join(' · ')}`:''}`+indoorNote+
     `<br><span class="muted">Ændrer du et af disse forhold, genberegnes anbefalingen. Inputtene justerer Balinas specialkalibrerede guldlogik; først beregnes behovet, derefter matches det mod de aktive dækkener i garderoben.</span>`;
 }
-function useHilleroed(){fetchWeather(HILLEROED.lat,HILLEROED.lon,false)}
 
-const DEFAULT_FEED=[
-  {id:'mash',group:'Mash & tilskud',name:'Mash',amount:'2 skeer',note:''},
-  {id:'monk',group:'Mash & tilskud',name:'Munkepeber',amount:'1 mål',note:''},
-  {id:'mag',group:'Mash & tilskud',name:'Magnesium',amount:'1/2 mål',note:''},
-  {id:'optimal',group:'Krybbefoder',name:'Optimal',amount:'3/4 mål',note:'Gives én gang dagligt mens Balina går på døgnfold.'},
-  {id:'lucerne',group:'Krybbefoder',name:'Lucerne',amount:'1–2 håndfulde',note:''},
-  {id:'beet',group:'Krybbefoder',name:'Roepiller',amount:'0 g tørvægt',note:''},
-  {id:'vit',group:'Vitamin',name:'Vitamin',amount:'4–6 bolsjer',note:''},
-  {id:'wrap',group:'Grovfoder',name:'Wrap',amount:'Morgen + eftermiddag',note:'Lægges i bunker på jorden. Andre heste kan tage det fra Balina, så faktisk indtag kan være usikkert.'}
-];
+// Forsøgsmodel. Én række pr. time. Kun signaler om kontrol, ingen ordination af gram.
+// Temp i °C, nedbør i mm/time, vind og stød i m/s, sol i W/m².
+// Tærskler er testantagelser. Kald separat for hver vejrmodel.
+function assess(p,hours){
+ const immediate=p?.alarm?'urgent':p?.wet?'dry':
+   ['warm','sweaty'].includes(p?.now)?'heat-now':['cool','cold'].includes(p?.now)?'cold-now':null
+ if(!p)return [{action:immediate||'data'}]
+ if(!Array.isArray(hours)||!hours.length)return [{action:immediate||'data'}]
+ const groups=[]
+ for(const h of hours){
+  if(!h||!Number.isFinite(h.time)||!['fold','boks'].includes(h.place))return [{action:immediate||'data'}]
+  let g=groups.at(-1)
+  if(g && h.time-g.at(-1).time!==3600000)return [{action:immediate||'data'}]
+  if(!g||h.place!==g[0].place){g=[];groups.push(g)}
+  g.push(h)
+ }
+ return groups.map((g,i)=>{
+  const outside=g[0].place==='fold', start=g[0].time
+  const result={start,place:g[0].place,end:g.at(-1).time+3600000}
+  const signal=action=>({...result,action})
+  if(i===0&&immediate)return signal(immediate)
+  if(g.some(h=>!Number.isFinite(h.temp)||outside&&['mm','wind','gust','sun'].some(k=>!Number.isFinite(h[k])||h[k]<0)))return signal('data')
+  const run=fn=>{let n=0,max=0;for(const h of g){n=fn(h)?n+1:0;max=Math.max(n,max)}return max}
+  const rain=h=>outside&&h.mm>=0.1
+  const wind=h=>outside&&(h.wind>=6||h.gust>=11)
+  const risk=p.loss||p.clipped||p.coldSensitive||p.priorCool||p.lowCondition
+  const wetWind=run(h=>rain(h)&&wind(h))
+  const frost=run(h=>h.temp<0)
+  const hard=run(h=>h.temp<=-5)
+  const warm=run(h=>h.temp>=10||outside&&h.temp>=7&&h.sun>=350&&h.wind<3)
+  Object.assign(result,{rain:g.some(rain),wind:g.some(wind),wetWind,frost,hard,warm})
+  if(!outside&&!g.every(h=>h.measuredBox===true))result.boxUncertain=true
+  if(!p.complete||!Number.isFinite(p.grams)||p.grams<0||!p.horseId||p.horseId!==p.outfitHorseId)return signal('check')
+  const cold=hard>=3||risk&&(frost>=4||wetWind>=2&&p.exposed&&run(h=>rain(h)&&wind(h)&&h.temp<=8)>=2)
+  const heat=p.grams>0&&warm>=3
+  if(cold&&heat)return signal('split')
+  if(heat)return signal('heat-check')
+  if(cold)return signal('cold-check')
+  if(result.rain&&!p.waterproof)return signal('rain-check')
+  if(p.conflict||result.boxUncertain||i>0||p.now!=='comfortable'||p.fresh!==true||p.grams>=400)return signal('check')
+  return signal('hold-if-comfortable')
+ })
+}
+
+const byId=id=>document.getElementById(id)
+const winterFields={
+ age:['Alder','number'],breed:['Race','text'],loss:['Taber huld om vinteren','check'],priorCool:['Tidligere kølig i frost','check'],neck:['Normalt hals om vinteren','check'],grams:['Faktisk dækken i alt (g)','number'],waterproof:['Vandtæt','check'],now:['Hvordan føles hesten?',['Ikke tjekket','Kold','Kølig','Tilpas','Varm','Svedig','Våd']],
+ outside:['Døgnfold','check'],exposed:['Begrænset læ','check'],clipped:['Klippet','check'],lowCondition:['Slank','check'],coldSensitive:['Kuldefølsom','check'],windSensitive:['Vindfølsom','check'],rainSensitive:['Regnfølsom','check']}
+function winterData(){return JSON.parse(localStorage.getItem('winterProfiles1')||'null')||{id:'balina',items:{balina:{name:'Balina',age:15,breed:'Dansk Varmblod',loss:true,priorCool:true,neck:true,waterproof:true}}}}
+function pickHorse(id){
+ const db=winterData();db.id=id||db.id
+ const p=db.items[db.id]
+ localStorage.setItem('winterProfiles1',JSON.stringify(db))
+ byId('horsePicker').replaceChildren(...Object.entries(db.items).map(([k,v])=>new Option(v.name,k,false,k===db.id)))
+ byId('removeHorseButton').hidden=db.id==='balina';const host=byId('winterFields');host.replaceChildren()
+ for(const [k,[label,type]] of Object.entries(winterFields)){
+ if(db.id==='balina'&&k==='outside')break
+ const l=document.createElement('label'),e=document.createElement(Array.isArray(type)?'select':'input')
+ l.textContent=label;e.id='wf'+k
+ if(Array.isArray(type))type.forEach((v,i)=>e.add(new Option(v,['','cold','cool','comfortable','warm','sweaty','wet'][i])))
+ else e.type=type==='check'?'checkbox':type
+ if(type==='check')e.checked=!!p[k];else e.value=k==='now'?'':p[k]??''
+ l.append(e);host.append(l)
+ }
+ byId('daekken').querySelector('.section-eyebrow').textContent='Dækkenvagt · '+p.name
+ useHilleroed()
+}
+function removeHorse(){
+ const db=winterData()
+ if(db.id==='balina'||!confirm('Slet denne lokale profil og dens observationer?'))return
+ delete db.items[db.id];db.id='balina'
+ localStorage.setItem('winterProfiles1',JSON.stringify(db));pickHorse()
+}
+function newHorse(){
+ const name=prompt('Hestens navn')?.trim();if(!name)return
+ const db=winterData(),id='h'+Date.now();db.items[id]={name}
+ localStorage.setItem('winterProfiles1',JSON.stringify(db));pickHorse(id)
+}
+function saveWinter(){
+ const db=winterData(),p=db.items[db.id]
+ for(const k in winterFields){const e=byId('wf'+k);if(e)p[k]=e.type==='checkbox'?e.checked:e.value}
+ if(p.grams!==''&&(!Number.isFinite(+p.grams)||+p.grams<0||+p.grams>1000))return alert('Kontrollér gram.')
+ p.at=Date.now()
+ if(p.now){
+ const old=JSON.parse(localStorage.getItem('balinaWeatherNyHammersholt97')||'null')
+ const weather=old&&Date.now()-old.savedAt<1800000?old.primary?.find(x=>Date.parse(x.date)<=p.at&&Date.parse(x.date)>p.at-3600000):null
+ p.log=[...(p.log||[]),{at:p.at,grams:p.grams,comfort:p.now,weather:weather||null}].slice(-60)
+ }
+ localStorage.setItem('winterProfiles1',JSON.stringify(db));pickHorse(db.id);askGuide(false)
+}
+function applyWinter(a,b,win,meta){
+ const db=winterData(),p=db.items[db.id],own=db.id==='balina',s=getState()
+ const obs=own?s.rugObservations?.at(-1):null
+ let at=p.at,now=p.now,grams=p.grams==null||p.grams===''?null:+p.grams
+ if(obs&&obs.observedAt>(at||0)){
+ at=obs.observedAt;now=obs.dry==='dry'?obs.comfort:'wet'
+ const rug=getWardrobe().find(x=>x.id===obs.rugId)
+ grams=rug?Number(rug.grams)+Number(obs.linerGrams):null
+ }
+ if(!at||Date.now()-at>6*3600000||at>Date.now())now=''
+ if(own)Object.assign(p,{outside:s.regime==='summer',exposed:s.shelter!=='yes',lowCondition:s.bcsScore>0?s.bcsScore<5:s.bcs==='under',clipped:!!s.clipType&&s.clipType!=='unclipped',coldSensitive:/sensitive/.test(s.coldSensitivity),windSensitive:/sensitive/.test(s.windSensitivity),rainSensitive:/sensitive/.test(s.rainSensitivity)})
+ const periods=data=>assess({...p,horseId:db.id,outfitHorseId:db.id,complete:true,grams:grams??0},data.map(x=>({time:+x.date,place:p.outside||x.date.getHours()>=8&&x.date.getHours()<18?'fold':'boks',temp:x.temp,wind:x.wind,gust:x.gust,mm:x.p,sun:x.rad})))
+ const g=periods(a),h=periods(b),all=[...g,...h]
+ const risk=all.some(x=>x.action==='cold-check'||x.action==='split'),hot=all.some(x=>x.warm>=3),rain=all.some(x=>x.rain),wind=all.some(x=>x.wind)
+ const frost=all.some(x=>x.hard>=3),high=Math.max(...a.concat(b).map(x=>x.temp))
+ const uncertain=meta.singleSource||meta.tempConflict||meta.majorRainConflict||g.some((v,i)=>v.action!==h[i]?.action)
+ const summary=(meta.chosenModel==='kontrolprognosen'?h:g).map(x=>(x.place==='fold'?'Fold':'Boks')+' kl. '+new Date(x.start).getHours()+'–'+new Date(x.end).getHours()+ ' · '+(x.frost?x.frost+' t sammenhængende frost':'ingen hel frosttime')+(x.wetWind?' · '+x.wetWind+' t regn og vind':'')+(x.boxUncertain?' · udetemperatur som skøn':'')).join('\n')
+ const quick=byId('quickChoice'),rec=byId('recommendation')
+ const show=(title,detail,why)=>{
+ quick.hidden=false;quick.textContent=title;rec.className='compactChoice';rec.textContent=detail
+ byId('blanketChangeCheck').hidden=true
+ for(const k of ['choiceExtra','optimalNeed','reasonFull','reason'])byId(k).textContent=''
+ byId('optimalNeedReason').textContent=why
+ }
+ byId('confidenceBox').textContent=uncertain?'Usikker prognose · kontrollér igen før skift.':''
+ byId('guideResult').classList.toggle('general-horse',!own)
+ const extra=document.querySelectorAll('#guideResult > *')
+ for(const el of extra)if(!el.matches('small,#weatherStatus,.recommendation-grid,.actions,.weather-details'))el.style.display=own?'':'none'
+ const protection=[rain?'Regnbeskyttelse':'',wind?'Vindbeskyttelse':''].filter(Boolean).join(' og ')||'Vurdér isoleringen'
+ if(!own)show(p.name+' · '+(risk?'Tjek for kulde':hot?'Tjek for varme':protection),[rain&&p.rainSensitive?'Særligt regnfølsom':'',wind&&p.windSensitive?'Særligt vindfølsom':'',p.neck&&[10,11,0,1,2].includes(win.start.getMonth())?'Tjek halsen':'',risk||hot?protection:''].filter(Boolean).join(' · ')||'Tjek komforten under dækkenet.',summary)
+ else if(!p.outside&&[10,11,0,1,2].includes(win.start.getMonth())&&high<=11&&(p.loss||p.lowCondition||p.coldSensitive)){
+ const choice=n=>wardrobeConfigs().find(c=>c.rug.id==='ameco100'&&c.grams===n&&c.liner===n-100&&c.neckMode===(p.neck?'full':'off')&&c.rug.fit!=='caution'&&c.rug.waterproof==='yes'&&!['no','uncertain'].includes(c.rug.waterproofCondition))
+ const warm=hot||[a,b].some(v=>v.filter(x=>x.temp>=9.5).length>=4),comfortable=now==='comfortable',mild=[a,b].every(v=>v.filter(x=>x.temp>=7).length>=5)
+ const recentCool=(p.log||[]).filter(o=>Date.now()-o.at<30*86400000&&+o.grams===300&&['cold','cool'].includes(o.comfort)&&o.weather?.temp<0).length>=2
+ let n=comfortable&&[200,300].includes(grams)&&!risk&&!warm?grams:200
+ if(grams===300&&!now&&!warm&&!risk){
+ const key='balinaMildCheck1',prev=JSON.parse(localStorage.getItem(key)||'null')
+ const stamp=JSON.parse(localStorage.getItem('balinaWeatherNyHammersholt97')||'null')?.savedAt
+ const same=prev&&stamp&&prev.end===+win.end&&stamp>=prev.at&&stamp-prev.at<12*3600000
+ if(!mild||uncertain){localStorage.removeItem(key);n=300}
+ else if(!same||stamp-prev.at<25*60000){
+ if(!same&&stamp)localStorage.setItem(key,JSON.stringify({end:+win.end,at:stamp}))
+ n=300
+ }
+ }
+ if(frost&&(p.priorCool||recentCool)&&p.neck&&grams===300&&now!=='warm'&&now!=='sweaty'&&!hot&&!uncertain&&high<=3&&wardrobeConfigs().some(c=>c.rug.id==='bravo400'&&c.grams===400&&c.neckMode==='full'&&c.rug.fit!=='caution'&&c.rug.waterproofCondition==='normal')){
+ show('Tjek Balina i 300 g','Hvis hun stadig er kølig og tør, overvej Bravo 400 g uden liner med hals.','Flere timers hård frost. Tjek igen efter skift.')
+ }else if(frost||risk||warm||uncertain||grams>=400||grams===0||grams===100||!choice(n)||s.rugInBox&&s.rugInBox!=='same'){
+ show(frost?'Tjek Balina for kulde':warm?'Tjek Balina for varme':'Tjek før skift',frost?'Ved længere hård frost kan et varmere dækken være relevant.':risk?'Kold periode · kontrollér varme og tørhed.':warm?'Mærk efter varme og sved før du vælger liner.':'Kontrollér det aktuelle dækken og pasformen.',protection)
+ }else if(n===300&&!now)show('Tjek før skift','Hvis hun er tilpas i 300 g, kan hun beholde det '+(p.neck?'med hals.':'uden hals.'),'Mærk efter varme og fugt. Bekræft udviklingen ved næste vejrudsigt.')
+ else show(comfortable&&grams===n?'Behold '+n+' g':n+' g som udgangspunkt','AmECO 100 g · '+(n-100)+' g liner · '+(p.neck?'med hals':'uden hals'),mild?'Flere milde timer. Tjek for varme. Er hun tilpas i 300 g, så vurder før skift.':'Slank vinterprofil og kølige timer. Tjek igen ved indlukning.')
+ }
+ if(!own||!p.outside&&high<=11){
+ byId('optimalNeedReason').style.whiteSpace='pre-line'
+ if(own)byId('optimalNeedReason').textContent+='\n'+summary
+ }
+ if(grams>=400&&own&&now==='cold'&&frost)show('Tjek Balina nu','Ved vedvarende kulde eller sløvhed, kontakt dyrlægen.','500 g kræver individuel vurdering og kontrol af pasform.')
+ else if(now&&now!=='comfortable'&&!(frost&&grams===300&&now==='cool'&&rec.textContent.includes('Bravo')))show(now==='wet'?'Tør hesten først':['cold','cool'].includes(now)?'Tjek for kulde nu':'Tjek for varme nu','Mærk under dækkenet og kontrollér pasform og fugt.',summary)
+ if(own&&s.horseWetness&&s.horseWetness!=='dry')show('Tjek og tør Balina først','Vurder igen, når pelsen er tør.',summary)
+ if(!own)byId('recommendationHeading').hidden=true
+ else renderDryingAdvice(s)
+ if(all.some(x=>x.action==='data')||[a,b].some(v=>+v[0].date!==+win.start||+v.at(-1).date+3600000<+win.end))throw Error('Ufuldstændig timeprognose')
+}
+
+function useHilleroed(){
+  byId('guideError').textContent=''
+  guideRequest++
+  document.getElementById('guideResult').hidden=true
+  document.getElementById('guideOpen').hidden=false
+  const dialog=document.getElementById('guideDialog')
+  if(dialog.open)dialog.close()
+}
+function askGuide(force){
+  useHilleroed()
+  guideForce=force
+  document.getElementById('guideCheck').checked=false
+  document.getElementById('guideAccept').disabled=true
+  document.getElementById('guideDialog').showModal()
+}
+async function acceptGuide(){
+  if(!document.getElementById('guideCheck').checked)return
+  useHilleroed()
+  const request=guideRequest
+  byId('guideError').textContent='Henter vejret…'
+  const ok=await fetchWeather(HILLEROED.lat,HILLEROED.lon,guideForce).catch(()=>false)
+  if(request!==guideRequest)return
+  const db=winterData(),p=db.items[db.id]
+  const alertNow=p.at&&Date.now()-p.at<21600000&&p.now&&p.now!=='comfortable'
+  byId('guideError').textContent=ok===false?(alertNow?'Tjek hesten nu. ':'')+'Vejret kunne ikke bekræftes. Prøv igen.':''
+  if(ok===false)return
+  if(request!==guideRequest)return
+  document.getElementById('guideResult').hidden=false
+  document.getElementById('guideOpen').hidden=true
+}
+window.addEventListener('pagehide',useHilleroed)
+window.addEventListener('hashchange',useHilleroed)
+document.addEventListener('visibilitychange',()=>{if(document.hidden)useHilleroed()})
+
+const DEFAULT_FEED=[];
 const FEED_GROUPS=['Mash & tilskud','Krybbefoder','Vitamin','Grovfoder','Andet'];
 function getFeed(){
   const s=getState();
@@ -3172,13 +3351,7 @@ function deleteFeed(id){
   const s=getState(); s.feedPlan=getFeed().filter(x=>x.id!==id); setState(s);renderFeedPlan();
 }
 
-const DEFAULT_SIZES=[
-  {id:'blanket',name:'Dækken',value:'Horseware/Amigo 145',note:'Balinas dækkenmål ca. 194 cm. Amigo 145 passer bedst. Rambo/Summer Series 155 bliver for langt; Summer Series 145 var for lille.'},
-  {id:'girth-jump',name:'Springgjord',value:'140 cm',note:''},
-  {id:'stirrup',name:'Stigremme',value:'Måles / bekræftes',note:''},
-  {id:'bit',name:'Bid',value:'Måles',note:''},
-  {id:'boots',name:'Boots / gamacher',value:'Måles',note:'Notér for- og bagben separat hvis nødvendigt'}
-];
+const DEFAULT_SIZES=[];
 function getSizes(){const s=getState();if(!Array.isArray(s.sizes)){s.sizes=DEFAULT_SIZES;setState(s)}return s.sizes;}
 function renderSizes(){const host=document.getElementById('sizePlan');if(!host)return;host.innerHTML=getSizes().map(x=>`<div class="item feed-row"><div><strong>${esc(x.name)}</strong><span class="small muted">${esc(x.value)}${x.note?' · '+esc(x.note):''}</span></div><div class="feed-actions"><button class="secondary" onclick="openSizeEditor('${x.id}')">Ændr</button><button class="secondary" onclick="deleteSize('${x.id}')">Slet</button></div></div>`).join('')||'<div class="small muted">Ingen størrelser endnu.</div>';}
 function openSizeEditor(id=''){const item=id?getSizes().find(x=>x.id===id):null;document.getElementById('sizeEditor').innerHTML=`<div class="editor-card"><h3>${item?'Ændr':'Tilføj'} størrelse / mål</h3><div class="formgrid"><label>Udstyr / mål<input id="sizeName" value="${esc(item?.name||'')}" placeholder="Fx bid, klokker eller sadel"></label><label>Størrelse / mål<input id="sizeValue" value="${esc(item?.value||'')}" placeholder="Fx Full, 13,5 cm eller 140 cm"></label></div><label>Note<input id="sizeNote" value="${esc(item?.note||'')}" placeholder="Valgfri"></label><div class="actions"><button onclick="saveSize('${id}')">Gem</button><button class="secondary" onclick="document.getElementById('sizeEditor').innerHTML=''">Annuller</button></div></div>`;}
@@ -3186,17 +3359,17 @@ function saveSize(id=''){const name=document.getElementById('sizeName').value.tr
 function deleteSize(id){if(!confirm('Slet denne størrelse / dette mål?'))return;const s=getState();s.sizes=getSizes().filter(x=>x.id!==id);setState(s);renderSizes();}
 
 function exportData(){
-  const blob=new Blob([JSON.stringify(getState(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='balina-hq-backup.json';a.click();URL.revokeObjectURL(a.href)
+  const blob=new Blob([JSON.stringify({...getState(),winterProfiles1:winterData()},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='balina-hq-backup.json';a.click();URL.revokeObjectURL(a.href)
 }
 function importData(ev){
-  const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Ugyldig backup');if(!confirm('Import erstatter Balinas nuværende gemte data på denne enhed. Har du eksporteret en backup af de nuværende data?'))return;setState(data);location.reload()}catch(e){alert('Filen kunne ikke læses som en gyldig Balina-backup.')}};r.readAsText(f)
+  const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const data=JSON.parse(r.result);if(!data||typeof data!=='object'||Array.isArray(data))throw Error('Ugyldig backup');if(!confirm('Import erstatter Balinas nuværende gemte data på denne enhed. Har du eksporteret en backup af de nuværende data?'))return;if(data.winterProfiles1?.items?.balina&&data.winterProfiles1.items[data.winterProfiles1.id]){localStorage.setItem('winterProfiles1',JSON.stringify(data.winterProfiles1));delete data.winterProfiles1}setState(data);location.reload()}catch(e){alert('Filen kunne ikke læses som en gyldig Balina-backup.')}};r.readAsText(f)
 }
 
 
 function renderSaddleCountdown(){
   const el=document.getElementById('saddleCountdown'),detail=document.getElementById('saddleDetail');if(!el)return;
   const s=getState(),now=new Date();now.setHours(12,0,0,0);
-  if(!s.lastSaddleCleaning){el.textContent='Overskredet med 1 dag';if(detail)detail.textContent='Ingen tidligere dato registreret · interval 28 dage';return;}
+  if(!s.lastSaddleCleaning){el.textContent='Angiv dato';if(detail)detail.textContent='Ingen tidligere dato registreret · interval 28 dage';return;}
   const last=new Date(s.lastSaddleCleaning+'T12:00:00'),due=new Date(last);due.setDate(due.getDate()+28);const days=Math.ceil((due-now)/86400000);
   el.textContent=days>0?`${days} dage til sadelpudsning`:days===0?'Sadelpudsning i dag':`Overskredet med ${Math.abs(days)} ${Math.abs(days)===1?'dag':'dage'}`;
   if(detail)detail.textContent=`28 dages interval · sidst pudset ${last.toLocaleDateString('da-DK')}`;
@@ -3208,7 +3381,7 @@ window.addEventListener('error', e=>{
   const w=document.getElementById('weatherStatus');
   if(w) w.textContent='App-fejl: '+(e.message||'ukendt fejl');
 });
-try{ init(); }catch(e){
+try{ init(); pickHorse(); }catch(e){
   console.error(e);
   const w=document.getElementById('weatherStatus');
   if(w) w.textContent='App-fejl ved opstart: '+e.message;
@@ -3231,7 +3404,7 @@ function quarterLowDaylight(daylight,now){
 }
 function quarterWeatherSummary(){
  try{
-  const cache=JSON.parse(localStorage.getItem('balinaWeatherDualModelV90')||'null');
+  const cache=JSON.parse(localStorage.getItem('balinaWeatherNyHammersholt97')||'null');
   if(!cache?.savedAt || Date.now()-cache.savedAt>60*60*1000)return null;
   const rows=cache.primary?.length?cache.primary:cache.control;
   if(!rows?.length)return null;
@@ -3304,6 +3477,10 @@ function updateQuarterRug(){
   else if(rec.includes('summer'))key='summer';
   else if(/intet dækken|uden dækken/.test(rec))key='none';
   document.querySelectorAll('.balina-look').forEach(el=>el.classList.toggle('current',!!key&&el.dataset.look===key));
+  const first=document.querySelector('.balina-look.current')
+  if(first)first.style.order='-1'
+  document.querySelectorAll('.balina-look:not(.current)').forEach(el=>el.style.order='')
+  const track=document.querySelector('.balina-look-grid');if(track)track.scrollLeft=0
   const badge=document.getElementById('amecoLinerBadge');
   if(badge){
     const liner=key==='ameco' && rec.match(/(?:\+|·)\s*(\d+)\s*g\s*liner/i);
@@ -3315,5 +3492,5 @@ function updateQuarterRug(){
  if(rec){new MutationObserver(markBlanket).observe(rec,{childList:true,subtree:true,characterData:true});markBlanket();}
 })();
 </script>
-<script src="ride-exercises.js?v=0aac910"></script>
+<script src="ride-exercises.js?v=v970"></script>
 </body></html>
