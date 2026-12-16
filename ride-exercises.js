@@ -434,6 +434,7 @@
       ['trotWalkTrot', 'audio/overgange-mellem-trav-og-skridt.m4a'],
       ['hands', 'audio/rolige-haender-og-bloed-kontakt.m4a'],
       ['halt', 'audio/skridt-parade-skridt.m4a'],
+      ['bends', 'audio/bloede-buer-og-sporskifte.m4a'],
       ['seat', 'audio/rytterens-balance-i-skridt.m4a'],
       ['walkTrot', 'audio/skridt-trav-skridt.m4a'],
     ]);
