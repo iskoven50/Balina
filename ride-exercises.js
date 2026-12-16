@@ -435,6 +435,7 @@
       ['hands', 'audio/rolige-haender-og-bloed-kontakt.m4a'],
       ['halt', 'audio/skridt-parade-skridt.m4a'],
       ['bends', 'audio/bloede-buer-og-sporskifte.m4a'],
+      ['legYield', 'audio/schenkelvigning.m4a'],
       ['poles', 'audio/skridtbomme.m4a'],
       ['seat', 'audio/rytterens-balance-i-skridt.m4a'],
       ['walkTrot', 'audio/skridt-trav-skridt.m4a'],
