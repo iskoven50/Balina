@@ -642,10 +642,12 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 <dialog id="guideDialog" aria-labelledby="guideTitle">
 <h3 id="guideTitle">Før du bruger anbefalingen</h3>
 <p>Vejr og hesteprofil kan være upræcise. Tjek altid hesten under dækkenet, og vurdér selv, om den er tilpas.</p>
-<details><summary>Vilkår for brug · version 1 · app 9.7.1</summary>
+<details><summary>Vilkår for brug · version 2 · app 9.7.2</summary>
 <p>Guiden er vejledende. Den garanterer hverken korrekt isolering eller pasform og erstatter ikke dyrlægens vurdering. Kontrollér vejr, udstyr og hestens tilstand før og efter et skift. Søg dyrlæge ved tegn på sygdom.</p>
 <p>Du vælger selv dækken og fører tilsyn med hesten. Vilkårene begrænser ikke rettigheder eller ansvar, som efter loven ikke kan fraviges.</p></details>
-<p><label><input id="guideCheck" type="checkbox" autocomplete="off" onchange="document.getElementById('guideAccept').disabled=!this.checked"> Jeg har læst, forstået og accepterer vilkårene for denne anbefaling.</label></p>
+<p><label><input id="guideCheck" type="checkbox" autocomplete="off" onchange="document.getElementById('guideAccept').disabled=!this.checked"> Jeg har læst, forstået og accepterer vilkårene for Dækkenvagten.</label></p>
+<p><label><input id="guideRemember" type="checkbox" autocomplete="off"> Vis ikke igen i 30 dage</label><br>
+<small>Gælder i denne browser. Vi spørger igen, hvis vilkårene ændres.</small></p>
 <div class="actions"><button id="guideAccept" disabled type="button" onclick="acceptGuide()">Vis anbefaling</button>
 <button type="button" class="secondary" onclick="this.closest('dialog').close()">Annuller</button></div>
 </dialog>
@@ -1033,7 +1035,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
     <span class="credit-mark" aria-hidden="true">B</span>
     <div><h3>Balina og hendes ryttere</h3><p>Rideøvelserne og hestelogbogen tager udgangspunkt i Balinas hverdag.</p></div>
   </article>
-  <details class="legal-note"><summary>Privatliv og rettigheder</summary><p>Profiler, observationer, aftaler og budget ligger i browseren på denne enhed. Andre med adgang til browseren kan læse dem. Eksportér en sikkerhedskopi før du rydder webstedsdata. Sikkerhedskopien omfatter også dine hesteprofiler.</p><p>GitHub Pages leverer appen. Open-Meteo modtager områdets koordinater og tekniske forbindelsesdata ved vejrop­slag. Feedback åbner en ekstern tjeneste. Undgå personoplysninger i feedback. Browserens oplæsning kan bruge en ekstern stemmetjeneste.</p><p>Brugsvilkår for dækkenvalg vises ved hvert opslag. Kreditering giver ikke i sig selv tilladelse til at genbruge billeder eller lyd.</p></details><h3>Faglige kilder</h3><p>Kilderne giver baggrundsviden. Appens beregning og gramvalg er vores egne skøn og er ikke valideret af forskerne.</p><div class="credits-grid"><article class="credit-card"><span class="credit-mark">♡</span><div><h3><a href="https://extension.umn.edu/agriculture/animals-and-livestock/horse/caring-for-your-horse-in-the-winter">University of Minnesota Extension</a></h3><p>Vinterpleje, huld, læ og grovfoder.</p></div></article>
+  <details class="legal-note"><summary>Privatliv og rettigheder</summary><p>Profiler, observationer, aftaler og budget ligger i browseren på denne enhed. Andre med adgang til browseren kan læse dem. Eksportér en sikkerhedskopi før du rydder webstedsdata. Sikkerhedskopien omfatter også dine hesteprofiler.</p><p>GitHub Pages leverer appen. Open-Meteo modtager områdets koordinater og tekniske forbindelsesdata ved vejrop­slag. Feedback åbner en ekstern tjeneste. Undgå personoplysninger i feedback. Browserens oplæsning kan bruge en ekstern stemmetjeneste.</p><p>Du kan huske din accept af Dækkenvagtens vilkår i denne browser i 30 dage. Ændrede vilkår kræver ny accept.</p><button type="button" class="secondary" onclick="forgetGuide()">Glem min accept</button><span id="guideForgot" role="status"></span><p> Kreditering giver ikke i sig selv tilladelse til at genbruge billeder eller lyd.</p></details><h3>Faglige kilder</h3><p>Kilderne giver baggrundsviden. Appens beregning og gramvalg er vores egne skøn og er ikke valideret af forskerne.</p><div class="credits-grid"><article class="credit-card"><span class="credit-mark">♡</span><div><h3><a href="https://extension.umn.edu/agriculture/animals-and-livestock/horse/caring-for-your-horse-in-the-winter">University of Minnesota Extension</a></h3><p>Vinterpleje, huld, læ og grovfoder.</p></div></article>
 <article class="credit-card"><span class="credit-mark">♡</span><div><h3><a href="https://www.bhs.org.uk/horse-care-and-welfare/health-care-management/seasonal-care/types-of-rugs-and-rugging-a-horse/">British Horse Society</a></h3><p>Dækkenvalg og risiko for overophedning.</p></div></article>
 <article class="credit-card"><span class="credit-mark">♡</span><div><h3><a href="https://www.sciencedirect.com/science/article/pii/S0168159118306361">Mejdell m.fl.</a></h3><p>Vejrets betydning for hestes præference for dækken.</p></div></article>
 <article class="credit-card"><span class="credit-mark">♡</span><div><h3><a href="https://pubmed.ncbi.nlm.nih.gov/31952637/">Studie om dækkenvægt</a></h3><p>Dækkenvægt og hudtemperatur hos heste.</p></div></article>
@@ -1056,7 +1058,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 </section>
 
 </main>
-<footer>Balina v9.7.1 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.7.2 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -3307,6 +3309,22 @@ function useHilleroed(){
   const dialog=document.getElementById('guideDialog')
   if(dialog.open)dialog.close()
 }
+// Bump with the displayed terms version for material changes, independently of app releases.
+const guideTermsVersion=2,guideConsentKey='balina.guideConsent',guideDuration=30*86400000
+function guideRemembered(){
+  try{
+    const consent=JSON.parse(localStorage.getItem(guideConsentKey)||'null')
+    const age=Date.now()-consent?.at
+    return consent?.version===guideTermsVersion&&Number.isFinite(consent.at)&&age>=0&&age<guideDuration
+  }catch{return false}
+}
+function forgetGuide(){
+  try{
+    localStorage.removeItem(guideConsentKey)
+    useHilleroed()
+    byId('guideForgot').textContent=' Du bliver spurgt ved næste opslag.'
+  }catch{byId('guideForgot').textContent=' Kunne ikke slette valget i browseren.'}
+}
 function askGuide(force){
   useHilleroed()
   byId('guideSettings').open=false
@@ -3315,10 +3333,21 @@ function askGuide(force){
   guideForce=force
   document.getElementById('guideCheck').checked=false
   document.getElementById('guideAccept').disabled=true
+  byId('guideRemember').checked=false
+  if(guideRemembered())return loadGuide()
   document.getElementById('guideDialog').showModal()
 }
 async function acceptGuide(){
-  if(!document.getElementById('guideCheck').checked)return
+  if(!byId('guideDialog').open||!byId('guideCheck').checked)return
+  try{
+    if(byId('guideRemember').checked){
+      localStorage.setItem(guideConsentKey,JSON.stringify({version:guideTermsVersion,at:Date.now()}))
+      byId('guideForgot').textContent=''
+    }else if(localStorage.getItem(guideConsentKey))localStorage.removeItem(guideConsentKey)
+  }catch{/* Accept for this request only when storage is unavailable. */}
+  return loadGuide()
+}
+async function loadGuide(){
   useHilleroed()
   const request=guideRequest
   byId('guideError').textContent='Henter vejret…'
