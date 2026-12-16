@@ -616,19 +616,33 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 #guideDialog input{width:20px;height:20px;vertical-align:middle}
 #guideDialog button:disabled{opacity:.45}
 </style>
-<details class="period-settings"><summary>Hest og aktuelt dækken</summary>
+<style>
+#daekken:has(#guideSettings[open]) #guideOpen{display:none}
+#guideOpen{width:100%;margin:4px 0 10px}
+#winterFields input[type=checkbox]{width:22px;height:22px;accent-color:#92577d}
+#guideResult{scroll-margin-top:16px}
+#guideResult #recommendation{white-space:pre-line}
+#guideResult .recommendation-grid{margin-top:5px}
+#guideSettings{margin:4px 0 10px;font-size:.92rem}
+#guideSettings summary{cursor:pointer}
+#guideResult .balina-looks:not(:has(.current)){display:none}
+</style>
+<div id="guideError" role="status"></div>
+<button id="guideOpen" type="button" onclick="askGuide(false)">Vis anbefaling</button>
+<details class="period-settings" id="guideSettings"><summary>Ret dækken eller hesteprofil</summary>
+<div id="winterQuick" class="profile-grid" onchange="useHilleroed()"></div>
+<details id="profileMore"><summary>Hesteprofil og indstillinger</summary>
 <label>Profil <select id="horsePicker" onchange="pickHorse(this.value)"></select></label>
 <button class="secondary" onclick="newHorse()">Tilføj hest</button><button id="removeHorseButton" class="secondary" onclick="removeHorse()" hidden>Slet profil</button>
 <p class="small">Profiler gemmes i denne browser. Vejret gælder Ny Hammersholt. Andre heste får en generel vurdering. Resten af appen tilhører Balina.</p>
 <div id="winterFields" onchange="useHilleroed()" class="profile-grid"></div>
+</details>
 <button onclick="saveWinter()">Gem og vis anbefaling</button>
 </details>
-<div id="guideError" role="status"></div>
-<button id="guideOpen" type="button" onclick="askGuide(false)">Vis anbefaling</button>
 <dialog id="guideDialog" aria-labelledby="guideTitle">
 <h3 id="guideTitle">Før du bruger anbefalingen</h3>
 <p>Vejr og hesteprofil kan være upræcise. Tjek altid hesten under dækkenet, og vurdér selv, om den er tilpas.</p>
-<details><summary>Vilkår for brug · version 1 · app 9.7.0</summary>
+<details><summary>Vilkår for brug · version 1 · app 9.7.1</summary>
 <p>Guiden er vejledende. Den garanterer hverken korrekt isolering eller pasform og erstatter ikke dyrlægens vurdering. Kontrollér vejr, udstyr og hestens tilstand før og efter et skift. Søg dyrlæge ved tegn på sygdom.</p>
 <p>Du vælger selv dækken og fører tilsyn med hesten. Vilkårene begrænser ikke rettigheder eller ansvar, som efter loven ikke kan fraviges.</p></details>
 <p><label><input id="guideCheck" type="checkbox" autocomplete="off" onchange="document.getElementById('guideAccept').disabled=!this.checked"> Jeg har læst, forstået og accepterer vilkårene for denne anbefaling.</label></p>
@@ -636,7 +650,6 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 <button type="button" class="secondary" onclick="this.closest('dialog').close()">Annuller</button></div>
 </dialog>
 <div id="guideResult" hidden>
-<small>Vejledende · Vejrdata fra <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · bearbejdet i appen</small>
 <div id="weatherStatus" class="muted">Henter lokal vejrprognose…</div>
 
 
@@ -653,7 +666,8 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
       <div id="optimalNeed" class="need-title"></div>
       <div id="optimalNeedReason"></div>
       <div id="choiceExtra"></div>
-      <div id="confidenceBox"></div>
+      <div id="confidenceBox"></div><small>Vejledende · Vejrdata fra <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · bearbejdet i appen</small>
+
     </details>
   </div>
 </div>
@@ -1042,7 +1056,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 </section>
 
 </main>
-<footer>Balina v9.7.0 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.7.1 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -3175,7 +3189,7 @@ function pickHorse(id){
  const p=db.items[db.id]
  localStorage.setItem('winterProfiles1',JSON.stringify(db))
  byId('horsePicker').replaceChildren(...Object.entries(db.items).map(([k,v])=>new Option(v.name,k,false,k===db.id)))
- byId('removeHorseButton').hidden=db.id==='balina';const host=byId('winterFields');host.replaceChildren()
+ byId('removeHorseButton').hidden=db.id==='balina';const host=byId('winterFields');host.replaceChildren();byId("winterQuick").replaceChildren()
  for(const [k,[label,type]] of Object.entries(winterFields)){
  if(db.id==='balina'&&k==='outside')break
  const l=document.createElement('label'),e=document.createElement(Array.isArray(type)?'select':'input')
@@ -3183,7 +3197,7 @@ function pickHorse(id){
  if(Array.isArray(type))type.forEach((v,i)=>e.add(new Option(v,['','cold','cool','comfortable','warm','sweaty','wet'][i])))
  else e.type=type==='check'?'checkbox':type
  if(type==='check')e.checked=!!p[k];else e.value=k==='now'?'':p[k]??''
- l.append(e);host.append(l)
+ l.append(e);(["now","grams","waterproof"].includes(k)?byId("winterQuick"):host).append(l)
  }
  byId('daekken').querySelector('.section-eyebrow').textContent='Dækkenvagt · '+p.name
  useHilleroed()
@@ -3256,11 +3270,20 @@ function applyWinter(a,b,win,meta){
  n=300
  }
  }
+ const sameBox=!s.rugInBox||s.rugInBox==='same'
+ const wetCold=all.some(x=>x.wetWind>=2)
+ const freezing=all.some(x=>x.frost>=4)
+ const keep300=grams===300||grams===null&&(freezing||wetCold&&risk)
+ const suggested=keep300?300:200
+ const outfit=g=>'AmECO 100 g · '+(g-100)+' g liner · '+(p.neck?'hals på':'uden hals')
  if(frost&&(p.priorCool||recentCool)&&p.neck&&grams===300&&now!=='warm'&&now!=='sweaty'&&!hot&&!uncertain&&high<=3&&wardrobeConfigs().some(c=>c.rug.id==='bravo400'&&c.grams===400&&c.neckMode==='full'&&c.rug.fit!=='caution'&&c.rug.waterproofCondition==='normal')){
  show('Tjek Balina i 300 g','Hvis hun stadig er kølig og tør, overvej Bravo 400 g uden liner med hals.','Flere timers hård frost. Tjek igen efter skift.')
+ }else if(!frost&&!warm&&sameBox&&risk&&choice(suggested)&&(grams===null||grams===200||grams===300)){
+ const keep=grams===suggested&&comfortable&&at&&Date.now()-at<=21600000&&at<=Date.now()
+ show((keep?'Behold ':'Forslag · ')+suggested+' g'+(keep?' hvis hun er lun og tør':''),outfit(suggested)+'\nTjek igen ved '+(win.start.getHours()>=18||win.start.getHours()<8?'udlukning.':'indlukning.'),freezing?'Flere timers frost.':'Regn og vind samtidig på den åbne fold.')
  }else if(frost||risk||warm||uncertain||grams>=400||grams===0||grams===100||!choice(n)||s.rugInBox&&s.rugInBox!=='same'){
  show(frost?'Tjek Balina for kulde':warm?'Tjek Balina for varme':'Tjek før skift',frost?'Ved længere hård frost kan et varmere dækken være relevant.':risk?'Kold periode · kontrollér varme og tørhed.':warm?'Mærk efter varme og sved før du vælger liner.':'Kontrollér det aktuelle dækken og pasformen.',protection)
- }else if(n===300&&!now)show('Tjek før skift','Hvis hun er tilpas i 300 g, kan hun beholde det '+(p.neck?'med hals.':'uden hals.'),'Mærk efter varme og fugt. Bekræft udviklingen ved næste vejrudsigt.')
+ }else if(n===300&&!now)show('300 g, hvis hun allerede er tilpas i det',outfit(300),'Mærk efter varme og fugt ved indlukning.')
  else show(comfortable&&grams===n?'Behold '+n+' g':n+' g som udgangspunkt','AmECO 100 g · '+(n-100)+' g liner · '+(p.neck?'med hals':'uden hals'),mild?'Flere milde timer. Tjek for varme. Er hun tilpas i 300 g, så vurder før skift.':'Slank vinterprofil og kølige timer. Tjek igen ved indlukning.')
  }
  if(!own||!p.outside&&high<=11){
@@ -3270,6 +3293,7 @@ function applyWinter(a,b,win,meta){
  if(grams>=400&&own&&now==='cold'&&frost)show('Tjek Balina nu','Ved vedvarende kulde eller sløvhed, kontakt dyrlægen.','500 g kræver individuel vurdering og kontrol af pasform.')
  else if(now&&now!=='comfortable'&&!(frost&&grams===300&&now==='cool'&&rec.textContent.includes('Bravo')))show(now==='wet'?'Tør hesten først':['cold','cool'].includes(now)?'Tjek for kulde nu':'Tjek for varme nu','Mærk under dækkenet og kontrollér pasform og fugt.',summary)
  if(own&&s.horseWetness&&s.horseWetness!=='dry')show('Tjek og tør Balina først','Vurder igen, når pelsen er tør.',summary)
+ if(own&&uncertain&&rec.textContent.startsWith('AmECO'))rec.textContent+='\nUsikker prognose · tjek før skift.'
  if(!own)byId('recommendationHeading').hidden=true
  else renderDryingAdvice(s)
  if(all.some(x=>x.action==='data')||[a,b].some(v=>+v[0].date!==+win.start||+v.at(-1).date+3600000<+win.end))throw Error('Ufuldstændig timeprognose')
@@ -3285,6 +3309,9 @@ function useHilleroed(){
 }
 function askGuide(force){
   useHilleroed()
+  byId('guideSettings').open=false
+  byId('profileMore').open=false
+  byId('choiceDetails').open=false
   guideForce=force
   document.getElementById('guideCheck').checked=false
   document.getElementById('guideAccept').disabled=true
@@ -3304,6 +3331,7 @@ async function acceptGuide(){
   if(request!==guideRequest)return
   document.getElementById('guideResult').hidden=false
   document.getElementById('guideOpen').hidden=true
+  byId('guideResult').scrollIntoView?.({block:'start'})
 }
 window.addEventListener('pagehide',useHilleroed)
 window.addEventListener('hashchange',useHilleroed)
@@ -3480,7 +3508,7 @@ function updateQuarterRug(){
   const first=document.querySelector('.balina-look.current')
   if(first)first.style.order='-1'
   document.querySelectorAll('.balina-look:not(.current)').forEach(el=>el.style.order='')
-  const track=document.querySelector('.balina-look-grid');if(track)track.scrollLeft=0
+  const track=document.querySelector('.balina-look-grid');if(track){track.scrollLeft=0;track.closest('.balina-looks').hidden=!key}
   const badge=document.getElementById('amecoLinerBadge');
   if(badge){
     const liner=key==='ameco' && rec.match(/(?:\+|·)\s*(\d+)\s*g\s*liner/i);
