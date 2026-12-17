@@ -552,6 +552,17 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 }
 @media(max-width:365px){.balina-hero{gap:10px!important;padding:15px 12px!important}.balina-hero .balina-photo{width:78px!important;height:78px!important}.balina-hero .balina-title h1{font-size:2.3rem!important}}
 </style>
+<style>
+#backup .screen-toggle{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:44px;cursor:pointer;position:relative}
+#backup #keepScreenOn{position:absolute;right:0;width:54px;height:44px;margin:0;opacity:0;cursor:pointer;z-index:1}
+#keepScreenOn+span{display:block;flex:0 0 54px;height:30px;border-radius:20px;background:#88838c;transition:background .22s}
+#keepScreenOn+span::before{content:"";display:block;width:24px;height:24px;margin:3px;background:white;border-radius:50%;box-shadow:0 1px 4px #40213940;transition:transform .22s ease-in-out}
+#keepScreenOn:checked+span{background:#a45580}
+#keepScreenOn:checked+span::before{transform:translateX(24px)}
+#keepScreenOn:focus-visible+span{outline:3px solid #703a5c;outline-offset:3px}
+#keepScreenOn:disabled+span{opacity:.5}
+@media(prefers-reduced-motion:reduce){#keepScreenOn+span,#keepScreenOn+span::before{transition:none}}
+</style>
 </head>
 <body data-view="home">
 <div class="wrap">
@@ -1049,9 +1060,10 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 </section>
 <section class="card wide" id="backup">
 <div class="legal-note">
-<label style="display:flex;flex-direction:row;align-items:center;gap:12px">
-<input type="checkbox" role="switch" id="keepScreenOn" autocomplete="off" aria-describedby="screenInfo" style="width:22px;height:22px;min-height:0;margin:0;accent-color:#87566f">
-<strong>Hold skærmen tændt</strong></label>
+<label class="screen-toggle">
+<strong>Hold skærmen tændt</strong>
+<input type="checkbox" role="switch" id="keepScreenOn" autocomplete="off" aria-describedby="screenInfo">
+<span aria-hidden="true"></span></label>
 <p id="screenInfo">Undgå automatisk skærmlås, mens Balina er synlig. Det bruger mere strøm.</p>
 <small role="status" id="screenStatus"></small>
 </div><details class="legal-note"><summary>ⓘ Om anbefalingerne og ansvar</summary><p>Balinas dækkenguide er vejledende og bygger på vejrudsigt og registrerede oplysninger. Kontrollér altid Balinas faktiske tilstand, pels, pasform og komfort. En beregning kan ikke erstatte ejerens vurdering eller faglig rådgivning fra dyrlæge, foderrådgiver eller beslagsmed. Prognoser og indtastede oplysninger kan være fejlbehæftede. Undlad at gemme personoplysninger om andre i noter eller billeder.</p></details>
