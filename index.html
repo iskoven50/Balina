@@ -848,7 +848,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 </style>
 <section class="card wide" id="daekken">
 <div id="nextReminder"></div>
-<div class="section-eyebrow">DÆKKENVAGT · BALINA</div><h2>Dagens dækken <span aria-hidden="true">♡</span></h2>
+<div class="section-eyebrow">DÆKKENVAGT · BALINA</div><h2>Dagens dækken <span aria-hidden="true">♡</span></h2><p class="rug-intro">Et enkelt valg, tilpasset Balina og vejret.</p>
 <style>
 #guideResult.general-horse .balina-looks,#guideResult.general-horse .quarter-rug-panel{display:none!important}
 #guideDialog{max-width:min(90vw,410px);box-sizing:border-box;border:1px solid #eadcea;border-radius:22px;padding:22px;color:#533f57;background:#fffafb;line-height:1.45}
@@ -972,7 +972,32 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 #guideResult #gramOverview:not([hidden])~#recommendation.bigrec{font-size:1rem;font-weight:650}
 #guideResult #gramOverview[hidden]{display:none}
 </style>
-<div id="guideResult" hidden>
+<style>
+#daekken>h2{font-size:clamp(1.45rem,5.7vw,1.8rem);font-weight:800;letter-spacing:-.03em;text-align:left;margin-bottom:5px}
+#daekken .rug-intro{font-size:.96rem;line-height:1.45;color:#655b68;margin:0 0 12px}
+#guideResult #weatherStatus{font-size:.89rem;margin:0 0 18px}
+#guideResult .recommendation-grid{gap:14px}
+#guideResult .recommendation-grid>.notice{display:flex;flex-direction:column;background:linear-gradient(115deg,#fae8f1,#f3eefb);border:1px solid #ecdfed;border-radius:22px;padding:clamp(16px,5vw,25px);text-align:left}
+#guideResult .recommendation-grid>.notice>[hidden]{display:none!important}
+#guideResult #recommendationHeading{order:-3;font-size:.74rem;letter-spacing:.13em;color:#806d89;margin:0 0 10px;font-weight:800}
+#guideResult #simpleKit:not([hidden]){display:block;order:-2;background:none;margin:0;padding:0;border:0}
+#guideResult #simpleKit b,#guideResult #recommendation.bigrec{display:block;color:#624c70;font-size:clamp(1.22rem,5.2vw,1.56rem);font-weight:800;letter-spacing:-.023em;line-height:1.3;text-wrap:pretty}
+#guideResult #simpleKit:not([hidden])+#recommendation{display:none}
+#guideResult #simpleKit p{font-size:.9rem;font-weight:650;margin:8px 0 0}
+#guideResult #gramOverview.kitTotal:not([hidden]){display:flex;flex-direction:row;align-items:baseline;gap:4px 8px;flex-wrap:wrap;margin:8px 0 0}
+#guideResult #gramOverview.kitTotal span{font-size:.86rem}
+#guideResult #gramOverview.kitTotal strong{font-size:1.06rem;letter-spacing:0}
+#guideResult #gramOverview.kitTotal small{flex-basis:100%}
+#guideResult #gramOverview.sameWeight:not([hidden]){display:none}
+#guideResult #recommendationPeriod{margin:10px 0;font-size:.87rem;line-height:1.4;color:#605667}
+#guideResult #confidenceBox .small:first-child{font-size:.88rem;color:#675970}
+#guideResult #confidenceBox .confidence-scale{gap:7px;margin-top:3px}
+#guideResult #confidenceBox .conf-dot{width:16px;height:16px}
+#guideResult #needPanel{padding:clamp(15px,4vw,20px);background:#faf8fc;border-color:#ebe4f0;border-radius:19px}
+#guideResult #needPanel .need-caption{font-size:.88rem;font-weight:650;letter-spacing:.01em;color:#716b76;margin-bottom:6px}
+#guideResult #optimalNeed{font-size:clamp(1.12rem,4.7vw,1.34rem);color:#655275;letter-spacing:-.018em;font-weight:800}
+#guideResult #optimalNeedReason{font-size:.95rem;line-height:1.5;margin-top:9px}
+</style><div id="guideResult" hidden>
 <div id="weatherStatus" class="muted">Henter lokal vejrprognose…</div>
 
 
@@ -3559,6 +3584,7 @@ function pickHorse(id){
  l.append(e);(["now","grams","waterproof"].includes(k)?byId("winterQuick"):host).append(l)
  }
  byId('daekken').querySelector('.section-eyebrow').textContent='Dækkenvagt · '+p.name
+ byId('daekken').querySelector('.rug-intro').textContent='Et enkelt valg, tilpasset '+p.name+' og vejret.'
  useHilleroed()
 }
 function removeHorse(){
@@ -4219,18 +4245,26 @@ function updateQuarterRug(){
    const lines=detail.trim().split('\n');
    const m=lines[0].match(/^(AmECO|Bravo) (\d+) g · (\d+ g liner|uden liner) · (hals på fold|med hals|hals på|uden hals)$/i);
    if(!m)return null;
-   return [['Dækken','Amigo '+m[1]+' '+m[2]+' g'],['Liner',m[3]==='uden liner'?'Ingen':m[3].replace(' liner','')],['Hals',m[4]==='uden hals'?'Nej':m[4]==='hals på fold'?'På fold':'Ja'],...lines.slice(1).map(t=>['',t])];
+   const model=m[1]==='Bravo'?'Amigo Bravo 12 Plus Heavy':'Amigo AmECO 12 Plus';
+   const neck=m[4]==='hals på'?'med hals':m[4];
+   const outfit=model+' '+m[2]+' g · '+m[3].replace(' g',' g')+' · '+neck;
+   return {outfit,notes:lines.slice(1),liner:m[3]!=='uden liner'};
  }
  function refresh(){
    const valid=!result.classList.contains('general-horse')&&!quick.hidden&&rec.classList.contains('compactChoice');
-   const rows=valid?partsFor(rec.textContent):null;
+   const parts=valid?partsFor(rec.textContent):null;
+   const grams=document.getElementById('gramOverview');
    kit.replaceChildren();
-   kit.hidden=!rows;
-   if(rows)for(const [label,value] of rows){
-     const row=document.createElement('div'),key=document.createElement('span'),val=document.createElement('strong');
-     key.textContent=label;val.textContent=value;
-     if(label)row.append(key);
-     row.append(val);kit.append(row);
+   kit.hidden=!parts;
+   grams.classList.toggle('kitTotal',!!parts);
+   grams.classList.toggle('sameWeight',!!parts&&!parts.liner&&grams.firstElementChild?.textContent==='Anbefalet vægt'&&!grams.querySelector('small'));
+   if(parts){
+     const heading=document.createElement('b');
+     heading.textContent=parts.outfit;
+     kit.append(heading);
+     for(const text of parts.notes){
+       const note=document.createElement('p');note.textContent=text;kit.append(note);
+     }
    }
    caution.hidden=confidence.dataset.uncertain!=='true'||rec.textContent.includes('Usikker prognose');
    caution.textContent=caution.hidden?'':'Usikker prognose · Tjek igen før skift.';
