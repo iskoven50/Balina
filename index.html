@@ -563,6 +563,26 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 #keepScreenOn:disabled+span{opacity:.5}
 @media(prefers-reduced-motion:reduce){#keepScreenOn+span,#keepScreenOn+span::before{transition:none}}
 </style>
+<style>
+.app-nav .balina-symbol{display:block;width:25px;height:25px;pointer-events:none;transition:transform .2s ease}
+.app-nav a[aria-current="page"] .balina-symbol{transform:translateY(-1px) scale(1.07)}
+@media(min-width:701px) and (max-width:900px){.app-nav a{flex-direction:column;gap:4px}}
+@media(prefers-reduced-motion:reduce){.app-nav .balina-symbol{transition:none}}
+#linerInventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px;background:linear-gradient(125deg,#fffafd,#faf8ff);border-radius:18px}
+#linerInventory>strong{grid-column:1/-1;color:#594657;font-size:.95rem;margin-bottom:2px}
+#linerInventory label{display:flex;flex-direction:row;align-items:center;gap:10px;padding:12px;border:1px solid #e6dfe7;border-radius:14px;background:white;cursor:pointer;color:#635865;min-height:64px}
+#linerInventory label:has(:checked){background:#f8eaf2;border-color:#e3bfd4;color:#623851}
+#linerInventory label:has(:checked):has(small){background:#eaf3f3;border-color:#bcdada;color:#365e60}
+#linerInventory label span{flex:1;min-width:0;line-height:1.35;font-weight:650}
+#linerInventory small{display:block;font-weight:450;font-size:.76rem;margin-top:3px}
+#linerInventory input{appearance:none;flex:none;width:40px;height:24px;min-height:0;box-sizing:border-box;margin:0;padding:3px;border:0;border-radius:20px;background:#928b98;cursor:pointer}
+#linerInventory input:checked{background:#a45580}
+#linerInventory label:has(small) input:checked{background:#488080}
+#linerInventory input:before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:white;box-shadow:0 1px 3px #44223a33}
+#linerInventory input:checked:before{transform:translateX(16px)}
+#linerInventory input:focus-visible{outline:2px solid #713a60;outline-offset:3px}
+@media(max-width:620px){#linerInventory{grid-template-columns:1fr;padding:12px;gap:7px}#linerInventory label{min-height:48px;padding:10px}}
+</style>
 </head>
 <body data-view="home">
 <div class="wrap">
@@ -577,12 +597,12 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
     </header>
 
     <nav class="app-nav" aria-label="Hovedmenu">
-      <a href="#hjem" data-nav="home"><span aria-hidden="true">⌂</span>Hjem</a>
-      <a href="#garderobe" data-nav="rugs"><span aria-hidden="true">♧</span>Dækkener</a>
-      <a href="#kalender" data-nav="calendar"><span aria-hidden="true">▦</span>Kalender</a>
-      <a href="#sundhed" data-nav="care"><span aria-hidden="true">♡</span>Pleje</a>
-      <a href="#oevelser" data-nav="exercises"><span aria-hidden="true">♞</span>Øvelser</a>
-      <a href="#mere" data-nav="more"><span aria-hidden="true">☷</span>Mere</a>
+      <a href="#hjem" data-nav="home"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#874760" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#e6a3b8" fill-opacity=".64" d="M5 11V23Q5 25 7 25H21Q23 25 23 23V11L14 4Z"/><path d="M2 13L12.5 3.8Q14 2.5 15.5 3.8L26 13M14 20L10 16C7 12 12 10 14 13C16 10 21 12 18 16Z"/></svg></span>Hjem</a>
+      <a href="#garderobe" data-nav="rugs"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#396b5d" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#94c8ab" fill-opacity=".64" d="M3 21L5 8Q5 6 8 6H18L23 4L26 11L22 14L21 22Q12 24 3 21Z"/><path d="M18 6L22 14M4 18Q12 21 21 19M9 7L8 13M16 7L17 13M12 22L15 25L18 22"/></svg></span>Dækkener</a>
+      <a href="#kalender" data-nav="calendar"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#735391" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#c3a1df" fill-opacity=".64" d="M3 12V8Q3 5 6 5H22Q25 5 25 8V12Z"/><path d="M3 11V22Q3 25 6 25H22Q25 25 25 22V11M9 3V8M19 3V8M10 18L13 21L19 15"/></svg></span>Kalender</a>
+      <a href="#sundhed" data-nav="care"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#a05050" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#f3a59b" fill-opacity=".64" d="M14 25C10 22 2 16 2 10C2 3 10 2 14 7C18 2 26 3 26 10C26 16 18 22 14 25Z"/><path d="M10 13H18M14 9V17"/></svg></span>Pleje</a>
+      <a href="#oevelser" data-nav="exercises"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#59673a" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#afc78c" fill-opacity=".64" d="M8 25Q9 20 13 16L7 19Q3 20 3 15L10 7L9 2L15 5Q25 5 25 25Z"/><path d="M15 5Q22 10 20 17L24 15M11 10L12 10M5 13L9 17M6 16L6.2 16"/></svg></span>Øvelser</a>
+      <a href="#mere" data-nav="more"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#426780" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#94bfd7" fill-opacity=".64" d="M4 6Q4 4 6 4H10Q12 4 12 6V10Q12 12 10 12H6Q4 12 4 10ZM16 18Q16 16 18 16H22Q24 16 24 18V22Q24 24 22 24H18Q16 24 16 22Z"/><path d="M4 18Q4 16 6 16H10Q12 16 12 18V22Q12 24 10 24H6Q4 24 4 22ZM20 4V12M16 8H24"/></svg></span>Mere</a>
     </nav>
 
 
@@ -1758,7 +1778,7 @@ function getLinerInventory(){
 function renderLinerInventory(){
   const host=document.getElementById('linerInventory');if(!host)return;
   const inv=getLinerInventory();
-  host.innerHTML=`<strong>Horseware-linere:</strong>${inv.map(x=>`<label><input type="checkbox" ${x.owned?'checked':''} onchange="setLinerOwned('${x.id}',this.checked)">${esc(x.name)}${x.type==='dry'?' · tørring, ikke varme':''}</label>`).join('')}`;
+  host.innerHTML=`<strong>Horseware-linere</strong>${inv.map(x=>`<label><span>${esc(x.name)}${x.type==='dry'?'<small>Til tørring, ikke varme</small>':''}</span><input type="checkbox" role="switch" ${x.owned?'checked':''} onchange="setLinerOwned('${x.id}',this.checked)"></label>`).join('')}`;
 }
 function setLinerOwned(id,owned){const s=getState();s.linerInventory=getLinerInventory();const x=s.linerInventory.find(y=>y.id===id);if(x)x.owned=owned;setState(s);renderLinerInventory();renderWardrobe();useHilleroed()}
 function renderWardrobe(){
