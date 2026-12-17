@@ -963,6 +963,15 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 #winterSummary{white-space:pre-line}
 #needPanel[hidden]{display:none}
 </style>
+<style>
+#guideResult #gramOverview:not([hidden]){display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:6px 0 12px;color:#693654}
+#guideResult #gramOverview span{font-size:.92rem;font-weight:650}
+#guideResult #gramOverview strong{font-size:clamp(1.9rem,8vw,2.55rem);font-weight:800;letter-spacing:-.04em;line-height:1.13}
+#guideResult #gramOverview small{font-size:.93rem;font-weight:650;line-height:1.4}
+#guideResult #gramOverview:not([hidden])+#quickChoice{display:none}
+#guideResult #gramOverview:not([hidden])~#recommendation.bigrec{font-size:1rem;font-weight:650}
+#guideResult #gramOverview[hidden]{display:none}
+</style>
 <div id="guideResult" hidden>
 <div id="weatherStatus" class="muted">Henter lokal vejrprognose…</div>
 
@@ -971,7 +980,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 <div class="recommendation-grid">
   <div class="notice">
     <div id="recommendationHeading" class="small muted">DAGENS ANBEFALING</div>
-    <div id="quickChoice" class="bigrec" hidden></div>
+    <div id="gramOverview" hidden></div><div id="quickChoice" class="bigrec" hidden></div>
     <div id="simpleKit" hidden></div><div id="recommendation" class="bigrec">—</div>
     <p id="kitCaution" hidden></p><p id="blanketChangeCheck" class="attention" hidden></p>
     <div id="recommendationPeriod"></div>
@@ -2138,6 +2147,17 @@ function isExactClosed50g(rec){
   // Avoid substring collisions: 150 g and 250 g both contain '50 g'.
   return /(?:^|\D)50\s*g(?:\D|$)/.test(String(rec)) && !String(rec).includes('0 g-hybrid');
 }
+function gramOverview(total,mode,condition=''){
+ const box=document.getElementById('gramOverview');
+ box.replaceChildren();box.hidden=true;
+ if(!Number.isFinite(total)||total<0)return;
+ const title=document.createElement('span'),value=document.createElement('strong');
+ title.textContent=mode;
+ value.textContent=total+' g i alt';
+ box.append(title,value);
+ if(condition){const note=document.createElement('small');note.textContent=condition;box.append(note)}
+ box.hidden=false;
+}
 function needFromGoldChoice(rec){
   if(rec==='Intet dækken')return {kind:'none',label:'Intet dækken',detail:'Balinas egen pels og de valgte forhold giver tilstrækkelig beskyttelse i perioden.'};
   if(rec.includes('0 g-hybrid')||rec.includes('Summer Series')){const liner=rec.includes('100 g')?100:0;return {kind:'mesh',target:liner,min:liner,max:liner,label:liner?'Ventilerende rygbeskyttelse med 100 g rygliner':'Ventilerende 0 g-regn-/hybridbeskyttelse',detail:'Behovet er regnbeskyttelse over ryggen kombineret med høj ventilation i siderne.'};}
@@ -2688,7 +2708,7 @@ async function fetchWeather(lat,lon,force=false){
     console.error(e);
     if(requestId!==guideRequest)return;
     document.getElementById('weatherStatus').textContent='Vejrprognosen kunne ikke hentes: '+e.message;
-    for(const id of ['quickChoice','blanketChangeCheck','choiceDetails','needPanel','recommendationPeriod','recommendationHeading'])document.getElementById(id).hidden=true;
+    for(const id of ['gramOverview','quickChoice','blanketChangeCheck','choiceDetails','needPanel','recommendationPeriod','recommendationHeading'])document.getElementById(id).hidden=true;
     document.getElementById('recommendation').textContent='Ingen anbefaling endnu';
     document.getElementById('reason').textContent='Dækkenvagten giver ikke en anbefaling, før lokale vejrdata kan hentes.';
     const cb=document.getElementById('confidenceBox'); if(cb)cb.innerHTML='';
@@ -3372,6 +3392,13 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   const quick=document.getElementById('quickChoice');
   const recNode=document.getElementById('recommendation'),extraInfo=document.getElementById('choiceExtra');
   const cfg=(keepIfComfortable?conditionalMatch:wardrobeMatch).config;
+  gramOverview(null);
+  const target=need.kind==='closed'&&!wardrobeMatch.review?need.target:null;
+  document.getElementById('optimalNeed').dataset.baseGrams=Number.isFinite(target)?String(target):'';
+  if(wardrobeMatch.ok&&!wardrobeMatch.review&&cfg){
+    const condition=keepIfComfortable?'Kun hvis hun allerede har det på og er lun og tør.':coolCheck&&retainedRug?'Tjek Balina først. Behold kun dækkenet, hvis hun er lun og tør.':'';
+    gramOverview(cfg.grams,condition?'Tjek før skift':retainedRug?'Behold dækkenet':wardrobeMatch.compromise?'Nærmeste match i garderoben':'Anbefalet vægt',condition);
+  }
   quick.hidden=true;
   recNode.className='bigrec';
   extraInfo.textContent='';
@@ -3578,13 +3605,18 @@ function applyWinter(a,b,win,meta){
  const needTitle=byId('optimalNeed').textContent,needText=byId('optimalNeedReason').textContent
  const scoreBox=byId('confidenceBox')
  const baseScale=scoreBox.querySelector('.confidence-scale')
- const show=(title,detail,why)=>{
+ const show=(title,detail,why,total=null,condition='')=>{
+ gramOverview(total,title.startsWith('Behold')?'Behold dækkenet':'Anbefalet vægt',condition)
  quick.hidden=false;quick.textContent=title;rec.className='compactChoice';rec.textContent=detail
  byId('blanketChangeCheck').hidden=true
  for(const k of ['choiceExtra','reasonFull','reason'])byId(k).textContent=''
  const outfit=detail.match(/^AmECO 100 g · (\d+) g liner/)
  byId('optimalNeed').textContent=outfit?((rain||wind?protection+' · ':'Isolering · ')+(100+Number(outfit[1]))+' g i alt'):'Vurder hestens tilstand først'
- byId('optimalNeedReason').textContent=why===summary?'':why
+ const estimate=byId('optimalNeed').dataset.baseGrams
+ if(own&&!outfit&&estimate&&['Tjek Balina for kulde','Tjek Balina for varme','Tjek før skift'].includes(title)){
+   byId('optimalNeed').textContent='Ca. '+estimate+' g · foreløbigt skøn'
+   byId('optimalNeedReason').textContent='Tjek Balina, før du vælger vægt. '+why
+ }else byId('optimalNeedReason').textContent=why===summary?'':why
  byId('baseChoice').textContent=own&&needTitle?'Grundberegning før tilpasning: '+needTitle+'. '+needText:''
  scoreBox.replaceChildren()
  if(own&&outfit&&baseScale){
@@ -3627,11 +3659,11 @@ function applyWinter(a,b,win,meta){
  show('Tjek Balina i 300 g','Hvis hun stadig er kølig og tør, overvej Bravo 400 g uden liner med hals.','Flere timers hård frost. Tjek igen efter skift.')
  }else if(!frost&&!warm&&sameBox&&risk&&choice(suggested)&&(grams===null||grams===200||grams===300)){
  const keep=grams===suggested&&comfortable&&at&&Date.now()-at<=21600000&&at<=Date.now()
- show((keep?'Behold ':'Forslag · ')+suggested+' g'+(keep?' hvis hun er lun og tør':''),outfit(suggested)+'\nTjek igen ved '+(win.start.getHours()>=18||win.start.getHours()<8?'udlukning.':'indlukning.'),freezing?'Flere timers frost.':'Regn og vind samtidig på den åbne fold.')
+ show((keep?'Behold ':'Forslag · ')+suggested+' g'+(keep?' hvis hun er lun og tør':''),outfit(suggested)+'\nTjek igen ved '+(win.start.getHours()>=18||win.start.getHours()<8?'udlukning.':'indlukning.'),freezing?'Flere timers frost.':'Regn og vind samtidig på den åbne fold.',suggested,keep?'Hvis hun er lun og tør.':'')
  }else if(frost||risk||warm||uncertain||grams>=400||grams===0||grams===100||!choice(n)||s.rugInBox&&s.rugInBox!=='same'){
  show(frost?'Tjek Balina for kulde':warm?'Tjek Balina for varme':'Tjek før skift',frost?'Ved længere hård frost kan et varmere dækken være relevant.':risk?'Kold periode · kontrollér varme og tørhed.':warm?'Mærk efter varme og sved før du vælger liner.':'Kontrollér det aktuelle dækken og pasformen.',protection)
- }else if(n===300&&!now)show('300 g, hvis hun allerede er tilpas i det',outfit(300),'Mærk efter varme og fugt ved indlukning.')
- else show(comfortable&&grams===n?'Behold '+n+' g':n+' g som udgangspunkt','AmECO 100 g · '+(n-100)+' g liner · '+(p.neck?'med hals':'uden hals'),mild?'Flere milde timer. Tjek for varme. Er hun tilpas i 300 g, så vurder før skift.':'Slank vinterprofil og kølige timer. Tjek igen ved indlukning.')
+ }else if(n===300&&!now)show('300 g, hvis hun allerede er tilpas i det',outfit(300),'Mærk efter varme og fugt ved indlukning.',300,'Kun hvis hun allerede har 300 g på og er tilpas.')
+ else show(comfortable&&grams===n?'Behold '+n+' g':n+' g som udgangspunkt','AmECO 100 g · '+(n-100)+' g liner · '+(p.neck?'med hals':'uden hals'),mild?'Flere milde timer. Tjek for varme. Er hun tilpas i 300 g, så vurder før skift.':'Slank vinterprofil og kølige timer. Tjek igen ved indlukning.',n,comfortable&&grams===n?'':'Som udgangspunkt.')
  }
  if(!own||!p.outside&&high<=11){
  byId('optimalNeedReason').style.whiteSpace='pre-line'
