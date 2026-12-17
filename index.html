@@ -948,6 +948,21 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 #guideResult #choiceDetails summary{font-weight:650;padding:12px 0 2px}
 #guideResult #quickChoice[hidden],#simpleKit[hidden],#kitCaution[hidden]{display:none}
 </style>
+<style>
+#guideResult .recommendation-grid{display:grid;grid-template-columns:1fr;gap:12px}
+#guideResult .recommendation-grid>.notice{background:linear-gradient(120deg,#faeaf2,#f3eefb);padding:18px;border-radius:20px;margin:0}
+#guideResult #recommendationHeading,#needPanel .need-caption{font-size:.77rem;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:#755e7c;margin:0 0 8px}
+#guideResult #recommendationPeriod{font-size:.86rem;color:#62546a;margin:12px 0 10px}
+#guideResult #confidenceBox{opacity:1;font-size:.84rem;color:#62546a}
+#guideResult #confidenceBox .small:first-child{font-size:.84rem;color:#62546a}
+#guideResult .confidence-scale{margin-top:5px}
+#guideResult .conf-dot{width:16px;height:16px}
+#guideResult #needPanel{margin:0;padding:17px;border-radius:18px;background:#faf8fc;border:1px solid #eae3f0}
+#guideResult #optimalNeed{font-size:1.13rem;line-height:1.3}
+#guideResult #optimalNeedReason{font-size:.92rem;line-height:1.45;color:#594e61}
+#winterSummary{white-space:pre-line}
+#needPanel[hidden]{display:none}
+</style>
 <div id="guideResult" hidden>
 <div id="weatherStatus" class="muted">Henter lokal vejrprognose…</div>
 
@@ -959,13 +974,19 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
     <div id="quickChoice" class="bigrec" hidden></div>
     <div id="simpleKit" hidden></div><div id="recommendation" class="bigrec">—</div>
     <p id="kitCaution" hidden></p><p id="blanketChangeCheck" class="attention" hidden></p>
+    <div id="recommendationPeriod"></div>
+    <div id="confidenceBox"></div>
+  </div>
+  <div class="need-card" id="needPanel">
+    <div class="need-caption">Beregnet behov</div>
+    <div id="optimalNeed" class="need-title"></div>
+    <div id="optimalNeedReason" class="need-explain"></div>
     <details id="choiceDetails">
       <summary>Hvorfor dette valg?</summary>
-      <div id="recommendationPeriod"></div>
-      <div id="optimalNeed" class="need-title"></div>
-      <div id="optimalNeedReason"></div>
+      <div id="winterSummary"></div>
+      <div id="baseChoice"></div>
       <div id="choiceExtra"></div>
-      <div id="confidenceBox"></div><small>Vejledende · Vejrdata fra <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · bearbejdet i appen</small>
+      <small>Vejledende · Vejrdata fra <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · bearbejdet i appen</small>
 
     </details>
   </div>
@@ -1934,7 +1955,7 @@ function renderDryingAdvice(state=getState()){
   const host=document.getElementById('dryingAdvice');if(!host)return;
   const heading=document.getElementById('recommendationHeading');
   const wet=state.horseWetness||'dry';
-  if(heading)heading.hidden=wet==='dry';if(heading)heading.textContent=wet==='dry'?'DAGENS ANBEFALING':'NÅR BALINA ER TØR – BEDSTE MATCH I GARDEROBEN';
+  if(heading)heading.hidden=false;if(heading)heading.textContent=wet==='dry'?'DAGENS ANBEFALING':'NÅR BALINA ER TØR – BEDSTE MATCH I GARDEROBEN';
   if(wet==='dry'){host.innerHTML='';return}
   const dryLiner=Array.isArray(state.linerInventory)&&state.linerInventory.find(x=>x.id==='dry0'&&x.owned);
   let text='';
@@ -2667,7 +2688,7 @@ async function fetchWeather(lat,lon,force=false){
     console.error(e);
     if(requestId!==guideRequest)return;
     document.getElementById('weatherStatus').textContent='Vejrprognosen kunne ikke hentes: '+e.message;
-    for(const id of ['quickChoice','blanketChangeCheck','choiceDetails'])document.getElementById(id).hidden=true;
+    for(const id of ['quickChoice','blanketChangeCheck','choiceDetails','needPanel','recommendationPeriod','recommendationHeading'])document.getElementById(id).hidden=true;
     document.getElementById('recommendation').textContent='Ingen anbefaling endnu';
     document.getElementById('reason').textContent='Dækkenvagten giver ikke en anbefaling, før lokale vejrdata kan hentes.';
     const cb=document.getElementById('confidenceBox'); if(cb)cb.innerHTML='';
@@ -3277,6 +3298,9 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
     changeCheck.hidden=false;
     confidence=Math.min(confidence,2);
   }
+  document.getElementById('needPanel').hidden=false;
+  document.getElementById('baseChoice').replaceChildren();
+  document.getElementById('winterSummary').textContent='';
   const optimalEl=document.getElementById('optimalNeed'); if(optimalEl)optimalEl.textContent=need.label;
   const optimalReason=document.getElementById('optimalNeedReason'); if(optimalReason)optimalReason.textContent=need.detail;
   let displayedRec='';
@@ -3369,6 +3393,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
     changeCheck.textContent=(changeCheck.hidden?'':changeCheck.textContent+' ')+'Mildere senere. Tjek igen ved indlukning.';
     changeCheck.hidden=false;
   }
+  document.getElementById('recommendationPeriod').hidden=false;
   document.getElementById('recommendationPeriod').textContent=`Gælder: ${periodFmt(win.start)} → ${periodFmt(win.end)}`;
   document.getElementById('confidenceBox').innerHTML=`<div class="small muted">Hvor sikkert er valget?</div>${confidenceHtml(confidence)}<div class="small muted">Skalaen viser usikkerhed i vejr og isoleringsbehov. Ved et mellembehov er garderobevalget et vejledende kompromis.</div>`;
 
@@ -3550,13 +3575,28 @@ function applyWinter(a,b,win,meta){
  const uncertain=meta.singleSource||meta.tempConflict||meta.majorRainConflict||g.some((v,i)=>v.action!==h[i]?.action)
  const summary=(meta.chosenModel==='kontrolprognosen'?h:g).map(x=>(x.place==='fold'?'Fold':'Boks')+' kl. '+new Date(x.start).getHours()+'–'+new Date(x.end).getHours()+ ' · '+(x.frost?x.frost+' t sammenhængende frost':'ingen hel frosttime')+(x.wetWind?' · '+x.wetWind+' t regn og vind':'')+(x.boxUncertain?' · udetemperatur som skøn':'')).join('\n')
  const quick=byId('quickChoice'),rec=byId('recommendation')
+ const needTitle=byId('optimalNeed').textContent,needText=byId('optimalNeedReason').textContent
+ const scoreBox=byId('confidenceBox')
+ const baseScale=scoreBox.querySelector('.confidence-scale')
  const show=(title,detail,why)=>{
  quick.hidden=false;quick.textContent=title;rec.className='compactChoice';rec.textContent=detail
  byId('blanketChangeCheck').hidden=true
- for(const k of ['choiceExtra','optimalNeed','reasonFull','reason'])byId(k).textContent=''
- byId('optimalNeedReason').textContent=why
+ for(const k of ['choiceExtra','reasonFull','reason'])byId(k).textContent=''
+ const outfit=detail.match(/^AmECO 100 g · (\d+) g liner/)
+ byId('optimalNeed').textContent=outfit?((rain||wind?protection+' · ':'Isolering · ')+(100+Number(outfit[1]))+' g i alt'):'Vurder hestens tilstand først'
+ byId('optimalNeedReason').textContent=why===summary?'':why
+ byId('baseChoice').textContent=own&&needTitle?'Grundberegning før tilpasning: '+needTitle+'. '+needText:''
+ scoreBox.replaceChildren()
+ if(own&&outfit&&baseScale){
+   const label=document.createElement('div')
+   label.className='score-context'
+   label.textContent='Grundberegningens sikkerhed før vintertilpasning'
+   scoreBox.append(label,baseScale)
+ }else if(own){
+   scoreBox.textContent='Ingen sikkerhedsscore ved manuel kontrol.'
  }
- byId('confidenceBox').textContent=uncertain?'Usikker prognose · kontrollér igen før skift.':''
+ }
+ scoreBox.dataset.uncertain=String(uncertain)
  byId('guideResult').classList.toggle('general-horse',!own)
  const extra=document.querySelectorAll('#guideResult > *')
  for(const el of extra)if(!el.matches('small,#weatherStatus,.recommendation-grid,.actions,.weather-details'))el.style.display=own?'':'none'
@@ -3595,13 +3635,13 @@ function applyWinter(a,b,win,meta){
  }
  if(!own||!p.outside&&high<=11){
  byId('optimalNeedReason').style.whiteSpace='pre-line'
- if(own)byId('optimalNeedReason').textContent+='\n'+summary
+ if(own)byId('winterSummary').textContent=summary
  }
  if(grams>=400&&own&&now==='cold'&&frost)show('Tjek Balina nu','Ved vedvarende kulde eller sløvhed, kontakt dyrlægen.','500 g kræver individuel vurdering og kontrol af pasform.')
  else if(now&&now!=='comfortable'&&!(frost&&grams===300&&now==='cool'&&rec.textContent.includes('Bravo')))show(now==='wet'?'Tør hesten først':['cold','cool'].includes(now)?'Tjek for kulde nu':'Tjek for varme nu','Mærk under dækkenet og kontrollér pasform og fugt.',summary)
  if(own&&s.horseWetness&&s.horseWetness!=='dry')show('Tjek og tør Balina først','Vurder igen, når pelsen er tør.',summary)
  if(own&&uncertain&&rec.textContent.startsWith('AmECO'))rec.textContent+='\nUsikker prognose · tjek før skift.'
- if(!own)byId('recommendationHeading').hidden=true
+ if(!own){byId('recommendationHeading').hidden=false;byId('recommendationHeading').textContent='DAGENS VURDERING';byId('optimalNeed').textContent='Generel vurdering';byId('optimalNeedReason').textContent='';byId('winterSummary').textContent=summary}
  else renderDryingAdvice(s)
  if(all.some(x=>x.action==='data')||[a,b].some(v=>+v[0].date!==+win.start||+v.at(-1).date+3600000<+win.end))throw Error('Ufuldstændig timeprognose')
 }
@@ -4160,7 +4200,7 @@ function updateQuarterRug(){
      if(label)row.append(key);
      row.append(val);kit.append(row);
    }
-   caution.hidden=quick.hidden||!confidence.textContent.includes('Usikker prognose');
+   caution.hidden=confidence.dataset.uncertain!=='true'||rec.textContent.includes('Usikker prognose');
    caution.textContent=caution.hidden?'':'Usikker prognose · Tjek igen før skift.';
  }
  const observer=new MutationObserver(refresh);
