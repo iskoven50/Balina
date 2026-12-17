@@ -590,19 +590,21 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 @media(max-width:680px){#healthQuestions{grid-template-columns:1fr;gap:8px}#healthQuestions+.actions button{width:100%}}
 </style>
 <style>
-:root{--pink-pony:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%20stroke%3D%22%23ad527b%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20fill%3D%22%23de85ac%22%20d%3D%22M17%208Q29%204%2035%2017L31%2016Q37%2021%2037%2029L33%2027L34%2034H22Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23f8bfd7%22%20d%3D%22M13%2011L12%203Q17%205%2019%209C31%2010%2030%2025%2032%2033Q24%2038%2014%2034Q20%2029%2020%2021L11%2027Q6%2030%203%2025Q1%2022%205%2019Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23de85ac%22%20d%3D%22M19%209Q13%207%208%2015Q14%2015%2019%209Z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20d%3D%22M7%2018Q11%2020%2012%2026M20%2021L22%2018%22%2F%3E%0A%3Ccircle%20cx%3D%2215%22%20cy%3D%2216.5%22%20r%3D%221.5%22%20fill%3D%22%2367324c%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%226.5%22%20cy%3D%2223%22%20r%3D%221%22%20fill%3D%22%2367324c%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E")}
-.balina-hero .balina-title h1::after,#daekken>.section-eyebrow+h2::after,#sundhed .care-photo h3::after,#homeSummary .welcome-flower{
- content:"";display:inline-block;background:var(--pink-pony) center/contain no-repeat;width:29px;height:29px;flex:none;pointer-events:none;vertical-align:middle;margin-left:8px
-}
-.balina-hero .balina-title h1::after{width:36px;height:36px;margin-left:16px}
-#homeSummary .welcome-flower{font-size:0;transform:scaleX(-1);margin:0}
-#daekken>.section-eyebrow+h2,#sundhed .care-photo h3{display:flex;align-items:center;gap:5px}
-#daekken>.section-eyebrow+h2::after,#sundhed .care-photo h3::after{margin-left:auto}
-@media(max-width:700px){
- .balina-hero .balina-title h1::after,#homeSummary .welcome-flower,#daekken>.section-eyebrow+h2::after,#sundhed .care-photo h3::after{width:23px;height:23px}
- .balina-hero .balina-title h1::after{margin-left:7px}
-}
-@media(max-width:360px){.balina-hero .balina-title h1::after{width:18px;height:18px;margin-left:4px}}
+.balina-stars{display:inline-block;position:relative;width:clamp(72px,19vw,174px);height:45px;flex:none;vertical-align:middle;pointer-events:none;overflow:hidden}
+.balina-stars i{position:absolute;width:var(--size);height:var(--size);left:var(--x);top:var(--y);background:var(--tone);clip-path:polygon(50% 0,62% 36%,100% 50%,62% 63%,50% 100%,37% 63%,0 50%,37% 36%);animation:balinaTwinkle 5s ease-in-out infinite alternate;animation-delay:var(--delay)}
+.balina-stars i:nth-child(1){--x:5%;--y:45%;--size:9px;--tone:#d18aac;--delay:-2s}
+.balina-stars i:nth-child(2){--x:26%;--y:16%;--size:13px;--tone:#be9bd5;--delay:-4s}
+.balina-stars i:nth-child(3){--x:48%;--y:66%;--size:7px;--tone:#dba859;--delay:-1s}
+.balina-stars i:nth-child(4){--x:66%;--y:32%;--size:15px;--tone:#e095b4;--delay:-6s}
+.balina-stars i:nth-child(5){--x:89%;--y:12%;--size:6px;--tone:#ac92ce;--delay:-3s}
+@keyframes balinaTwinkle{0%{transform:translateY(3px) scale(.72) rotate(-12deg)}55%{transform:translateY(-3px) scale(1.13) rotate(9deg)}100%{transform:translateY(1px) scale(.83) rotate(22deg)}}
+.balina-title h1 .balina-stars{margin-left:10px}
+#daekken>.section-eyebrow+h2,#sundhed .care-photo h3{display:flex;align-items:center;gap:4px}
+#daekken h2 .balina-stars,#sundhed h3 .balina-stars{margin-left:auto;height:32px}
+#homeSummary .balina-stars{transform:scaleX(-1)}
+@media(max-width:520px){.balina-title h1 .balina-stars,#sundhed h3 .balina-stars{width:46px;margin-left:4px}.balina-title .balina-stars i:nth-child(even),#sundhed .balina-stars i:nth-child(even){display:none}}
+@media(max-width:360px){.balina-title h1 .balina-stars{width:28px}.balina-title .balina-stars i:nth-child(5){display:none}}
+@media(prefers-reduced-motion:reduce){.balina-stars i{animation:none}}
 </style>
 </head>
 <body data-view="home">
@@ -611,7 +613,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
       <img src="balina-profil.jpg" alt="Balina – profilbillede" class="balina-photo">
       <div class="balina-title">
         <div class="eyebrow">BALINA – HESTELOGBOG</div>
-        <h1>Balina</h1>
+        <h1>Balina<span class="balina-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h1>
         <div class="sub"><strong>Din hests hverdag samlet ét sted</strong><br>Dækkenvagt · kalender · pleje</div>
         <div class="statusbar" id="statusPills" style="justify-content:flex-start;margin-top:12px"></div>
       </div>
@@ -629,7 +631,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 
 <main class="grid" id="appMain">
   <div id="homeSummary" class="home-summary card wide" aria-label="Dagens overblik">
-    <div class="welcome-row"><div><span class="eyebrow-soft">DIT DAGLIGE OVERBLIK</span><h2>Balinas hverdag <span aria-hidden="true">♡</span></h2><p>Dagens vigtigste – resten er kun et tryk væk.</p></div><span class="welcome-flower" aria-hidden="true">✿</span></div>
+    <div class="welcome-row"><div><span class="eyebrow-soft">DIT DAGLIGE OVERBLIK</span><h2>Balinas hverdag <span aria-hidden="true">♡</span></h2><p>Dagens vigtigste – resten er kun et tryk væk.</p></div><span class="balina-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
     <div class="overview-grid">
       <a class="overview-tile tile-lilac" href="#kalender"><span class="overview-icon" aria-hidden="true">▦</span><span><small>NÆSTE AFTALE</small><strong id="homeNextAppointment">Henter aftaler…</strong><em id="homeNextAppointmentMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
       <a class="overview-tile tile-peach" href="#kalender"><span class="overview-icon" aria-hidden="true">♧</span><span><small>HUSK</small><strong id="homeFarrier">Henter smededato…</strong><em>Smed og pleje</em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
@@ -660,7 +662,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 </style>
 <section class="card wide" id="daekken">
 <div id="nextReminder"></div>
-<div class="section-eyebrow">DÆKKENVAGT · BALINA</div><h2>Dagens dækken <span aria-hidden="true">♡</span></h2>
+<div class="section-eyebrow">DÆKKENVAGT · BALINA</div><h2>Dagens dækken <span aria-hidden="true">♡</span><span class="balina-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h2>
 <style>
 #guideResult.general-horse .balina-looks,#guideResult.general-horse .quarter-rug-panel{display:none!important}
 #guideDialog{max-width:min(90vw,410px);box-sizing:border-box;border:1px solid #eadcea;border-radius:22px;padding:22px;color:#533f57;background:#fffafb;line-height:1.45}
@@ -932,7 +934,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 <section class="card wide" id="sundhed">
 <details class="fold-section"><summary>Sundhed & behandling<span class="fold-hint">Pleje, guide og medicinskab</span></summary><div class="fold-body">
 <div class="premium-lock"><strong>⭐ Balina Premium</strong><br><span class="small muted">Behandlingsvejledning og billedfunktion er foreløbig kun en del af Balinas ejer-version. Vurderingen er vejledende og erstatter ikke dyrlæge.</span></div>
-<p class="small muted">Guiden arbejder i tre niveauer: egen pleje/observation, behandl og følg tæt, eller kontakt dyrlæge. Den kan ikke stille diagnose.</p><div class="subcard care-photo"><h3>Tag billede af området</h3><label class="camera-label">📷 Tag billede / vælg foto<input id="healthPhoto" type="file" accept="image/*" capture="environment" onchange="previewHealthPhoto(event)"></label><img id="healthPhotoPreview" class="photo-preview" alt="Forhåndsvisning af foto"><p class="small muted">På telefon åbner knappen som udgangspunkt kameraet. Fotoet forhåndsvises kun lokalt i denne version og gemmes ikke som historik endnu. Undlad billeder med personoplysninger om mennesker.</p></div>
+<p class="small muted">Guiden arbejder i tre niveauer: egen pleje/observation, behandl og følg tæt, eller kontakt dyrlæge. Den kan ikke stille diagnose.</p><div class="subcard care-photo"><h3>Tag billede af området<span class="balina-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h3><label class="camera-label">📷 Tag billede / vælg foto<input id="healthPhoto" type="file" accept="image/*" capture="environment" onchange="previewHealthPhoto(event)"></label><img id="healthPhotoPreview" class="photo-preview" alt="Forhåndsvisning af foto"><p class="small muted">På telefon åbner knappen som udgangspunkt kameraet. Fotoet forhåndsvises kun lokalt i denne version og gemmes ikke som historik endnu. Undlad billeder med personoplysninger om mennesker.</p></div>
 
 <div class="formgrid">
 <div>
