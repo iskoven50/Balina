@@ -563,6 +563,47 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 #keepScreenOn:disabled+span{opacity:.5}
 @media(prefers-reduced-motion:reduce){#keepScreenOn+span,#keepScreenOn+span::before{transition:none}}
 </style>
+<style>
+.app-nav .balina-symbol{display:block;width:25px;height:25px;pointer-events:none;transition:transform .2s ease}
+.app-nav a[aria-current="page"] .balina-symbol{transform:translateY(-1px) scale(1.07)}
+@media(min-width:701px) and (max-width:900px){.app-nav a{flex-direction:column;gap:4px}}
+@media(prefers-reduced-motion:reduce){.app-nav .balina-symbol{transition:none}}
+</style>
+<style>
+.care-photo{background:linear-gradient(115deg,#fff5f9,#f4f0fc);border:1px solid #ecdeed;border-radius:18px;padding:16px}
+.care-photo h3{margin:0 0 10px}
+.care-photo p{margin:10px 0 0}
+.care-photo .camera-label,#healthQuestions+.actions button{background:#895373;color:white;border-radius:24px;padding:12px 18px}
+.care-photo .camera-label:focus-within{outline:2px solid #76415f;outline-offset:3px}
+#healthType,#severity{background-color:#faf7fd;border:1px solid #e4d7e9;border-radius:14px;color:#523d54}
+#healthQuestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#healthQuestions .care-choice{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;background:#faf8fc;color:#50485a;border:1px solid #e9e1ef;border-radius:15px;padding:13px;margin:0;line-height:1.4;min-height:60px}
+#healthQuestions .care-choice:has(:checked){background:#fcebf1;border-color:#dea9c0;color:#6b324d}
+#healthQuestions input{position:absolute;opacity:0;width:42px;height:40px;right:13px;margin:0;cursor:pointer}
+#healthQuestions .care-state{display:flex;align-items:center;gap:7px;position:relative;flex:none;font-weight:700;pointer-events:none}
+.care-state:before{content:"Nej";text-align:right;width:3ch}
+.care-state:after{content:"";width:42px;height:24px;background:radial-gradient(circle,white 8.5px,transparent 9px) left center/24px 24px no-repeat #867d91;border-radius:20px}
+#healthQuestions input:checked+.care-state:before{content:"Ja"}
+#healthQuestions input:checked+.care-state:after{background-color:#a34a72;background-position:right center}
+@media(prefers-reduced-motion:no-preference){.care-state:after{transition:background-position .18s ease,background-color .18s ease}}
+#healthQuestions input:focus-visible+.care-state{outline:2px solid #76345c;outline-offset:3px;border-radius:12px}
+@media(max-width:680px){#healthQuestions{grid-template-columns:1fr;gap:8px}#healthQuestions+.actions button{width:100%}}
+</style>
+<style>
+:root{--pink-pony:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2240%22%20height%3D%2240%22%20viewBox%3D%220%200%2040%2040%22%20stroke%3D%22%23ad527b%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20fill%3D%22%23de85ac%22%20d%3D%22M17%208Q29%204%2035%2017L31%2016Q37%2021%2037%2029L33%2027L34%2034H22Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23f8bfd7%22%20d%3D%22M13%2011L12%203Q17%205%2019%209C31%2010%2030%2025%2032%2033Q24%2038%2014%2034Q20%2029%2020%2021L11%2027Q6%2030%203%2025Q1%2022%205%2019Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23de85ac%22%20d%3D%22M19%209Q13%207%208%2015Q14%2015%2019%209Z%22%2F%3E%0A%3Cpath%20fill%3D%22none%22%20d%3D%22M7%2018Q11%2020%2012%2026M20%2021L22%2018%22%2F%3E%0A%3Ccircle%20cx%3D%2215%22%20cy%3D%2216.5%22%20r%3D%221.5%22%20fill%3D%22%2367324c%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%226.5%22%20cy%3D%2223%22%20r%3D%221%22%20fill%3D%22%2367324c%22%20stroke%3D%22none%22%2F%3E%3C%2Fsvg%3E")}
+.balina-hero .balina-title h1::after,#daekken>.section-eyebrow+h2::after,#sundhed .care-photo h3::after,#homeSummary .welcome-flower{
+ content:"";display:inline-block;background:var(--pink-pony) center/contain no-repeat;width:29px;height:29px;flex:none;pointer-events:none;vertical-align:middle;margin-left:8px
+}
+.balina-hero .balina-title h1::after{width:36px;height:36px;margin-left:16px}
+#homeSummary .welcome-flower{font-size:0;transform:scaleX(-1);margin:0}
+#daekken>.section-eyebrow+h2,#sundhed .care-photo h3{display:flex;align-items:center;gap:5px}
+#daekken>.section-eyebrow+h2::after,#sundhed .care-photo h3::after{margin-left:auto}
+@media(max-width:700px){
+ .balina-hero .balina-title h1::after,#homeSummary .welcome-flower,#daekken>.section-eyebrow+h2::after,#sundhed .care-photo h3::after{width:23px;height:23px}
+ .balina-hero .balina-title h1::after{margin-left:7px}
+}
+@media(max-width:360px){.balina-hero .balina-title h1::after{width:18px;height:18px;margin-left:4px}}
+</style>
 </head>
 <body data-view="home">
 <div class="wrap">
@@ -577,12 +618,12 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
     </header>
 
     <nav class="app-nav" aria-label="Hovedmenu">
-      <a href="#hjem" data-nav="home"><span aria-hidden="true">⌂</span>Hjem</a>
-      <a href="#garderobe" data-nav="rugs"><span aria-hidden="true">♧</span>Dækkener</a>
-      <a href="#kalender" data-nav="calendar"><span aria-hidden="true">▦</span>Kalender</a>
-      <a href="#sundhed" data-nav="care"><span aria-hidden="true">♡</span>Pleje</a>
-      <a href="#oevelser" data-nav="exercises"><span aria-hidden="true">♞</span>Øvelser</a>
-      <a href="#mere" data-nav="more"><span aria-hidden="true">☷</span>Mere</a>
+      <a href="#hjem" data-nav="home"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#874760" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#e6a3b8" fill-opacity=".64" d="M5 11V23Q5 25 7 25H21Q23 25 23 23V11L14 4Z"/><path d="M2 13L12.5 3.8Q14 2.5 15.5 3.8L26 13M14 20L10 16C7 12 12 10 14 13C16 10 21 12 18 16Z"/></svg></span>Hjem</a>
+      <a href="#garderobe" data-nav="rugs"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#396b5d" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#94c8ab" fill-opacity=".64" d="M3 21L5 8Q5 6 8 6H18L23 4L26 11L22 14L21 22Q12 24 3 21Z"/><path d="M18 6L22 14M4 18Q12 21 21 19M9 7L8 13M16 7L17 13M12 22L15 25L18 22"/></svg></span>Dækkener</a>
+      <a href="#kalender" data-nav="calendar"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#735391" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#c3a1df" fill-opacity=".64" d="M3 12V8Q3 5 6 5H22Q25 5 25 8V12Z"/><path d="M3 11V22Q3 25 6 25H22Q25 25 25 22V11M9 3V8M19 3V8M10 18L13 21L19 15"/></svg></span>Kalender</a>
+      <a href="#sundhed" data-nav="care"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#a05050" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#f3a59b" fill-opacity=".64" d="M14 25C10 22 2 16 2 10C2 3 10 2 14 7C18 2 26 3 26 10C26 16 18 22 14 25Z"/><path d="M10 13H18M14 9V17"/></svg></span>Pleje</a>
+      <a href="#oevelser" data-nav="exercises"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#59673a" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#afc78c" fill-opacity=".64" d="M8 25Q9 20 13 16L7 19Q3 20 3 15L10 7L9 2L15 5Q25 5 25 25Z"/><path d="M15 5Q22 10 20 17L24 15M11 10L12 10M5 13L9 17M6 16L6.2 16"/></svg></span>Øvelser</a>
+      <a href="#mere" data-nav="more"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#426780" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#94bfd7" fill-opacity=".64" d="M4 6Q4 4 6 4H10Q12 4 12 6V10Q12 12 10 12H6Q4 12 4 10ZM16 18Q16 16 18 16H22Q24 16 24 18V22Q24 24 22 24H18Q16 24 16 22Z"/><path d="M4 18Q4 16 6 16H10Q12 16 12 18V22Q12 24 10 24H6Q4 24 4 22ZM20 4V12M16 8H24"/></svg></span>Mere</a>
     </nav>
 
 
@@ -891,11 +932,11 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 <section class="card wide" id="sundhed">
 <details class="fold-section"><summary>Sundhed & behandling<span class="fold-hint">Pleje, guide og medicinskab</span></summary><div class="fold-body">
 <div class="premium-lock"><strong>⭐ Balina Premium</strong><br><span class="small muted">Behandlingsvejledning og billedfunktion er foreløbig kun en del af Balinas ejer-version. Vurderingen er vejledende og erstatter ikke dyrlæge.</span></div>
-<p class="small muted">Guiden arbejder i tre niveauer: egen pleje/observation, behandl og følg tæt, eller kontakt dyrlæge. Den kan ikke stille diagnose.</p><div class="subcard"><h3>📷 Tag billede af området</h3><label class="camera-label">📷 Tag billede / vælg foto<input id="healthPhoto" type="file" accept="image/*" capture="environment" onchange="previewHealthPhoto(event)"></label><img id="healthPhotoPreview" class="photo-preview" alt="Forhåndsvisning af foto"><p class="small muted">På telefon åbner knappen som udgangspunkt kameraet. Fotoet forhåndsvises kun lokalt i denne version og gemmes ikke som historik endnu. Undlad billeder med personoplysninger om mennesker.</p></div>
+<p class="small muted">Guiden arbejder i tre niveauer: egen pleje/observation, behandl og følg tæt, eller kontakt dyrlæge. Den kan ikke stille diagnose.</p><div class="subcard care-photo"><h3>Tag billede af området</h3><label class="camera-label">📷 Tag billede / vælg foto<input id="healthPhoto" type="file" accept="image/*" capture="environment" onchange="previewHealthPhoto(event)"></label><img id="healthPhotoPreview" class="photo-preview" alt="Forhåndsvisning af foto"><p class="small muted">På telefon åbner knappen som udgangspunkt kameraet. Fotoet forhåndsvises kun lokalt i denne version og gemmes ikke som historik endnu. Undlad billeder med personoplysninger om mennesker.</p></div>
 
 <div class="formgrid">
 <div>
-<label>Hvad drejer det sig om?</label>
+<label for="healthType">Hvad drejer det sig om?</label>
 <select id="healthType" onchange="renderHealthForm()">
 <option value="wound">Sår</option>
 <option value="mud">Muk / skorper nederst på ben</option>
@@ -904,7 +945,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 </select>
 </div>
 <div>
-<label>Hvor alvorligt ser det ud?</label>
+<label for="severity">Hvor alvorligt ser det ud?</label>
 <select id="severity">
 <option value="mild">Mildt / lille område</option>
 <option value="moderate">Mellem / tydeligt område</option>
@@ -1270,7 +1311,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&l
 function renderHealthForm(){
   const t=document.getElementById('healthType').value;
   const host=document.getElementById('healthQuestions');
-  const yesNo=(id,label)=>`<div><label>${label}</label><select id="${id}"><option value="no">Nej</option><option value="yes">Ja</option></select></div>`;
+  const yesNo=(id,label)=>`<label class="care-choice"><span>${label}</span><input id="${id}" type="checkbox" role="switch" autocomplete="off"><span aria-hidden="true" class="care-state"></span></label>`;
   let q='';
   if(t==='wound'){
     q+=yesNo('qBleeding','Bløder det kraftigt eller fortsat?');
@@ -1311,7 +1352,7 @@ function renderHealthForm(){
   host.innerHTML=q;
   document.getElementById('healthResult').innerHTML='';
 }
-function val(id){const e=document.getElementById(id);return e?e.value:'no'}
+function val(id){const e=document.getElementById(id);return e?.type==='checkbox'?(e.checked?'yes':'no'):(e?e.value:'no')}
 function healthBox(cls,title,steps){
   return `<div class="item ${cls}"><strong>${title}</strong><ol class="small">${steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
 }
