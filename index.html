@@ -592,7 +592,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
       <a href="#stoerrelser"><span class="more-icon blue">⌁</span><span><strong>Størrelser & udstyr</strong><small>Mål og pasform</small></span><span aria-hidden="true">›</span></a>
       <a href="#feedback"><span class="more-icon peach" aria-hidden="true">✎</span><span><strong>Feedback</strong><small>Del en idé, fortæl hvad der virker, eller meld en fejl</small></span><span aria-hidden="true">›</span></a>
       <a href="#credits"><span class="more-icon cream" aria-hidden="true">♡</span><span><strong>Credits</strong><small>Holdet og værktøjerne bag appen</small></span><span aria-hidden="true">›</span></a>
-      <a href="#backup"><span class="more-icon lilac">⇩</span><span><strong>Backup & indstillinger</strong><small>Gem eller gendan dine data</small></span><span aria-hidden="true">›</span></a>
+      <a href="#backup"><span class="more-icon lilac">⇩</span><span><strong>Backup & indstillinger</strong><small>Skærm, backup og gendannelse</small></span><span aria-hidden="true">›</span></a>
     </div>
   </section>
 
@@ -1047,7 +1047,14 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
     <article class="credit-card"><span class="credit-mark" aria-hidden="true">Web</span><div><h3><a href="https://pages.github.com/">GitHub Pages</a></h3><p>Hosting af Balina-appen.</p></div></article>
   </div>
 </section>
-<section class="card wide" id="backup"><details class="legal-note"><summary>ⓘ Om anbefalingerne og ansvar</summary><p>Balinas dækkenguide er vejledende og bygger på vejrudsigt og registrerede oplysninger. Kontrollér altid Balinas faktiske tilstand, pels, pasform og komfort. En beregning kan ikke erstatte ejerens vurdering eller faglig rådgivning fra dyrlæge, foderrådgiver eller beslagsmed. Prognoser og indtastede oplysninger kan være fejlbehæftede. Undlad at gemme personoplysninger om andre i noter eller billeder.</p></details>
+<section class="card wide" id="backup">
+<div class="legal-note">
+<label style="display:flex;flex-direction:row;align-items:center;gap:12px">
+<input type="checkbox" role="switch" id="keepScreenOn" autocomplete="off" aria-describedby="screenInfo" style="width:22px;height:22px;min-height:0;margin:0;accent-color:#87566f">
+<strong>Hold skærmen tændt</strong></label>
+<p id="screenInfo">Undgå automatisk skærmlås, mens Balina er synlig. Det bruger mere strøm.</p>
+<small role="status" id="screenStatus"></small>
+</div><details class="legal-note"><summary>ⓘ Om anbefalingerne og ansvar</summary><p>Balinas dækkenguide er vejledende og bygger på vejrudsigt og registrerede oplysninger. Kontrollér altid Balinas faktiske tilstand, pels, pasform og komfort. En beregning kan ikke erstatte ejerens vurdering eller faglig rådgivning fra dyrlæge, foderrådgiver eller beslagsmed. Prognoser og indtastede oplysninger kan være fejlbehæftede. Undlad at gemme personoplysninger om andre i noter eller billeder.</p></details>
 <details class="fold-section"><summary>💾 Backup / flyt til ny telefon<span class="fold-hint">Eksport og import af data</span></summary><div class="fold-body">
 <div class="actions">
 <button class="secondary" onclick="exportData()">Eksportér data</button>
@@ -3550,4 +3557,59 @@ function updateQuarterRug(){
 })();
 </script>
 <script src="ride-exercises.js?v=v970"></script>
+<script>
+(() => {
+  const toggle = document.getElementById('keepScreenOn');
+  const status = document.getElementById('screenStatus');
+  const key = 'balina.keepScreenOn';
+  if (!navigator.wakeLock?.request) {
+    toggle.disabled = true;
+    status.textContent = 'Denne browser understøtter ikke funktionen.';
+    return;
+  }
+  let lock = null, pending = false, saved = true;
+  try { toggle.checked = localStorage.getItem(key) === '1'; } catch {}
+  function report(message) {
+    status.textContent = message + (saved ? '' : ' Valget kunne ikke gemmes på enheden.');
+  }
+  function wanted() {
+    return toggle.checked && document.visibilityState === 'visible';
+  }
+  async function sync() {
+    if (!wanted()) {
+      const previous = lock;
+      lock = null;
+      if (previous) previous.release().catch(() => {});
+      report('');
+      return;
+    }
+    if (pending || lock) return;
+    pending = true;
+    report('Aktiverer…');
+    try {
+      const current = await navigator.wakeLock.request('screen');
+      lock = current;
+      current.addEventListener('release', () => {
+        if (lock !== current) return;
+        lock = null;
+        report(wanted() ? 'Enheden har sat funktionen på pause. Slå fra og til for at prøve igen.' : '');
+      }, {once:true});
+      if (!wanted()) sync();
+      else report('Aktiv på denne enhed');
+    } catch {
+      if (wanted()) report('Kunne ikke aktiveres. Tjek strømsparetilstand, og slå funktionen fra og til igen.');
+    } finally { pending = false; }
+  }
+  toggle.addEventListener('change', () => {
+    try {
+      localStorage.setItem(key, toggle.checked ? '1' : '0');
+      saved = true;
+    } catch { saved = false; }
+    sync();
+  });
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('pageshow', sync);
+  sync();
+})();
+</script>
 </body></html>
