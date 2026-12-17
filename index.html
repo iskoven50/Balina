@@ -735,7 +735,45 @@ body:is([data-view="home"],[data-view="rugs"]) .balina-title #statusPills:empty{
  #appMain>#homeSummary{padding:14px}
 }
 </style>
-</head>
+<style>
+body[data-view="diary"] #appMain>#dagbog{display:block}
+#homeSummary .stable-links{grid-template-columns:repeat(4,minmax(0,1fr))}
+#homeSummary .stable-links a:last-child{background:#f1eafd;color:#644b80}
+@media(max-width:390px){#homeSummary .stable-links{grid-template-columns:repeat(2,minmax(0,1fr))}#homeSummary .stable-links a{flex-direction:row;gap:6px;min-height:44px;font-size:.76rem}}
+#dagbog{color:#523b50;--wine:#814666}
+#dagbog [hidden]{display:none!important}
+#dagbog h2,#dagbog h3,#dagbog p{margin:0;text-align:left;overflow-wrap:anywhere}
+#dagbog button{min-height:44px;border-radius:14px;padding:9px 13px;font-size:.84rem;cursor:pointer}
+#dagbog button:not(.secondary){background:var(--wine);color:white}
+#dagbog button:disabled{opacity:.55}
+#dagbog .journal-top,#dagbog .journal-tools,#dagbog .journal-month{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#dagbog .journal-month{background:#f8e7ef;padding:14px 10px;border-radius:19px;margin:17px 0;text-align:center;flex-wrap:nowrap}
+#dagbog .journal-month button{background:white;color:var(--wine);font-size:1.55rem;width:44px;line-height:1}
+#dagbog small{display:block;color:#705769;margin-top:5px;font-size:.78rem}
+#dagbog .journal-tools input{flex:1;min-width:130px}
+#dagbog :is(input,textarea,select){margin:0;min-width:0;max-width:100%;width:100%;box-sizing:border-box;font:inherit;font-size:16px;min-height:45px;padding:9px;border-radius:13px;border:1px solid #e8dbe5;background:#fff;color:#453343}
+#dagbog label{display:grid;min-width:0;gap:6px;margin:0;font-size:.84rem}
+#journalDialog{width:min(94vw,520px);border:0;border-radius:24px;padding:20px;max-height:88dvh;background:#fffbfd;color:#523b50;box-sizing:border-box}
+#journalDialog::backdrop{background:#3e283f77}
+#journalForm,#journalList{display:grid;gap:13px}
+#journalList{margin-top:14px}
+#dagbog .journal-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#dagbog article,#dagbog .journal-empty{border:1px solid #eee1ea;border-radius:19px;padding:15px;display:grid;gap:10px;min-width:0;background:#fffbfd}
+#dagbog .journal-empty{background:#f4effb;border:0;padding:24px 18px}
+#dagbog article p{white-space:pre-wrap;line-height:1.55}
+#dagbog article time{color:#81536d;font-weight:700;font-size:.83rem}
+#dagbog .journal-tags{display:flex;gap:6px;flex-wrap:wrap}
+#dagbog .journal-tags span{padding:6px 11px;background:#e6f3eb;border-radius:14px;font-size:.81rem;color:#355944}
+#dagbog .journal-tags span+span{background:#eee9fa;color:#644c84}
+#dagbog .journal-images,#journalPhotos{display:flex;gap:8px;overflow-x:auto;min-width:0}
+#dagbog .journal-images img{max-width:100%;max-height:360px;object-fit:contain;flex:none;border-radius:14px}
+#journalPhotos button{flex:none;padding:4px;background:white;color:#7e4263}
+#journalPhotos img{display:block;width:76px;height:76px;object-fit:cover;border-radius:10px}
+#dagbog .journal-foot{margin-top:18px;font-size:.85rem;line-height:1.5}
+#dagbog .journal-foot p,#dagbog [role=status]:not(:empty){margin:12px 0}
+#dagbog :empty:is([role=status],#journalPhotos){display:none}
+@media(max-width:380px){#dagbog .journal-pair{grid-template-columns:1fr}}
+</style></head>
 <body data-view="home">
 <div class="wrap">
 <header class="balina-hero">
@@ -765,12 +803,30 @@ body:is([data-view="home"],[data-view="rugs"]) .balina-title #statusPills:empty{
       <a class="overview-tile tile-lilac" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15L11 17L15 13"/></svg></span><span><small>NÆSTE AFTALE</small><strong id="homeNextAppointment">Henter aftaler…</strong><em id="homeNextAppointmentMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
       <a class="overview-tile tile-peach" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20C-5-3 29-3 20 20L16 19C22 2 2 2 8 19ZM6 10V11M18 10V11M12 5H12.2"/></svg></span><span><small>HUSK</small><strong id="homeFarrier">Henter smededato…</strong><em>Smed og pleje</em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
     </div>
-    <nav class="stable-links" aria-label="Genveje"><a href="#foder"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h20q-1 6-6 8H8q-5-2-6-8ZM12 13Q11 4 4 5q0 7 8 8Zm0 0Q12 3 21 2q-1 9-9 11Z"/></svg>Foderplan</a><a href="#konto"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l13-4q2 0 2 4M4 7h17v14H5q-2 0-2-2V9q0-2 1-2ZM21 12h-5a2 2 0 0 0 0 4h5"/></svg>Hestekonto</a><a href="#stoerrelser"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15 15 2l7 7-13 13ZM6 11l3 3m0-6 2 2m1-5 3 3"/></svg>Udstyr</a></nav>
+    <nav class="stable-links" aria-label="Genveje"><a href="#foder"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h20q-1 6-6 8H8q-5-2-6-8ZM12 13Q11 4 4 5q0 7 8 8Zm0 0Q12 3 21 2q-1 9-9 11Z"/></svg>Foderplan</a><a href="#konto"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l13-4q2 0 2 4M4 7h17v14H5q-2 0-2-2V9q0-2 1-2ZM21 12h-5a2 2 0 0 0 0 4h5"/></svg>Hestekonto</a><a href="#stoerrelser"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15 15 2l7 7-13 13ZM6 11l3 3m0-6 2 2m1-5 3 3"/></svg>Udstyr</a><a href="#dagbog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H20V21H6Q3 21 3 18V6Q3 3 6 3ZM3 18Q3 15 6 15H20M8 3V15M12 8H16M12 11H15"/></svg>Dagbog</a></nav>
   </div>
-  <section class="card wide more-hub" id="mere" aria-label="Flere funktioner">
+  <section class="card wide" id="dagbog" aria-labelledby="journalTitle">
+<div class="journal-top"><div><div class="section-eyebrow">MINE MINDER</div><h2 id="journalTitle">Hestedagbog</h2></div><button id="journalNew">＋ Nyt indlæg</button></div>
+<div class="journal-month"><button aria-label="Forrige måned" id="journalPrev">‹</button><div><strong id="journalMonth"></strong><small id="journalStats"></small></div><button aria-label="Næste måned" id="journalNext">›</button></div>
+<div class="journal-tools"><input id="journalSearch" type="search" aria-label="Søg i alle måneder" placeholder="Søg i alle måneder"><button class="secondary" id="journalToday">Denne måned</button></div>
+<p role="status" id="journalNotice"></p><div id="journalList"></div>
+<div class="journal-foot"><details><summary>Gem eller indlæs dagbogens backup</summary>
+<p>Dagbogen er kun gemt i denne browserprofil. Andre med adgang til den samme profil kan læse den. Gem en separat kopi med billeder, før du skifter telefon eller rydder browserdata.</p>
+<div class="journal-tools"><button id="journalExport">Gem kopi</button><button class="secondary" id="journalImport">Indlæs kopi</button><input id="journalLoad" type="file" accept=".json,application/json" hidden></div></details>
+<small>Kun på denne enhed · Dagbogen har sin egen backup.</small></div>
+<dialog id="journalDialog" aria-labelledby="journalHeading"><form id="journalForm">
+<div class="journal-top"><h2 id="journalHeading">Nyt indlæg</h2><button type="button" class="secondary" id="journalCancel">Annuller</button></div>
+<div class="journal-pair"><label>Dato<input id="journalDate" required type="date"></label><label>Hest<input id="journalHorse" required maxlength="40"></label></div>
+<label>Hestens humør<select id="journalMood"><option value="">Ikke valgt</option><option>Glad</option><option>Frisk</option><option>Afslappet</option><option>Træt</option><option>Spændt</option></select></label>
+<div class="journal-pair"><label>Aktivitet<select id="journalActivity"><option value="">Vælg aktivitet</option><option>Skovtur</option><option>Dressur</option><option>Spring</option><option>Bomarbejde</option><option>Skridttur</option><option>Jordarbejde</option><option>Gåtur</option><option>Pleje</option><option>Fridag</option><option>Andet</option></select></label><label>Ridetid i minutter<input id="journalMinutes" type="number" min="0" max="1440" step="1" inputmode="numeric" placeholder="0"></label></div>
+<label>Noter<textarea id="journalText" rows="4" maxlength="8000" placeholder="Hvad vil du huske fra i dag?"></textarea></label>
+<div id="journalPhotos"></div><input hidden type="file" multiple accept="image/*" id="journalFile"><button type="button" class="secondary" id="journalAdd">＋ Tilføj billeder</button>
+<p id="journalMessage" role="status"></p><button id="journalSave" type="submit">Gem indlæg</button>
+</form></dialog></section>
+<section class="card wide more-hub" id="mere" aria-label="Flere funktioner">
     <div class="section-eyebrow">ALT OM BALINA</div><h2>Mere om Balina</h2>
     <div class="more-grid">
-      <a href="#status"><span class="more-icon lilac">♞</span><span><strong>Balinas profil</strong><small>Fold, boks, pels og klipning</small></span><span aria-hidden="true">›</span></a>
+      <a href="#dagbog"><span class="more-icon lilac"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H20V21H6Q3 21 3 18V6Q3 3 6 3ZM3 18Q3 15 6 15H20M8 3V15M12 8H16M12 11H15"/></svg></span><span><strong>Hestedagbog</strong><small>Billeder, humør og ridetid</small></span><span aria-hidden="true">›</span></a><a href="#status"><span class="more-icon lilac">♞</span><span><strong>Balinas profil</strong><small>Fold, boks, pels og klipning</small></span><span aria-hidden="true">›</span></a>
       <a href="#foder"><span class="more-icon peach">♧</span><span><strong>Foderplan</strong><small>Foder og tilskud</small></span><span aria-hidden="true">›</span></a>
       <a href="#konto"><span class="more-icon cream">◫</span><span><strong>Hestekonto</strong><small>Saldo, udgifter og indbetalinger</small></span><span aria-hidden="true">›</span></a>
       <a href="#stoerrelser"><span class="more-icon blue">⌁</span><span><strong>Størrelser & udstyr</strong><small>Mål og pasform</small></span><span aria-hidden="true">›</span></a>
@@ -1282,7 +1338,7 @@ body:is([data-view="home"],[data-view="rugs"]) .balina-title #statusPills:empty{
 </div><details class="legal-note"><summary>ⓘ Om anbefalingerne og ansvar</summary><p>Balinas dækkenguide er vejledende og bygger på vejrudsigt og registrerede oplysninger. Kontrollér altid Balinas faktiske tilstand, pels, pasform og komfort. En beregning kan ikke erstatte ejerens vurdering eller faglig rådgivning fra dyrlæge, foderrådgiver eller beslagsmed. Prognoser og indtastede oplysninger kan være fejlbehæftede. Undlad at gemme personoplysninger om andre i noter eller billeder.</p></details>
 <details class="fold-section"><summary>💾 Backup / flyt til ny telefon<span class="fold-hint">Eksport og import af data</span></summary><div class="fold-body">
 <div class="actions">
-<button class="secondary" onclick="exportData()">Eksportér data</button>
+<p class="small">Hestedagbogen har sin egen backup under <a href="#dagbog">Dagbog</a>.</p><button class="secondary" onclick="exportData()">Eksportér data</button>
 <label style="margin:0"><input id="importFile" type="file" accept=".json" style="display:none" onchange="importData(event)"><span class="pill" style="cursor:pointer">Importér data</span></label>
 </div>
 <p class="small muted">Appen gemmer lokalt på enheden. Eksport/import gør det muligt at tage backup eller flytte data. Fælles live-synkronisering mellem enheder kræver cloud-lagring i næste trin.</p>
@@ -1297,13 +1353,13 @@ body:is([data-view="home"],[data-view="rugs"]) .balina-title #statusPills:empty{
 
 // v9.4: one page at a time; old deep links continue to work.
 let guideForce=false, guideRequest=0;
-const PAGE_BY_HASH={hjem:'home',daekken:'home',garderobe:'rugs',kalender:'calendar',sundhed:'care',oevelser:'exercises',mere:'more',status:'profile',foder:'feed',konto:'account',stoerrelser:'sizes',backup:'backup',feedback:'feedback',credits:'credits'};
+const PAGE_BY_HASH={dagbog:"diary",hjem:'home',daekken:'home',garderobe:'rugs',kalender:'calendar',sundhed:'care',oevelser:'exercises',mere:'more',status:'profile',foder:'feed',konto:'account',stoerrelser:'sizes',backup:'backup',feedback:'feedback',credits:'credits'};
 function openHashSection(){
   const id=decodeURIComponent(location.hash.slice(1))||'hjem';
   const page=PAGE_BY_HASH[id]||'home';
   document.body.dataset.view=page;
   document.querySelectorAll('.app-nav a').forEach(a=>{
-    const selected=a.dataset.nav===(['profile','feed','account','sizes','backup','feedback','credits'].includes(page)?'more':page);
+    const selected=a.dataset.nav===(['diary','profile','feed','account','sizes','backup','feedback','credits'].includes(page)?'more':page);
     if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   const section=document.getElementById(id);
@@ -3925,4 +3981,142 @@ function updateQuarterRug(){
  };
  window.addEventListener('storage',e=>{if(e.key===key||!e.key)render()});
  render();
-})();</script></body></html>
+})();</script><script>
+(() => {
+ const $=key=>document.getElementById('journal'+key);
+ const today=()=>new Date().toLocaleDateString('sv-SE');
+ const day=d=>new Date(d+'T12:00:00');
+ const uid=()=>crypto.randomUUID();
+ let db, month=today().slice(0,7), editId='',photos=[],seq=0,version=0;
+ const say=t=>$('Notice').textContent=t;
+ const msg=t=>$('Message').textContent=t;
+ function node(tag,text){const n=document.createElement(tag);if(text!=null)n.textContent=text;return n}
+ function storage(write,fn){
+   return new Promise((ok,no)=>{
+     const tx=db.transaction('days',write?'readwrite':'readonly');
+     tx.onabort=()=>no(tx.error);tx.onerror=()=>no(tx.error);
+     try{const req=fn(tx.objectStore('days'));tx.oncomplete=()=>ok(req?.result)}
+     catch(e){tx.abort();no(e)}
+   })
+ }
+ const read=()=>storage(false,t=>t.getAll());
+ const btn=(text,action)=>{const b=node('button',text);b.type='button';b.className='secondary';b.onclick=action;return b};
+ function article(row){
+   const a=node('article'),top=node('div'),tags=node('div'),buttons=node('div');
+   top.className='journal-top';tags.className='journal-tags';buttons.className='journal-tools';
+   const date=node('time',day(row.date).toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'long',year:'numeric'}));
+   date.dateTime=row.date;top.append(node('h3',row.horse),date);a.append(top);
+   for(const v of [row.activity,row.minutes?row.minutes+' min. ridning':'',row.mood])if(v)tags.append(node('span',v));
+   if(tags.childElementCount)a.append(tags);
+   if(row.photos.length){
+     const strip=node('div');strip.className='journal-images';
+     row.photos.forEach((url,i)=>{const img=node('img');img.loading='lazy';img.alt=row.horse+' · billede '+(i+1);img.src=url;strip.append(img)});
+     a.append(strip);
+   }
+   if(row.text)a.append(node('p',row.text));
+   buttons.append(btn('Rediger',()=>open(row)),btn('Slet',async()=>{
+     if(!confirm('Slet indlægget for '+row.horse+' den '+row.date+' og dets billeder?'))return;
+     try{await storage(true,t=>t.delete(row.id));say('Indlæg slettet.');render()}catch{say('Kunne ikke slette indlægget.')}
+   }));a.append(buttons);return a
+ }
+ async function render(){
+   if(!db||location.hash!=='#dagbog')return;
+   const ticket=++version;
+   try{
+    const rows=await read();if(ticket!==version)return;
+    const q=$('Search').value.toLowerCase().trim();
+    const list=rows.filter(x=>q?[x.date,x.horse,x.mood,x.activity,x.text].join(' ').toLowerCase().includes(q):x.date.startsWith(month)).sort((a,b)=>b.date.localeCompare(a.date)||b.updated-a.updated);
+    const title=day(month+'-01').toLocaleDateString('da-DK',{month:'long',year:'numeric'});
+    $('Month').textContent=q?'Alle måneder':title[0].toUpperCase()+title.slice(1);
+    $('Prev').disabled=$('Next').disabled=!!q;
+    $('Stats').textContent=list.length+' indlæg · '+list.reduce((v,r)=>v+r.minutes,0)+' min. ridning';
+    const host=$('List');host.replaceChildren();
+    if(!list.length){
+      const box=node('div');box.className='journal-empty';
+      box.append(node('h3',q?'Ingen match':rows.length?'Ingen indlæg i denne måned':'Dit første minde'),node('p',q?'Prøv et andet søgeord.':'Gem et billede, et par ord eller dagens ridetur.'));
+      if(!q)box.append(btn('Skriv i dagbogen',()=>open()));
+      if(!q&&rows.length)box.append(btn('Se seneste indlæg',()=>{month=rows.map(r=>r.date).sort().pop().slice(0,7);render()}));
+      host.append(box)
+    }else list.forEach(r=>host.append(article(r)))
+   }catch{say('Dagbogen kunne ikke læses. Prøv at genindlæse siden.')}
+ }
+ function previews(){
+   $('Photos').replaceChildren();
+   photos.forEach((url,i)=>{const img=node('img');img.src=url;img.alt='Foto '+(i+1);const b=btn('Fjern',()=>{photos.splice(i,1);previews()});b.prepend(img);$('Photos').append(b)});
+   $('Add').disabled=photos.length>=4;
+   $('Add').textContent='＋ Tilføj billeder ('+photos.length+'/4)'
+ }
+ function open(r){
+   if(!db)return say('Lokal lagring er ikke tilgængelig. Tillad browserlagring og genindlæs siden.');
+   seq++;editId=r?.id||'';photos=r?[...r.photos]:[];
+   $('Form').reset();$('Heading').textContent=r?'Rediger indlæg':'Nyt indlæg';
+   $('Date').value=r?.date||today();$('Horse').value=r?.horse||document.querySelector('.balina-title h1').textContent;
+   for(const key of ['Mood','Activity','Minutes','Text'])$(key).value=r?.[key.toLowerCase()]||'';
+   $('Save').disabled=false;msg('');previews();$('Dialog').showModal()
+ }
+ async function photo(file){
+   if(!file.type.startsWith('image/')||file.type.includes('svg'))throw Error();
+   const url=URL.createObjectURL(file);
+   try{
+     const img=new Image();img.src=url;await img.decode();
+     const scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
+     const c=node('canvas');c.width=Math.max(1,Math.round(img.naturalWidth*scale));c.height=Math.max(1,Math.round(img.naturalHeight*scale));
+     const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);
+     return c.toDataURL('image/jpeg',.8)
+   }finally{URL.revokeObjectURL(url)}
+ }
+ $('File').onchange=async()=>{
+   const ticket=++seq,files=Array.from($('File').files);$('File').value='';
+   if(files.length+photos.length>4)return msg('Vælg højst fire billeder pr. indlæg.');
+   $('Save').disabled=$('Add').disabled=true;msg('Gør billeder klar…');
+   try{for(const f of files){const url=await photo(f);if(seq!==ticket)return;photos.push(url)}msg('')}
+   catch{if(ticket===seq)msg('Et billede kunne ikke åbnes. Prøv JPG eller PNG.')}
+   finally{if(seq===ticket){previews();$('Save').disabled=false}}
+ };
+ $('New').onclick=()=>open();$('Cancel').onclick=()=>$('Dialog').close();
+ $('Dialog').onclose=()=>{seq++;photos=[];$('Photos').replaceChildren()};
+ $('Add').onclick=()=>$('File').click();
+ $('Form').onsubmit=async e=>{
+   e.preventDefault();if($('Save').disabled)return;
+   const row={id:editId||uid(),updated:Date.now(),date:$('Date').value,horse:$('Horse').value.trim(),minutes:Number($('Minutes').value),activity:$('Activity').value,mood:$('Mood').value,text:$('Text').value.trim(),photos};
+   if(!row.horse)return msg('Skriv hestens navn.');
+   if(!row.activity&&!row.mood&&!row.text&&!row.minutes&&!photos.length)return msg('Tilføj et billede, et humør, en aktivitet, ridetid eller en note.');
+   $('Save').disabled=true;
+   try{await storage(true,t=>t.put(row));month=row.date.slice(0,7);$('Search').value='';$('Dialog').close();say('Indlæg gemt.');render()}
+   catch{msg('Kunne ikke gemme. Tjek ledig plads, eller prøv med færre billeder.');$('Save').disabled=false}
+ };
+ function move(n){const d=day(month+'-01');d.setMonth(d.getMonth()+n);month=d.toLocaleDateString('sv-SE').slice(0,7);say('');render()}
+ $('Prev').onclick=()=>move(-1);$('Next').onclick=()=>move(1);
+ $('Today').onclick=()=>{month=today().slice(0,7);$('Search').value='';say('');render()};
+ $('Search').oninput=()=>{say('');render()};
+ $('Export').onclick=async()=>{
+   try{const entries=await read();const url=URL.createObjectURL(new Blob([JSON.stringify({format:'BalinaDiary1',entries})],{type:'application/json'}));
+    const a=node('a');a.href=url;a.download='Hestedagbog-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+   catch{say('Kopien kunne ikke gemmes.')}
+ };
+ $('Import').onclick=()=>$('Load').click();
+ $('Load').onchange=async()=>{
+   const file=$('Load').files[0];if(!file)return;$('Load').value='';
+   try{
+     const data=JSON.parse(await file.text());
+     if(data.format!=='BalinaDiary1'||!Array.isArray(data.entries))throw Error();
+     for(const r of data.entries){
+       if(!['id','horse','date','mood','activity','text'].every(k=>typeof r[k]==='string')||!/^\d{4}-\d{2}-\d{2}$/.test(r.date)||day(r.date).toLocaleDateString('sv-SE')!==r.date||!Number.isInteger(r.minutes)||r.minutes<0||r.minutes>1440||!Number.isFinite(r.updated)||!Array.isArray(r.photos)||r.photos.length>4||!r.photos.every(p=>typeof p==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(p)))throw Error();
+     }
+     const ids=new Set((await read()).map(x=>x.id));
+     const more=data.entries.filter(x=>!ids.has(x.id));
+     if(!more.length)return say('Ingen nye indlæg i kopien.');
+     if(!confirm('Tilføj '+more.length+' indlæg? Eksisterende indlæg bevares.'))return;
+     await storage(true,t=>{for(const r of more)t.add(r)});
+     month=more.map(r=>r.date).sort().pop().slice(0,7);$('Search').value='';say('Dagbogen er indlæst.');render()
+   }catch{say('Kunne ikke indlæse kopien. Tjek filen og ledig plads.')}
+ };
+ window.addEventListener('hashchange',()=>{if(location.hash==='#dagbog')render();else if($('Dialog').open)$('Dialog').close()});
+ try{
+   const req=indexedDB.open('BalinaHorseDiary',1);
+   req.onupgradeneeded=()=>req.result.createObjectStore('days',{keyPath:'id'});
+   req.onsuccess=()=>{db=req.result;render()};
+   req.onerror=()=>say('Browseren kunne ikke åbne den lokale dagbog.')
+ }catch{say('Denne browser tillader ikke lokal lagring.')}
+})();
+</script></body></html>
