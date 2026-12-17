@@ -813,13 +813,53 @@ body:is([data-view="home"],[data-view="rugs"]) .balina-title #statusPills:empty{
 </style>
 <div id="guideError" role="status"></div>
 <button id="guideOpen" type="button" onclick="askGuide(false)">Vis anbefaling</button>
-<details class="period-settings" id="guideSettings"><summary>Ret dækken eller hesteprofil</summary>
+<style>
+#daekken #guideSettings{background:white;border:0;padding:0;margin:10px 0 0}
+#guideSettings summary{display:flex;align-items:center;gap:10px;list-style:none;padding:13px 15px;min-height:48px;line-height:1.35;font-size:.92rem;font-weight:700;letter-spacing:0;text-transform:none;color:#633e59;background:#fbf0f5;border-radius:16px}
+#guideSettings summary::-webkit-details-marker{display:none}
+#guideSettings summary::after{content:"";width:8px;height:8px;flex:none;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 3px 0 auto}
+#guideSettings[open]>summary:after,#guideSettings #profileMore[open]>summary:after{transform:rotate(225deg);margin-top:4px}
+#guideSettings summary svg{flex:none}
+#guideSettings[open]>summary{border-radius:18px 18px 0 0}
+#guideSettings #winterQuick,#guideSettings #winterFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0}
+#guideSettings #winterQuick{background:#fbf0f5;padding:4px 14px 14px;border-radius:0 0 18px 18px}
+#guideSettings label{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;gap:7px;margin:0;min-width:0;color:#564356;font-size:.84rem;font-weight:650;line-height:1.35}
+#guideSettings :is(select,input:not([type=checkbox])){box-sizing:border-box;min-width:0;width:100%;margin:0;border:1px solid #e8dce6;border-radius:13px;background-color:white;color:#433448;font-weight:500;line-height:1.3;font-size:16px;min-height:46px;padding:10px 12px}
+#guideSettings label:has(input[type=checkbox]){background:white;flex-direction:row;align-items:center;justify-content:space-between;border:1px solid #ece3ee;border-radius:13px;padding:11px 12px;min-height:46px;cursor:pointer}
+#guideSettings label:has(input:checked){background:#fffafc;border-color:#deb8ce}
+#guideSettings input[type=checkbox]{appearance:none;-webkit-appearance:none;box-sizing:border-box;flex:none;width:42px;height:24px;min-height:0;margin:0;border:none;border-radius:14px;padding:3px;background:#928a99;cursor:pointer}
+#guideSettings input[type=checkbox]:checked{background:#a45279}
+#guideSettings input[type=checkbox]::before{display:block;content:"";width:18px;height:18px;border-radius:50%;background:white;box-shadow:0 1px 3px #603c5a40}
+#guideSettings input[type=checkbox]:checked::before{transform:translateX(18px)}
+@media(prefers-reduced-motion:no-preference){#guideSettings input[type=checkbox]::before{transition:transform .18s ease}}
+#guideSettings #winterQuick label:has(#wfnow){grid-column:1/-1}
+#guideSettings #winterQuick label:has(#wfwaterproof){align-self:end}
+#guideSettings #profileMore{background:#f4f0fa;border:0;border-radius:18px;margin:12px 0;padding:0}
+#guideSettings #profileMore summary{background:transparent;color:#594772}
+#guideSettings .horse-settings-body{padding:2px 14px 14px}
+#guideSettings .profile-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+#guideSettings .profile-tools label{flex:1 1 130px}
+#guideSettings .profile-tools button{border:1px solid #ded2e9;background:white;color:#684977;border-radius:13px;min-height:46px;padding:8px 13px;font-size:.84rem;margin:0}
+#guideSettings #removeHorseButton{color:#943857}
+#guideSettings .horse-settings-body p{color:#635873;line-height:1.5;font-size:.8rem;margin:13px 0 16px}
+#guideSettings>button{display:block;width:100%;border:0;border-radius:16px;min-height:50px;margin:0;padding:13px 16px;background:#804462;color:white;font-size:.94rem;font-weight:700}
+#guideSettings :focus-visible{outline:3px solid #a56594;outline-offset:2px}
+@media(max-width:600px){
+ #guideSettings #winterFields label:has(input[type=checkbox]){grid-column:1/-1}
+ #guideSettings #winterQuick{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:9px;padding:4px 10px 12px}
+ #guideSettings .horse-settings-body{padding:2px 10px 12px}
+ #guideSettings summary{padding:12px 10px;font-size:.87rem}
+ #guideSettings #winterQuick label:has(#wfwaterproof){padding:10px 8px;gap:4px;font-size:.79rem}
+ #guideSettings #winterFields{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+}
+@media(max-width:380px){#guideSettings #winterQuick{grid-template-columns:minmax(0,1fr)}}
+</style><details class="period-settings" id="guideSettings"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7H8M14 7H21M3 17H12M18 17H21M14 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM18 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"/></svg>Ret dækken eller hesteprofil</summary>
 <div id="winterQuick" class="profile-grid" onchange="useHilleroed()"></div>
-<details id="profileMore"><summary>Hesteprofil og indstillinger</summary>
+<details id="profileMore"><summary><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0Z"/></svg>Hesteprofil og indstillinger</summary><div class="horse-settings-body"><div class="profile-tools">
 <label>Profil <select id="horsePicker" onchange="pickHorse(this.value)"></select></label>
-<button class="secondary" onclick="newHorse()">Tilføj hest</button><button id="removeHorseButton" class="secondary" onclick="removeHorse()" hidden>Slet profil</button>
+<button class="secondary" onclick="newHorse()">＋ Tilføj hest</button><button id="removeHorseButton" class="secondary" onclick="removeHorse()" hidden>Slet profil</button></div>
 <p class="small">Profiler gemmes i denne browser. Vejret gælder Ny Hammersholt. Andre heste får en generel vurdering. Resten af appen tilhører Balina.</p>
-<div id="winterFields" onchange="useHilleroed()" class="profile-grid"></div>
+<div id="winterFields" onchange="useHilleroed()" class="profile-grid"></div></div>
 </details>
 <button onclick="saveWinter()">Gem og vis anbefaling</button>
 </details>
@@ -3375,7 +3415,7 @@ function assess(p,hours){
 
 const byId=id=>document.getElementById(id)
 const winterFields={
- age:['Alder','number'],breed:['Race','text'],loss:['Taber huld om vinteren','check'],priorCool:['Tidligere kølig i frost','check'],neck:['Normalt hals om vinteren','check'],grams:['Faktisk dækken i alt (g)','number'],waterproof:['Vandtæt','check'],now:['Hvordan føles hesten?',['Ikke tjekket','Kold','Kølig','Tilpas','Varm','Svedig','Våd']],
+ age:['Alder','number'],breed:['Race','text'],loss:['Taber huld om vinteren','check'],priorCool:['Tidligere kølig i frost','check'],neck:['Normalt hals om vinteren','check'],grams:['Dækken i alt (g)','number'],waterproof:['Vandtæt','check'],now:['Hvordan føles hesten?',['Ikke tjekket','Kold','Kølig','Tilpas','Varm','Svedig','Våd']],
  outside:['Døgnfold','check'],exposed:['Begrænset læ','check'],clipped:['Klippet','check'],lowCondition:['Slank','check'],coldSensitive:['Kuldefølsom','check'],windSensitive:['Vindfølsom','check'],rainSensitive:['Regnfølsom','check']}
 function winterData(){return JSON.parse(localStorage.getItem('winterProfiles1')||'null')||{id:'balina',items:{balina:{name:'Balina',age:15,breed:'Dansk Varmblod',loss:true,priorCool:true,neck:true,waterproof:true}}}}
 function pickHorse(id){
