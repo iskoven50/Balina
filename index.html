@@ -583,6 +583,26 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 #linerInventory input:focus-visible{outline:2px solid #713a60;outline-offset:3px}
 @media(max-width:620px){#linerInventory{grid-template-columns:1fr;padding:12px;gap:7px}#linerInventory label{min-height:48px;padding:10px}}
 </style>
+<style>
+.care-photo{background:linear-gradient(115deg,#fff5f9,#f4f0fc);border:1px solid #ecdeed;border-radius:18px;padding:16px}
+.care-photo h3{margin:0 0 10px}
+.care-photo p{margin:10px 0 0}
+.care-photo .camera-label,#healthQuestions+.actions button{background:#895373;color:white;border-radius:24px;padding:12px 18px}
+.care-photo .camera-label:focus-within{outline:2px solid #76415f;outline-offset:3px}
+#healthType,#severity{background-color:#faf7fd;border:1px solid #e4d7e9;border-radius:14px;color:#523d54}
+#healthQuestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#healthQuestions .care-choice{position:relative;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;background:#faf8fc;color:#50485a;border:1px solid #e9e1ef;border-radius:15px;padding:13px;margin:0;line-height:1.4;min-height:60px}
+#healthQuestions .care-choice:has(:checked){background:#fcebf1;border-color:#dea9c0;color:#6b324d}
+#healthQuestions input{position:absolute;opacity:0;width:42px;height:40px;right:13px;margin:0;cursor:pointer}
+#healthQuestions .care-state{display:flex;align-items:center;gap:7px;position:relative;flex:none;font-weight:700;pointer-events:none}
+.care-state:before{content:"Nej";text-align:right;width:3ch}
+.care-state:after{content:"";width:42px;height:24px;background:radial-gradient(circle,white 8.5px,transparent 9px) left center/24px 24px no-repeat #867d91;border-radius:20px}
+#healthQuestions input:checked+.care-state:before{content:"Ja"}
+#healthQuestions input:checked+.care-state:after{background-color:#a34a72;background-position:right center}
+@media(prefers-reduced-motion:no-preference){.care-state:after{transition:background-position .18s ease,background-color .18s ease}}
+#healthQuestions input:focus-visible+.care-state{outline:2px solid #76345c;outline-offset:3px;border-radius:12px}
+@media(max-width:680px){#healthQuestions{grid-template-columns:1fr;gap:8px}#healthQuestions+.actions button{width:100%}}
+</style>
 </head>
 <body data-view="home">
 <div class="wrap">
@@ -911,11 +931,11 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 <section class="card wide" id="sundhed">
 <details class="fold-section"><summary>Sundhed & behandling<span class="fold-hint">Pleje, guide og medicinskab</span></summary><div class="fold-body">
 <div class="premium-lock"><strong>⭐ Balina Premium</strong><br><span class="small muted">Behandlingsvejledning og billedfunktion er foreløbig kun en del af Balinas ejer-version. Vurderingen er vejledende og erstatter ikke dyrlæge.</span></div>
-<p class="small muted">Guiden arbejder i tre niveauer: egen pleje/observation, behandl og følg tæt, eller kontakt dyrlæge. Den kan ikke stille diagnose.</p><div class="subcard"><h3>📷 Tag billede af området</h3><label class="camera-label">📷 Tag billede / vælg foto<input id="healthPhoto" type="file" accept="image/*" capture="environment" onchange="previewHealthPhoto(event)"></label><img id="healthPhotoPreview" class="photo-preview" alt="Forhåndsvisning af foto"><p class="small muted">På telefon åbner knappen som udgangspunkt kameraet. Fotoet forhåndsvises kun lokalt i denne version og gemmes ikke som historik endnu. Undlad billeder med personoplysninger om mennesker.</p></div>
+<p class="small muted">Guiden arbejder i tre niveauer: egen pleje/observation, behandl og følg tæt, eller kontakt dyrlæge. Den kan ikke stille diagnose.</p><div class="subcard care-photo"><h3>Tag billede af området</h3><label class="camera-label">📷 Tag billede / vælg foto<input id="healthPhoto" type="file" accept="image/*" capture="environment" onchange="previewHealthPhoto(event)"></label><img id="healthPhotoPreview" class="photo-preview" alt="Forhåndsvisning af foto"><p class="small muted">På telefon åbner knappen som udgangspunkt kameraet. Fotoet forhåndsvises kun lokalt i denne version og gemmes ikke som historik endnu. Undlad billeder med personoplysninger om mennesker.</p></div>
 
 <div class="formgrid">
 <div>
-<label>Hvad drejer det sig om?</label>
+<label for="healthType">Hvad drejer det sig om?</label>
 <select id="healthType" onchange="renderHealthForm()">
 <option value="wound">Sår</option>
 <option value="mud">Muk / skorper nederst på ben</option>
@@ -924,7 +944,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 </select>
 </div>
 <div>
-<label>Hvor alvorligt ser det ud?</label>
+<label for="severity">Hvor alvorligt ser det ud?</label>
 <select id="severity">
 <option value="mild">Mildt / lille område</option>
 <option value="moderate">Mellem / tydeligt område</option>
@@ -1290,7 +1310,7 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&l
 function renderHealthForm(){
   const t=document.getElementById('healthType').value;
   const host=document.getElementById('healthQuestions');
-  const yesNo=(id,label)=>`<div><label>${label}</label><select id="${id}"><option value="no">Nej</option><option value="yes">Ja</option></select></div>`;
+  const yesNo=(id,label)=>`<label class="care-choice"><span>${label}</span><input id="${id}" type="checkbox" role="switch" autocomplete="off"><span aria-hidden="true" class="care-state"></span></label>`;
   let q='';
   if(t==='wound'){
     q+=yesNo('qBleeding','Bløder det kraftigt eller fortsat?');
@@ -1331,7 +1351,7 @@ function renderHealthForm(){
   host.innerHTML=q;
   document.getElementById('healthResult').innerHTML='';
 }
-function val(id){const e=document.getElementById(id);return e?e.value:'no'}
+function val(id){const e=document.getElementById(id);return e?.type==='checkbox'?(e.checked?'yes':'no'):(e?e.value:'no')}
 function healthBox(cls,title,steps){
   return `<div class="item ${cls}"><strong>${title}</strong><ol class="small">${steps.map(x=>`<li>${x}</li>`).join('')}</ol></div>`;
 }
