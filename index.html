@@ -589,19 +589,95 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 #healthQuestions input:focus-visible+.care-state{outline:2px solid #76345c;outline-offset:3px;border-radius:12px}
 @media(max-width:680px){#healthQuestions{grid-template-columns:1fr;gap:8px}#healthQuestions+.actions button{width:100%}}
 </style>
+
 <style>
-header.balina-hero, #appMain>.card{position:relative;isolation:isolate}
-:is(header.balina-hero,#appMain>.card)::before,
-:is(header.balina-hero,#appMain>.card)::after{
- content:"";display:block;position:absolute;inset:0;pointer-events:none;z-index:-1;
- border-radius:inherit;background:var(--sky-a,none) no-repeat left top;
+#linerInventory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:16px;background:linear-gradient(125deg,#fffafd,#faf8ff);border-radius:18px}
+#linerInventory>strong{grid-column:1/-1;color:#594657;font-size:.95rem;margin-bottom:2px}
+#linerInventory label{display:flex;flex-direction:row;align-items:center;gap:10px;padding:12px;border:1px solid #e6dfe7;border-radius:14px;background:white;cursor:pointer;color:#635865;min-height:64px}
+#linerInventory label:has(:checked){background:#f8eaf2;border-color:#e3bfd4;color:#623851}
+#linerInventory label:has(:checked):has(small){background:#eaf3f3;border-color:#bcdada;color:#365e60}
+#linerInventory label span{flex:1;min-width:0;line-height:1.35;font-weight:650}
+#linerInventory small{display:block;font-weight:450;font-size:.76rem;margin-top:3px}
+#linerInventory input{appearance:none;flex:none;width:40px;height:24px;min-height:0;box-sizing:border-box;margin:0;padding:3px;border:0;border-radius:20px;background:#928b98;cursor:pointer}
+#linerInventory input:checked{background:#a45580}
+#linerInventory label:has(small) input:checked{background:#488080}
+#linerInventory input:before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:white;box-shadow:0 1px 3px #44223a33}
+#linerInventory input:checked:before{transform:translateX(16px)}
+#linerInventory input:focus-visible{outline:2px solid #713a60;outline-offset:3px}
+@media(max-width:620px){#linerInventory{grid-template-columns:1fr;padding:12px;gap:7px}#linerInventory label{min-height:48px;padding:10px}}
+
+body:not([data-view="rugs"]){
+ --berry:#74405f;--rose-paper:#faedf3;--plum:#493849;--fine:#eadfe7;
 }
-:is(header.balina-hero,#appMain>.card)::after{background-image:var(--sky-b,none)}
-@media(prefers-reduced-motion:no-preference){
- :is(header.balina-hero,#appMain>.card)::before{animation:skyFloat 5s ease-in-out infinite alternate}
- :is(header.balina-hero,#appMain>.card)::after{animation:skyFloat 7s ease-in-out -4s infinite alternate-reverse}
+body:not([data-view="rugs"]) .balina-hero{background:#fff6f8;border:1px solid #f1dce7;border-radius:26px;box-shadow:0 6px 21px #5e35500a;min-height:0;padding:19px 24px!important;gap:22px!important}
+body:not([data-view="rugs"]) .balina-hero .balina-photo{width:112px!important;height:112px!important;border-radius:50% 50% 20px 20px!important;border:4px solid white;box-shadow:0 0 0 1px #e5bfce,0 5px 12px #562b421a}
+body:not([data-view="rugs"]) .balina-title .eyebrow{color:#925572}
+body:not([data-view="rugs"]) .balina-title h1{color:#633952;margin:0!important}
+body:not([data-view="rugs"]) .balina-title .sub br{display:none}
+body:not([data-view="rugs"]) .app-nav{gap:4px;padding:6px;border-radius:22px;background:#fff;box-shadow:0 5px 22px #5632520d}
+body:not([data-view="rugs"]) .app-nav a{background:#fff;border-radius:16px;min-height:52px;color:#625568;font-weight:650}
+body:not([data-view="rugs"]) .app-nav a[aria-current="page"]{background:#f6e1ec;box-shadow:none;color:#703553;font-weight:800}
+#appMain>:is(#homeSummary,#mere,#kalender,#sundhed,#oevelser,#status,#konto,#foder,#stoerrelser,#feedback,#credits,#backup){
+ border-radius:24px;border:1px solid var(--fine);box-shadow:0 6px 22px #583a590b;color:var(--plum)
 }
-@keyframes skyFloat{from{background-position:0 -2px}to{background-position:0 2px}}
+#homeSummary .welcome-row{padding:0 0 16px}
+#homeSummary .eyebrow-soft,#mere .section-eyebrow{font-size:.7rem;letter-spacing:.16em;color:#975876}
+#homeSummary h2,#mere h2,#kalender h2{font-size:clamp(1.28rem,3vw,1.58rem);letter-spacing:-.035em;color:#473548;text-align:left;margin:4px 0}
+#todayStamp{display:flex;flex-direction:column;align-items:center;padding:6px 13px;border:1px solid #ecdce9;border-radius:15px;background:#fff8fb;line-height:1.15;color:var(--berry);font-weight:750;font-size:.73rem;text-transform:uppercase;letter-spacing:.06em}
+#todayStamp b{font-size:1.34rem;font-variant-numeric:tabular-nums}
+#homeSummary .overview-tile{padding:15px;border-radius:18px;gap:12px}
+#homeSummary .tile-lilac{background:#f1ecfb;color:#514069}
+#homeSummary .tile-peach{background:#fdf0e6;color:#71483c}
+#homeSummary .overview-icon,#mere .more-icon{background:#ffffffcf;color:inherit;display:grid;place-items:center;width:42px;height:42px;border-radius:15px;flex:none}
+#homeSummary .overview-tile small,#homeSummary .overview-tile em{color:inherit}
+#homeSummary .overview-tile strong{font-size:.96rem}
+#homeSummary .overview-tile em{font-size:.78rem}
+#mere .more-grid a{padding:15px;border:0;border-radius:19px;background:#f4eefb;color:#594672}
+#mere .more-grid a:nth-child(4n+2){background:#e8f3eb;color:#345f51}
+#mere .more-grid a:nth-child(4n+3){background:#fff0e7;color:#814f40}
+#mere .more-grid a:nth-child(4n+4){background:#f9eaf1;color:#774262}
+#mere .more-grid small{color:inherit;font-size:.8rem}
+#mere .more-grid strong{font-size:1rem}
+#kalender .mini-cal-head{background:#f6edf6;border-radius:16px;padding:4px;text-transform:capitalize;color:#693f60}
+#kalender .cal-nav{width:42px;height:42px;background:#fff;border-radius:14px}
+#kalender .cal-day{min-height:40px;padding:2px;border-radius:12px;font-variant-numeric:tabular-nums}
+#kalender .cal-day.is-today{background:#793f62;color:white}
+#kalender .cal-day.is-today i{background:white!important}
+#kalender .next-appt-card{background:#f1ecfb;border:0;border-radius:18px;padding:18px}
+#kalender .module-note{font-size:.82rem;line-height:1.55;background:#faf8fb;border:0;border-radius:14px;color:#625368}
+:is(#sundhed,#status,#konto,#foder,#stoerrelser,#backup,#credits,#feedback,#kalender) details>summary{min-height:46px;color:#653d59;line-height:1.35;padding-block:12px}
+:is(#sundhed,#status,#konto,#foder,#stoerrelser,#backup,#credits,#feedback,#kalender) .fold-section>summary{background:#faf0f5;padding:14px;border-radius:16px}
+:is(#sundhed,#status,#konto,#foder,#stoerrelser,#backup,#feedback,#kalender) :is(select,textarea,input:not([type=checkbox],[type=radio],[type=file],[type=hidden],[type=range],[type=color])){min-height:46px;border:1px solid #e6d9e3;border-radius:14px;background-color:#fffcfe;color:#463649}
+:is(#sundhed,#status,#konto,#foder,#stoerrelser,#backup,#feedback,#kalender) .actions button{min-height:44px;border-radius:15px}
+:is(#sundhed,#status,#konto,#foder,#stoerrelser,#backup,#feedback,#kalender) .actions button:not(.secondary,.danger,.ghost,[disabled]){background:#834867;color:white}
+#sundhed .care-photo{background:#f5eef9;border:0;padding:18px;border-radius:19px}
+#sundhed #healthQuestions .care-choice:has(:checked){background:#fbe2eb;border-color:#cf91ac}
+#backup .screen-toggle{background:#faeef5;padding:13px;border-radius:16px}
+#appMain #oevelser .ride-header{background:#ebf3eb;border:0;text-align:center;padding:18px}
+#appMain #oevelser .ride-header h2{font-size:.74rem;letter-spacing:.15em;text-transform:uppercase}
+#appMain #oevelser .ride-header h3{font-size:1.45rem;color:#344f43}
+#appMain #oevelser .ride-header p{margin:auto}
+#appMain #oevelser .ride-modes{background:#f6eff6;padding:5px;border-radius:18px;gap:3px}
+#appMain #oevelser .ride-modes button{border:0;background:transparent}
+#appMain #oevelser .ride-modes button[aria-pressed=true]{background:white;box-shadow:0 2px 6px #5425481a}
+#appMain #oevelser .ride-player{background:#f9eaf2;border:0;border-radius:19px;padding:15px}
+#appMain #oevelser audio{width:100%}
+#appMain #oevelser .ride-player #ridePlay{background:#78405e;min-height:48px}
+@media(max-width:700px){
+ body:not([data-view="rugs"]) .balina-hero{padding:14px!important;gap:14px!important}
+ body:not([data-view="rugs"]) .balina-hero .balina-photo{width:76px!important;height:83px!important}
+ body:not([data-view="rugs"]) .balina-hero .balina-title .eyebrow{font-size:.6rem!important}
+ body:not([data-view="rugs"]) .balina-hero .balina-title .sub{font-size:.75rem!important}
+ body:not([data-view="rugs"]) .app-nav{border-radius:20px 20px 0 0;padding:6px 5px calc(7px + env(safe-area-inset-bottom));gap:1px;box-shadow:0 -4px 18px #58335012}
+ body:not([data-view="rugs"]) .app-nav a{font-size:clamp(.56rem,2.52vw,.69rem);padding:7px 0;gap:5px}
+ #homeSummary .overview-grid{grid-template-columns:1fr;gap:9px}
+ #homeSummary .overview-tile{padding:12px;min-height:74px}
+ #homeSummary .welcome-row{padding-bottom:12px}
+ #kalender .mini-calendar{gap:2px;grid-template-columns:repeat(7,minmax(0,1fr))}
+ #kalender .cal-day{min-width:0}
+}
+@media(hover:hover){:is(#mere .more-grid a,#homeSummary .overview-tile):hover{box-shadow:inset 0 0 0 2px #87577740}}
+@media(prefers-reduced-motion:no-preference){:is(#mere .more-grid a,#homeSummary .overview-tile):active{transform:scale(.985)}}
 </style>
 </head>
 <body data-view="home">
@@ -628,14 +704,14 @@ header.balina-hero, #appMain>.card{position:relative;isolation:isolate}
 
 <main class="grid" id="appMain">
   <div id="homeSummary" class="home-summary card wide" aria-label="Dagens overblik">
-    <div class="welcome-row"><div><span class="eyebrow-soft">DIT DAGLIGE OVERBLIK</span><h2>Balinas hverdag <span aria-hidden="true">♡</span></h2><p>Dagens vigtigste – resten er kun et tryk væk.</p></div></div>
+    <div class="welcome-row"><div><span class="eyebrow-soft">I DAG</span><h2>Balinas hverdag <span aria-hidden="true">♡</span></h2></div><time id="todayStamp" lang="da"></time></div>
     <div class="overview-grid">
-      <a class="overview-tile tile-lilac" href="#kalender"><span class="overview-icon" aria-hidden="true">▦</span><span><small>NÆSTE AFTALE</small><strong id="homeNextAppointment">Henter aftaler…</strong><em id="homeNextAppointmentMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
-      <a class="overview-tile tile-peach" href="#kalender"><span class="overview-icon" aria-hidden="true">♧</span><span><small>HUSK</small><strong id="homeFarrier">Henter smededato…</strong><em>Smed og pleje</em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
+      <a class="overview-tile tile-lilac" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15L11 17L15 13"/></svg></span><span><small>NÆSTE AFTALE</small><strong id="homeNextAppointment">Henter aftaler…</strong><em id="homeNextAppointmentMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
+      <a class="overview-tile tile-peach" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20C-5-3 29-3 20 20L16 19C22 2 2 2 8 19ZM6 10V11M18 10V11M12 5H12.2"/></svg></span><span><small>HUSK</small><strong id="homeFarrier">Henter smededato…</strong><em>Smed og pleje</em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
     </div>
   </div>
   <section class="card wide more-hub" id="mere" aria-label="Flere funktioner">
-    <div class="section-eyebrow">ALT OM BALINA</div><h2>Hvad vil du gøre?</h2><p class="section-lead">Vælg det, du har brug for. Dine registreringer er bevaret.</p>
+    <div class="section-eyebrow">ALT OM BALINA</div><h2>Mere om Balina</h2>
     <div class="more-grid">
       <a href="#status"><span class="more-icon lilac">♞</span><span><strong>Balinas profil</strong><small>Fold, boks, pels og klipning</small></span><span aria-hidden="true">›</span></a>
       <a href="#foder"><span class="more-icon peach">♧</span><span><strong>Foderplan</strong><small>Foder og tilskud</small></span><span aria-hidden="true">›</span></a>
@@ -893,14 +969,14 @@ header.balina-hero, #appMain>.card{position:relative;isolation:isolate}
 </div></details></section>
 
 <section class="card wide" id="kalender">
-<h2>📅 Kalender & aftaler</h2><div class="module-note">Påmindelser vises som badges/banner <strong>inde i appen</strong>. Der sendes ikke push-notifikationer i denne version. Aftaler kan markeres fælles, privat eller skjult for delte brugere.</div>
+<h2>Kalender & aftaler</h2><div class="module-note">Påmindelser vises som badges/banner <strong>inde i appen</strong>. Der sendes ikke push-notifikationer i denne version. Aftaler kan markeres fælles, privat eller skjult for delte brugere.</div>
 
 <div class="calendar-layout">
   <div>
     <div class="mini-cal-head">
-      <button class="cal-nav" onclick="changeCalendarMonth(-1)">‹</button>
+      <button class="cal-nav" aria-label="Forrige måned" onclick="changeCalendarMonth(-1)">‹</button>
       <strong id="calendarMonthTitle">—</strong>
-      <button class="cal-nav" onclick="changeCalendarMonth(1)">›</button>
+      <button class="cal-nav" aria-label="Næste måned" onclick="changeCalendarMonth(1)">›</button>
     </div>
     <div id="miniCalendar" class="mini-calendar"></div>
   </div>
@@ -1798,7 +1874,7 @@ function getLinerInventory(){
 function renderLinerInventory(){
   const host=document.getElementById('linerInventory');if(!host)return;
   const inv=getLinerInventory();
-  host.innerHTML=`<strong>Horseware-linere:</strong>${inv.map(x=>`<label><input type="checkbox" ${x.owned?'checked':''} onchange="setLinerOwned('${x.id}',this.checked)">${esc(x.name)}${x.type==='dry'?' · tørring, ikke varme':''}</label>`).join('')}`;
+  host.innerHTML=`<strong>Horseware-linere</strong>${inv.map(x=>`<label><span>${esc(x.name)}${x.type==='dry'?'<small>Til tørring, ikke varme</small>':''}</span><input type="checkbox" role="switch" ${x.owned?'checked':''} onchange="setLinerOwned('${x.id}',this.checked)"></label>`).join('')}`;
 }
 function setLinerOwned(id,owned){const s=getState();s.linerInventory=getLinerInventory();const x=s.linerInventory.find(y=>y.id===id);if(x)x.owned=owned;setState(s);renderLinerInventory();renderWardrobe();useHilleroed()}
 function renderWardrobe(){
@@ -3664,69 +3740,19 @@ function updateQuarterRug(){
   sync();
 })();
 </script>
-<script>
-(() => {
- const cards = [...document.querySelectorAll('header.balina-hero,#appMain>.card')];
- const colors=['#dda1bd','#bea8db','#e4bc83','#e8afca','#abbfdb'];
- function scatter(card,index){
-   const w=card.clientWidth,h=card.clientHeight;
-   if(!w||!h)return;
-   const box=card.getBoundingClientRect(), left=box.left+card.clientLeft, top=box.top+card.clientTop;
-   const rows=new Map(), band=y=>Math.floor(y/60);
-   function reserve(x,y,r,b){
-     for(let i=band(y);i<=band(b);i++){
-       if(!rows.has(i))rows.set(i,[]);
-       rows.get(i).push({x,y,r,b});
-     }
-   }
-   function block(rect){
-     if(rect.width&&rect.height)reserve(rect.left-left-11,rect.top-top-12,rect.right-left+11,rect.bottom-top+12);
-   }
-   const walker=document.createTreeWalker(card,NodeFilter.SHOW_TEXT),range=document.createRange();
-   while(walker.nextNode()){
-     const n=walker.currentNode;
-     if(!n.data.trim()||n.parentElement.closest('script,style,option,button,select,textarea'))continue;
-     range.selectNodeContents(n);
-     for(const rect of range.getClientRects())block(rect);
-   }
-   card.querySelectorAll('button,input,textarea,select,img,video,audio,svg,canvas,iframe,a,table,[contenteditable=true]').forEach(el=>block(el.getBoundingClientRect()));
-   let seed=12345+index*7127;
-   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
-   const layers=['',''];
-   const nx=Math.max(2,Math.round(w/107)),ny=Math.max(1,Math.round(h/81));
-   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
-     for(let k=0;k<14;k++){
-       const x=Math.round(10+(i+rand())*(w-20)/nx),y=Math.round(11+(j+rand())*(h-22)/ny);
-       if((rows.get(band(y))||[]).some(a=>x>=a.x&&x<=a.r&&y>=a.y&&y<=a.b))continue;
-       reserve(x-51,y-45,x+51,y+45);
-       const color=colors[Math.floor(rand()*colors.length)],size=(.48+rand()*.63).toFixed(2);
-       layers[(i+j)%2]+='<path fill="'+color+'" transform="translate('+x+' '+y+') rotate('+Math.round(rand()*32-16)+') scale('+size+')" d="M0 -6Q.9 -.9 5 0Q.9 .9 0 6Q-.9 .9 -5 0Q-.9 -.9 0 -6Z"/>';
-       break;
-     }
-   }
-   layers.forEach((paths,i)=>{
-     const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'+paths+'</svg>';
-     card.style.setProperty(i?'--sky-b':'--sky-a',paths?'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")':'none');
-   });
+<script>(() => {
+ const stamp=document.getElementById('todayStamp');
+ function updateStamp(){
+   const date=new Date();
+   const fmt=options=>date.toLocaleDateString('da-DK',options);
+   const day=document.createElement('b');
+   day.textContent=date.getDate();
+   stamp.replaceChildren(day,fmt({month:'short'}).replace('.',''));
+   stamp.setAttribute('aria-label',fmt({dateStyle:'full'}));
+   stamp.dateTime=[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
  }
- const dirty=new Set();
- let frame=0;
- function queue(card){
-   dirty.add(card);
-   if(!frame)frame=requestAnimationFrame(()=>{
-     frame=0;
-     for(const c of dirty)scatter(c,cards.indexOf(c));
-     dirty.clear();
-   });
- }
- const resize=window.ResizeObserver&&new ResizeObserver(entries=>entries.forEach(e=>queue(e.target)));
- cards.forEach(card=>{
-   resize?.observe(card);
-   new MutationObserver(()=>queue(card)).observe(card,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','open','class']});
-   queue(card);
- });
- document.fonts?.ready.then(()=>cards.forEach(queue));
- window.addEventListener('resize',()=>cards.forEach(queue));
-})();
-</script>
+ updateStamp();
+ window.addEventListener('pageshow',updateStamp);
+ document.addEventListener('visibilitychange',updateStamp);
+})();</script>
 </body></html>
