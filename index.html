@@ -1134,7 +1134,7 @@ function openHashSection(){
     if(selected)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
   });
   const section=document.getElementById(id);
-  if(section && id!=='hjem' && id!=='mere'){
+  if(section && id!=='hjem' && id!=='mere' && id!=='oevelser'){
     const d=section.querySelector(':scope > details.fold-section, :scope > details:not(.legal-note)');
     if(d)d.open=true;
   }
@@ -1143,6 +1143,9 @@ function openHashSection(){
 }
 window.addEventListener('hashchange',openHashSection);
 window.addEventListener('DOMContentLoaded',openHashSection);
+window.addEventListener('pageshow', event => {
+  if (!event.persisted) document.getElementById('rideTranscript').open = false;
+});
 
 {
   const service = 'https://balina-feedback.peacefulboat8.chatgpt.site';
