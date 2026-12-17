@@ -603,39 +603,10 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 #healthQuestions input:focus-visible+.care-state{outline:2px solid #76345c;outline-offset:3px;border-radius:12px}
 @media(max-width:680px){#healthQuestions{grid-template-columns:1fr;gap:8px}#healthQuestions+.actions button{width:100%}}
 </style>
-<style>
-header.balina-hero{position:relative;isolation:isolate;overflow:hidden}
-.balina-charms{position:absolute;right:5%;top:50%;transform:translateY(-50%);width:23%;max-width:178px;pointer-events:none}
-@media(max-width:700px){.balina-charms{right:3%;width:21%}}
-@media(max-width:490px){.balina-charms{top:12px;right:8px;transform:none;width:19%}}
-@media(max-width:365px){.balina-charms{width:15%}}
-</style>
-<style>
-body{--balina-motifs:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22270%22%20height%3D%22160%22%20viewBox%3D%220%200%20270%20160%22%20fill%3D%22none%22%20stroke-width%3D%221.6%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%0A%3Cpath%20transform%3D%22translate(24%2043)%20rotate(-17)%22%20stroke%3D%22%23d191a5%22%20fill%3D%22%23fbe3ea%22%20d%3D%22M0%207C-15-3-5-10%200-5C5-10%2015-3%200%207Z%22%2F%3E%0A%3Cpath%20transform%3D%22translate(105%2018)%22%20fill%3D%22%23f6dbac%22%20stroke%3D%22%23dcaf7e%22%20d%3D%22M0-7Q1-1%206%200Q1%201%200%207Q-1%201-6%200Q-1-1%200-7Z%22%2F%3E%0A%3Cg%20transform%3D%22translate(182%2051)%20rotate(19)%22%20stroke%3D%22%23b096be%22%3E%3Cpath%20fill%3D%22%23f2e6f6%22%20d%3D%22M-9-9C-19%2018%2019%2018%209-9L5-8C12%2010-12%2010-5-8Z%22%2F%3E%3Cpath%20d%3D%22M-8-3v.3M8-3v.3M-6%204l.2.2M6%204l-.2.2%22%2F%3E%3C%2Fg%3E%0A%3Cg%20transform%3D%22translate(86%20118)%20rotate(32)%22%20stroke%3D%22%2396b7a5%22%20fill%3D%22%23e1efe5%22%3E%3Cpath%20d%3D%22M0%209V-5M0%204Q-9%203-9-5Q-1-4%200%204ZM0-2Q1-11%208-11Q8-3%200-2Z%22%2F%3E%3C%2Fg%3E%0A%3Cpath%20transform%3D%22translate(227%20128)%20rotate(14)%22%20stroke%3D%22%23d7a2b3%22%20d%3D%22M0%206C-13-3-4-9%200-4C4-9%2013-3%200%206Z%22%2F%3E%0A%3Cpath%20stroke%3D%22%23b6a3cf%22%20d%3D%22M14%20137h8m-4-4v8M244%2021h6m-3-3v6%22%2F%3E%0A%3Ccircle%20cx%3D%22139%22%20cy%3D%2289%22%20r%3D%222.3%22%20fill%3D%22%23e2bbce%22%2F%3E%3Ccircle%20cx%3D%22252%22%20cy%3D%2285%22%20r%3D%222.3%22%20fill%3D%22%23b5cfbf%22%2F%3E%0A%3C%2Fsvg%3E");background:#fff var(--balina-motifs) repeat}
-.wrap{background:#fff var(--balina-motifs) repeat-x left bottom -45px / 216px 128px}
-#homeSummary .welcome-row>div:first-child{flex:0 1 auto}
-#homeSummary .welcome-flower{font-size:0;align-self:stretch;flex:1 0 23%;background:var(--balina-motifs) repeat-x left center / 166px 98px}
-header.balina-hero{background:#fff}
-header.balina-hero .balina-charms{display:none}
-header.balina-hero::after{content:"";position:absolute;right:2%;top:0;bottom:0;width:41%;background:var(--balina-motifs) repeat left center;pointer-events:none}
-@media(max-width:720px){header.balina-hero::after{width:29%;background-size:190px 113px}}
-@media(max-width:490px){header.balina-hero::after{width:18%;background-size:150px 89px}#homeSummary .welcome-flower{background-size:150px 89px}}
-@media(max-width:365px){header.balina-hero::after{width:12%}}
-</style>
 </head>
 <body data-view="home">
 <div class="wrap">
 <header class="balina-hero">
-<svg class="balina-charms" aria-hidden="true" focusable="false" viewBox="0 0 170 100" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
-<g transform="translate(78 52) rotate(-17)" stroke="#96728d">
-<path fill="#eeddea" d="M-19-20C-25-3-25 23 0 23S25-3 19-20L10-18C15-2 15 14 0 14S-15-2-10-18Z"/>
-<path d="M-16-11v1m-1 8v1m2 8 .5 1M16-11v1m1 8v1m-2 8-.5 1M-8 16l1 .5m15-.5-1 .5"/>
-</g>
-<path transform="translate(25 26) rotate(-12)" fill="#f3cdd5" stroke="#ba7889" d="M0 10C-22-4-7-15 0-6C7-15 22-4 0 10Z"/>
-<g transform="translate(128 82) rotate(25)" stroke="#749589" fill="#dbe9df">
-<path d="M0 0Q-2-13 1-30" fill="none"/>
-<path d="M0-6Q-15-8-14-20Q-2-19 0-6ZM0-15Q0-29 13-30Q13-18 0-15ZM1-26Q-11-34-5-43Q5-37 1-26Z"/>
-</g></svg>
       <img src="balina-profil.jpg" alt="Balina – profilbillede" class="balina-photo">
       <div class="balina-title">
         <div class="eyebrow">BALINA – HESTELOGBOG</div>
