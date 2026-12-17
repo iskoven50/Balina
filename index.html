@@ -603,10 +603,37 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 #healthQuestions input:focus-visible+.care-state{outline:2px solid #76345c;outline-offset:3px;border-radius:12px}
 @media(max-width:680px){#healthQuestions{grid-template-columns:1fr;gap:8px}#healthQuestions+.actions button{width:100%}}
 </style>
+<style>
+header.balina-hero{position:relative;isolation:isolate;overflow:hidden}
+.balina-meadow{position:absolute;bottom:0;right:0;width:40%;max-height:100%;pointer-events:none;z-index:-1}
+@media(max-width:700px){.balina-meadow{width:32%}}
+@media(max-width:490px){.balina-meadow{width:23%;height:76px;mask-image:linear-gradient(to right,transparent,#000 24%)}}
+@media(max-width:390px){.balina-meadow{width:17%;height:58px}}
+</style>
 </head>
 <body data-view="home">
 <div class="wrap">
 <header class="balina-hero">
+<svg class="balina-meadow" preserveAspectRatio="xMaxYMax slice" aria-hidden="true" focusable="false" viewBox="0 0 320 174" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="meadowFade"><stop stop-color="white" stop-opacity="0"/><stop offset=".35" stop-color="white"/></linearGradient>
+ <mask id="meadowEdge"><rect width="320" height="174" fill="url(#meadowFade)"/></mask>
+ <path id="meadowFir" d="M0 0l-9 18h4l-9 15h6l-10 17h36L8 33h6L5 18h4Z"/>
+ <path id="meadowStar" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8"/>
+</defs>
+<g mask="url(#meadowEdge)">
+<circle cx="221" cy="90" r="52" fill="#fff3ed"/><circle cx="221" cy="90" r="40" fill="#fbe0cb"/>
+<path fill="#f2e7f2" d="M0 144Q86 68 167 106T320 88V174H0Z"/>
+<path fill="#e1ebe4" d="M0 155Q93 164 180 119T320 84V174H0Z"/>
+<g fill="#c6dacc"><use href="#meadowFir" transform="translate(274 57) scale(.95)"/><use href="#meadowFir" transform="translate(306 28) scale(1.6)"/><use href="#meadowFir" transform="translate(249 83) scale(.6)"/></g>
+<path fill="#f6e5ec" d="M0 133Q84 106 174 145T320 131V174H0Z"/>
+<path fill="#d3e2d9" d="M80 174Q180 137 320 99V174Z"/>
+<path fill="#fff8ed" d="M151 174Q228 140 187 137Q150 134 214 113Q167 132 200 132Q258 135 205 174Z"/>
+<g fill="none" stroke="#ad8ca7" stroke-width="2" stroke-linecap="round"><path d="M162 66q7-2 12 4q2-7 10-9M187 49q5-1 8 3q2-5 7-6"/></g>
+<g transform="translate(108 59) rotate(-17)" stroke="#b1849d" stroke-linejoin="round"><path d="M-15-16C-31 34 31 34 15-16L7-14C19 20-19 20-7-14Z" fill="#f3dbe7" stroke-width="1.8"/><path d="M-13-7v1m0 7v1m4 6 1 1M13-7v1m0 7v1m-4 6-1 1" stroke-width="2.4" stroke-linecap="round"/></g>
+<g fill="#d4aec8"><use href="#meadowStar" x="68" y="79"/><use href="#meadowStar" x="141" y="32"/><use href="#meadowStar" x="263" y="28"/></g>
+<path fill="#dfa5b9" d="M145 83c-12-7-4-14 0-9 4-5 12 2 0 9Z"/>
+</g></svg>
       <img src="balina-profil.jpg" alt="Balina – profilbillede" class="balina-photo">
       <div class="balina-title">
         <div class="eyebrow">BALINA – HESTELOGBOG</div>
