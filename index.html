@@ -699,14 +699,50 @@ header.balina-hero .balina-title h1.long-horse{font-size:clamp(1.65rem,5vw,2.7re
 #horseReset{background:none;border:none;color:#80405f;text-decoration:underline;padding:4px 0;box-shadow:none;font-size:.81rem}
 #horseEditor .horseButtons button{flex:1;min-height:46px}
 #horseSave{background:#814469;color:white}
-#horseNote:empty{display:none}</style></head>
+#horseNote:empty{display:none}</style><style>
+body[data-view="home"] header.balina-hero{position:relative;overflow:hidden;isolation:isolate;background:#f8e6eb;border:0;border-radius:26px;padding:0!important;gap:0!important;min-height:clamp(150px,27vw,210px);box-shadow:0 6px 20px #71465d0d}
+body[data-view="home"] .horsePortrait{position:absolute;inset:0 0 0 auto;width:42%;background:#dfb7c5;border-radius:48% 0 0 48% / 100% 0 0 100%;box-shadow:-7px 0 #fff8f4,-22px 0 #efcdd8}
+body[data-view="home"] header.balina-hero .horsePortrait .balina-photo{width:100%!important;height:100%!important;border-radius:inherit!important;object-position:50% 42%;border:none;box-shadow:none}
+body[data-view="home"] #horseEdit{bottom:11px;right:12px;background:#fff9fc;color:#743753;border:1px solid #fff;box-shadow:0 2px 9px #39223538}
+body[data-view="home"] .balina-hero .balina-title{flex:0 0 56%;box-sizing:border-box;padding:20px 10px 20px clamp(16px,4vw,36px)}
+body[data-view="home"] .balina-hero .balina-title h1:not(.long-horse){font-size:clamp(2.35rem,9vw,4.7rem)!important;letter-spacing:-.03em;line-height:1.28}
+.home-date{display:none}
+body[data-view="home"] .balina-title :is(.eyebrow,.sub){display:none}
+body[data-view="home"] .home-date{display:block;color:#734259;font-weight:650;font-size:clamp(.74rem,1.7vw,.96rem)}
+body[data-view="home"] .home-date:first-child{text-transform:uppercase;letter-spacing:.15em;font-size:clamp(.6rem,1.5vw,.75rem)}
+body[data-view="home"] .balina-title #statusPills:empty{display:none}
+#homeSummary .welcome-row{align-items:center;padding-bottom:13px}
+#homeSummary .welcome-row>div{min-width:0;overflow-wrap:anywhere}
+#homeSummary .welcome-row h2{margin:0;font-size:clamp(1.16rem,3vw,1.52rem)}
+#homeSummary .eyebrow-soft{display:none}
+#homeSummary #todayStamp{flex:none;padding:0 0 0 12px;border:0;background:transparent;letter-spacing:.08em;font-size:.7rem;line-height:1.25}
+#homeSummary #todayStamp b{font-size:1.42rem}
+#homeSummary .overview-tile{min-width:0;border-radius:17px}
+#homeSummary .tile-lilac{background:#eee9fa}
+#homeSummary .tile-peach{background:#ffede2}
+#homeSummary .tile-arrow{display:grid;place-items:center;color:inherit;width:22px}
+#homeSummary .stable-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+#homeSummary .stable-links a{display:flex;justify-content:center;align-items:center;gap:9px;min-height:50px;padding:9px 3px;border-radius:15px;text-decoration:none;background:#e6f2eb;color:#345f51;font-size:.85rem;font-weight:700}
+#homeSummary .stable-links a:nth-child(2){background:#e8eff9;color:#405d7b}
+#homeSummary .stable-links a:nth-child(3){background:#fae8ef;color:#824765}
+#homeSummary .stable-links a:is(:hover,:focus-visible){box-shadow:inset 0 0 0 2px currentColor}
+@media(max-width:540px){
+ body[data-view="home"] .horsePortrait{width:40%;box-shadow:-4px 0 #fff8f4,-11px 0 #efcdd8}
+ body[data-view="home"] .balina-hero .balina-title{flex-basis:58%;padding:16px 5px 16px 15px}
+ body[data-view="home"] header.balina-hero .balina-title h1:not(.long-horse){font-size:clamp(1.85rem,8.6vw,2.9rem)!important}
+ #homeSummary .stable-links a{flex-direction:column;gap:4px;font-size:clamp(.65rem,2.9vw,.8rem)}
+ #homeSummary .stable-links{gap:6px;margin-top:9px}
+ #appMain>#homeSummary{padding:14px}
+}
+</style>
+</head>
 <body data-view="home">
 <div class="wrap">
 <header class="balina-hero">
       <div class="horsePortrait"><img src="balina-profil.jpg" alt="Balina – profilbillede" class="balina-photo"><button type="button" id="horseEdit" aria-label="Rediger hestens navn og billede" aria-haspopup="dialog"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4Q18 2 20 4T20 8L8 20 3 21Z M14 6 18 10"/></svg></button></div>
-      <div class="balina-title">
+      <div class="balina-title"><div class="home-date">Min hestelogbog</div>
         <div class="eyebrow">BALINA – HESTELOGBOG</div>
-        <h1>Balina</h1>
+        <h1>Balina</h1><div class="home-date" id="homeWeekday"></div>
         <div class="sub"><strong>Din hests hverdag samlet ét sted</strong><br>Dækkenvagt · kalender · pleje</div>
         <div class="statusbar" id="statusPills" style="justify-content:flex-start;margin-top:12px"></div>
       </div>
@@ -729,6 +765,7 @@ header.balina-hero .balina-title h1.long-horse{font-size:clamp(1.65rem,5vw,2.7re
       <a class="overview-tile tile-lilac" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15L11 17L15 13"/></svg></span><span><small>NÆSTE AFTALE</small><strong id="homeNextAppointment">Henter aftaler…</strong><em id="homeNextAppointmentMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
       <a class="overview-tile tile-peach" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20C-5-3 29-3 20 20L16 19C22 2 2 2 8 19ZM6 10V11M18 10V11M12 5H12.2"/></svg></span><span><small>HUSK</small><strong id="homeFarrier">Henter smededato…</strong><em>Smed og pleje</em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
     </div>
+    <nav class="stable-links" aria-label="Genveje"><a href="#foder"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h20q-1 6-6 8H8q-5-2-6-8ZM12 13Q11 4 4 5q0 7 8 8Zm0 0Q12 3 21 2q-1 9-9 11Z"/></svg>Foderplan</a><a href="#konto"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l13-4q2 0 2 4M4 7h17v14H5q-2 0-2-2V9q0-2 1-2ZM21 12h-5a2 2 0 0 0 0 4h5"/></svg>Hestekonto</a><a href="#stoerrelser"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15 15 2l7 7-13 13ZM6 11l3 3m0-6 2 2m1-5 3 3"/></svg>Udstyr</a></nav>
   </div>
   <section class="card wide more-hub" id="mere" aria-label="Flere funktioner">
     <div class="section-eyebrow">ALT OM BALINA</div><h2>Mere om Balina</h2>
@@ -3766,6 +3803,8 @@ function updateQuarterRug(){
    const date=new Date();
    const fmt=options=>date.toLocaleDateString('da-DK',options);
    const day=document.createElement('b');
+   const weekday=fmt({weekday:'long'});
+   document.getElementById('homeWeekday').textContent=weekday[0].toUpperCase()+weekday.slice(1)+' i stalden';
    day.textContent=date.getDate();
    stamp.replaceChildren(day,fmt({month:'short'}).replace('.',''));
    stamp.setAttribute('aria-label',fmt({dateStyle:'full'}));
