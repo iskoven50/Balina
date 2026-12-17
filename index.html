@@ -590,21 +590,18 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 @media(max-width:680px){#healthQuestions{grid-template-columns:1fr;gap:8px}#healthQuestions+.actions button{width:100%}}
 </style>
 <style>
-.balina-stars{display:inline-block;position:relative;width:clamp(72px,19vw,174px);height:45px;flex:none;vertical-align:middle;pointer-events:none;overflow:hidden}
-.balina-stars i{position:absolute;width:var(--size);height:var(--size);left:var(--x);top:var(--y);background:var(--tone);clip-path:polygon(50% 0,62% 36%,100% 50%,62% 63%,50% 100%,37% 63%,0 50%,37% 36%);animation:balinaTwinkle 5s ease-in-out infinite alternate;animation-delay:var(--delay)}
-.balina-stars i:nth-child(1){--x:5%;--y:45%;--size:9px;--tone:#d18aac;--delay:-2s}
-.balina-stars i:nth-child(2){--x:26%;--y:16%;--size:13px;--tone:#be9bd5;--delay:-4s}
-.balina-stars i:nth-child(3){--x:48%;--y:66%;--size:7px;--tone:#dba859;--delay:-1s}
-.balina-stars i:nth-child(4){--x:66%;--y:32%;--size:15px;--tone:#e095b4;--delay:-6s}
-.balina-stars i:nth-child(5){--x:89%;--y:12%;--size:6px;--tone:#ac92ce;--delay:-3s}
-@keyframes balinaTwinkle{0%{transform:translateY(3px) scale(.72) rotate(-12deg)}55%{transform:translateY(-3px) scale(1.13) rotate(9deg)}100%{transform:translateY(1px) scale(.83) rotate(22deg)}}
-.balina-title h1 .balina-stars{margin-left:10px}
-#daekken>.section-eyebrow+h2,#sundhed .care-photo h3{display:flex;align-items:center;gap:4px}
-#daekken h2 .balina-stars,#sundhed h3 .balina-stars{margin-left:auto;height:32px}
-#homeSummary .balina-stars{transform:scaleX(-1)}
-@media(max-width:520px){.balina-title h1 .balina-stars,#sundhed h3 .balina-stars{width:46px;margin-left:4px}.balina-title .balina-stars i:nth-child(even),#sundhed .balina-stars i:nth-child(even){display:none}}
-@media(max-width:360px){.balina-title h1 .balina-stars{width:28px}.balina-title .balina-stars i:nth-child(5){display:none}}
-@media(prefers-reduced-motion:reduce){.balina-stars i{animation:none}}
+header.balina-hero, #appMain>.card{position:relative;isolation:isolate}
+:is(header.balina-hero,#appMain>.card)::before,
+:is(header.balina-hero,#appMain>.card)::after{
+ content:"";display:block;position:absolute;inset:0;pointer-events:none;z-index:-1;
+ border-radius:inherit;background:var(--sky-a,none) no-repeat left top;
+}
+:is(header.balina-hero,#appMain>.card)::after{background-image:var(--sky-b,none)}
+@media(prefers-reduced-motion:no-preference){
+ :is(header.balina-hero,#appMain>.card)::before{animation:skyFloat 5s ease-in-out infinite alternate}
+ :is(header.balina-hero,#appMain>.card)::after{animation:skyFloat 7s ease-in-out -4s infinite alternate-reverse}
+}
+@keyframes skyFloat{from{background-position:0 -2px}to{background-position:0 2px}}
 </style>
 </head>
 <body data-view="home">
@@ -613,7 +610,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
       <img src="balina-profil.jpg" alt="Balina – profilbillede" class="balina-photo">
       <div class="balina-title">
         <div class="eyebrow">BALINA – HESTELOGBOG</div>
-        <h1>Balina<span class="balina-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h1>
+        <h1>Balina</h1>
         <div class="sub"><strong>Din hests hverdag samlet ét sted</strong><br>Dækkenvagt · kalender · pleje</div>
         <div class="statusbar" id="statusPills" style="justify-content:flex-start;margin-top:12px"></div>
       </div>
@@ -631,7 +628,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 
 <main class="grid" id="appMain">
   <div id="homeSummary" class="home-summary card wide" aria-label="Dagens overblik">
-    <div class="welcome-row"><div><span class="eyebrow-soft">DIT DAGLIGE OVERBLIK</span><h2>Balinas hverdag <span aria-hidden="true">♡</span></h2><p>Dagens vigtigste – resten er kun et tryk væk.</p></div><span class="balina-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+    <div class="welcome-row"><div><span class="eyebrow-soft">DIT DAGLIGE OVERBLIK</span><h2>Balinas hverdag <span aria-hidden="true">♡</span></h2><p>Dagens vigtigste – resten er kun et tryk væk.</p></div></div>
     <div class="overview-grid">
       <a class="overview-tile tile-lilac" href="#kalender"><span class="overview-icon" aria-hidden="true">▦</span><span><small>NÆSTE AFTALE</small><strong id="homeNextAppointment">Henter aftaler…</strong><em id="homeNextAppointmentMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
       <a class="overview-tile tile-peach" href="#kalender"><span class="overview-icon" aria-hidden="true">♧</span><span><small>HUSK</small><strong id="homeFarrier">Henter smededato…</strong><em>Smed og pleje</em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
@@ -662,7 +659,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 </style>
 <section class="card wide" id="daekken">
 <div id="nextReminder"></div>
-<div class="section-eyebrow">DÆKKENVAGT · BALINA</div><h2>Dagens dækken <span aria-hidden="true">♡</span><span class="balina-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h2>
+<div class="section-eyebrow">DÆKKENVAGT · BALINA</div><h2>Dagens dækken <span aria-hidden="true">♡</span></h2>
 <style>
 #guideResult.general-horse .balina-looks,#guideResult.general-horse .quarter-rug-panel{display:none!important}
 #guideDialog{max-width:min(90vw,410px);box-sizing:border-box;border:1px solid #eadcea;border-radius:22px;padding:22px;color:#533f57;background:#fffafb;line-height:1.45}
@@ -934,7 +931,7 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 <section class="card wide" id="sundhed">
 <details class="fold-section"><summary>Sundhed & behandling<span class="fold-hint">Pleje, guide og medicinskab</span></summary><div class="fold-body">
 <div class="premium-lock"><strong>⭐ Balina Premium</strong><br><span class="small muted">Behandlingsvejledning og billedfunktion er foreløbig kun en del af Balinas ejer-version. Vurderingen er vejledende og erstatter ikke dyrlæge.</span></div>
-<p class="small muted">Guiden arbejder i tre niveauer: egen pleje/observation, behandl og følg tæt, eller kontakt dyrlæge. Den kan ikke stille diagnose.</p><div class="subcard care-photo"><h3>Tag billede af området<span class="balina-stars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h3><label class="camera-label">📷 Tag billede / vælg foto<input id="healthPhoto" type="file" accept="image/*" capture="environment" onchange="previewHealthPhoto(event)"></label><img id="healthPhotoPreview" class="photo-preview" alt="Forhåndsvisning af foto"><p class="small muted">På telefon åbner knappen som udgangspunkt kameraet. Fotoet forhåndsvises kun lokalt i denne version og gemmes ikke som historik endnu. Undlad billeder med personoplysninger om mennesker.</p></div>
+<p class="small muted">Guiden arbejder i tre niveauer: egen pleje/observation, behandl og følg tæt, eller kontakt dyrlæge. Den kan ikke stille diagnose.</p><div class="subcard care-photo"><h3>Tag billede af området</h3><label class="camera-label">📷 Tag billede / vælg foto<input id="healthPhoto" type="file" accept="image/*" capture="environment" onchange="previewHealthPhoto(event)"></label><img id="healthPhotoPreview" class="photo-preview" alt="Forhåndsvisning af foto"><p class="small muted">På telefon åbner knappen som udgangspunkt kameraet. Fotoet forhåndsvises kun lokalt i denne version og gemmes ikke som historik endnu. Undlad billeder med personoplysninger om mennesker.</p></div>
 
 <div class="formgrid">
 <div>
@@ -3665,6 +3662,71 @@ function updateQuarterRug(){
   document.addEventListener('visibilitychange', sync);
   window.addEventListener('pageshow', sync);
   sync();
+})();
+</script>
+<script>
+(() => {
+ const cards = [...document.querySelectorAll('header.balina-hero,#appMain>.card')];
+ const colors=['#dda1bd','#bea8db','#e4bc83','#e8afca','#abbfdb'];
+ function scatter(card,index){
+   const w=card.clientWidth,h=card.clientHeight;
+   if(!w||!h)return;
+   const box=card.getBoundingClientRect(), left=box.left+card.clientLeft, top=box.top+card.clientTop;
+   const rows=new Map(), band=y=>Math.floor(y/60);
+   function reserve(x,y,r,b){
+     for(let i=band(y);i<=band(b);i++){
+       if(!rows.has(i))rows.set(i,[]);
+       rows.get(i).push({x,y,r,b});
+     }
+   }
+   function block(rect){
+     if(rect.width&&rect.height)reserve(rect.left-left-11,rect.top-top-12,rect.right-left+11,rect.bottom-top+12);
+   }
+   const walker=document.createTreeWalker(card,NodeFilter.SHOW_TEXT),range=document.createRange();
+   while(walker.nextNode()){
+     const n=walker.currentNode;
+     if(!n.data.trim()||n.parentElement.closest('script,style,option,button,select,textarea'))continue;
+     range.selectNodeContents(n);
+     for(const rect of range.getClientRects())block(rect);
+   }
+   card.querySelectorAll('button,input,textarea,select,img,video,audio,svg,canvas,iframe,a,table,[contenteditable=true]').forEach(el=>block(el.getBoundingClientRect()));
+   let seed=12345+index*7127;
+   const rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+   const layers=['',''];
+   const nx=Math.max(2,Math.round(w/107)),ny=Math.max(1,Math.round(h/81));
+   for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){
+     for(let k=0;k<14;k++){
+       const x=Math.round(10+(i+rand())*(w-20)/nx),y=Math.round(11+(j+rand())*(h-22)/ny);
+       if((rows.get(band(y))||[]).some(a=>x>=a.x&&x<=a.r&&y>=a.y&&y<=a.b))continue;
+       reserve(x-51,y-45,x+51,y+45);
+       const color=colors[Math.floor(rand()*colors.length)],size=(.48+rand()*.63).toFixed(2);
+       layers[(i+j)%2]+='<path fill="'+color+'" transform="translate('+x+' '+y+') rotate('+Math.round(rand()*32-16)+') scale('+size+')" d="M0 -6Q.9 -.9 5 0Q.9 .9 0 6Q-.9 .9 -5 0Q-.9 -.9 0 -6Z"/>';
+       break;
+     }
+   }
+   layers.forEach((paths,i)=>{
+     const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'">'+paths+'</svg>';
+     card.style.setProperty(i?'--sky-b':'--sky-a',paths?'url("data:image/svg+xml,'+encodeURIComponent(svg)+'")':'none');
+   });
+ }
+ const dirty=new Set();
+ let frame=0;
+ function queue(card){
+   dirty.add(card);
+   if(!frame)frame=requestAnimationFrame(()=>{
+     frame=0;
+     for(const c of dirty)scatter(c,cards.indexOf(c));
+     dirty.clear();
+   });
+ }
+ const resize=window.ResizeObserver&&new ResizeObserver(entries=>entries.forEach(e=>queue(e.target)));
+ cards.forEach(card=>{
+   resize?.observe(card);
+   new MutationObserver(()=>queue(card)).observe(card,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden','open','class']});
+   queue(card);
+ });
+ document.fonts?.ready.then(()=>cards.forEach(queue));
+ window.addEventListener('resize',()=>cards.forEach(queue));
 })();
 </script>
 </body></html>
