@@ -563,14 +563,6 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 #keepScreenOn:disabled+span{opacity:.5}
 @media(prefers-reduced-motion:reduce){#keepScreenOn+span,#keepScreenOn+span::before{transition:none}}
 </style>
-<style>
-.balina-symbol{display:block;flex:none;pointer-events:none}
-.app-nav .balina-symbol{width:25px;height:25px;transition:transform .2s ease}
-.app-nav a[aria-current="page"] .balina-symbol{transform:translateY(-1px) scale(1.07)}
-.more-icon .balina-symbol{width:24px;height:24px}
-@media(min-width:701px) and (max-width:900px){.app-nav a{flex-direction:column;gap:4px}}
-@media(prefers-reduced-motion:reduce){.app-nav .balina-symbol{transition:none}}
-</style>
 </head>
 <body data-view="home">
 <div class="wrap">
@@ -585,12 +577,12 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
     </header>
 
     <nav class="app-nav" aria-label="Hovedmenu">
-      <a href="#hjem" data-nav="home"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#874760" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#e6a3b8" fill-opacity=".64" d="M5 11V23Q5 25 7 25H21Q23 25 23 23V11L14 4Z"/><path d="M2 13L12.5 3.8Q14 2.5 15.5 3.8L26 13M14 20L10 16C7 12 12 10 14 13C16 10 21 12 18 16Z"/></svg></span>Hjem</a>
-      <a href="#garderobe" data-nav="rugs"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#396b5d" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#94c8ab" fill-opacity=".64" d="M3 21L5 8Q5 6 8 6H18L23 4L26 11L22 14L21 22Q12 24 3 21Z"/><path d="M18 6L22 14M4 18Q12 21 21 19M9 7L8 13M16 7L17 13M12 22L15 25L18 22"/></svg></span>Dækkener</a>
-      <a href="#kalender" data-nav="calendar"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#735391" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#c3a1df" fill-opacity=".64" d="M3 12V8Q3 5 6 5H22Q25 5 25 8V12Z"/><path d="M3 11V22Q3 25 6 25H22Q25 25 25 22V11M9 3V8M19 3V8M10 18L13 21L19 15"/></svg></span>Kalender</a>
-      <a href="#sundhed" data-nav="care"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#a05050" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#f3a59b" fill-opacity=".64" d="M14 25C10 22 2 16 2 10C2 3 10 2 14 7C18 2 26 3 26 10C26 16 18 22 14 25Z"/><path d="M10 13H18M14 9V17"/></svg></span>Pleje</a>
-      <a href="#oevelser" data-nav="exercises"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#59673a" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#afc78c" fill-opacity=".64" d="M8 25Q9 20 13 16L7 19Q3 20 3 15L10 7L9 2L15 5Q25 5 25 25Z"/><path d="M15 5Q22 10 20 17L24 15M11 10L12 10M5 13L9 17M6 16L6.2 16"/></svg></span>Øvelser</a>
-      <a href="#mere" data-nav="more"><span aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#426780" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#94bfd7" fill-opacity=".64" d="M4 6Q4 4 6 4H10Q12 4 12 6V10Q12 12 10 12H6Q4 12 4 10ZM16 18Q16 16 18 16H22Q24 16 24 18V22Q24 24 22 24H18Q16 24 16 22Z"/><path d="M4 18Q4 16 6 16H10Q12 16 12 18V22Q12 24 10 24H6Q4 24 4 22ZM20 4V12M16 8H24"/></svg></span>Mere</a>
+      <a href="#hjem" data-nav="home"><span aria-hidden="true">⌂</span>Hjem</a>
+      <a href="#garderobe" data-nav="rugs"><span aria-hidden="true">♧</span>Dækkener</a>
+      <a href="#kalender" data-nav="calendar"><span aria-hidden="true">▦</span>Kalender</a>
+      <a href="#sundhed" data-nav="care"><span aria-hidden="true">♡</span>Pleje</a>
+      <a href="#oevelser" data-nav="exercises"><span aria-hidden="true">♞</span>Øvelser</a>
+      <a href="#mere" data-nav="more"><span aria-hidden="true">☷</span>Mere</a>
     </nav>
 
 
@@ -598,20 +590,20 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
   <div id="homeSummary" class="home-summary wide" aria-label="Dagens overblik">
     <div class="welcome-row"><div><span class="eyebrow-soft">DIT DAGLIGE OVERBLIK</span><h2>Balinas hverdag <span aria-hidden="true">♡</span></h2><p>Dagens vigtigste – resten er kun et tryk væk.</p></div><span class="welcome-flower" aria-hidden="true">✿</span></div>
     <div class="overview-grid">
-      <a class="overview-tile tile-lilac" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#735391" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#c3a1df" fill-opacity=".64" d="M3 12V8Q3 5 6 5H22Q25 5 25 8V12Z"/><path d="M3 11V22Q3 25 6 25H22Q25 25 25 22V11M9 3V8M19 3V8M10 18L13 21L19 15"/></svg></span><span><small>NÆSTE AFTALE</small><strong id="homeNextAppointment">Henter aftaler…</strong><em id="homeNextAppointmentMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
-      <a class="overview-tile tile-peach" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#985f48" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#ebbc92" fill-opacity=".64" d="M3 15C3 0 25 0 25 15Q25 21 22 25L17 23C24 7 4 7 11 23L6 25Q3 21 3 15Z"/><path d="M6 14H6.2M6 19H6.2M22 14H22.2M22 19H22.2"/></svg></span><span><small>HUSK</small><strong id="homeFarrier">Henter smededato…</strong><em>Smed og pleje</em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
+      <a class="overview-tile tile-lilac" href="#kalender"><span class="overview-icon" aria-hidden="true">▦</span><span><small>NÆSTE AFTALE</small><strong id="homeNextAppointment">Henter aftaler…</strong><em id="homeNextAppointmentMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
+      <a class="overview-tile tile-peach" href="#kalender"><span class="overview-icon" aria-hidden="true">♧</span><span><small>HUSK</small><strong id="homeFarrier">Henter smededato…</strong><em>Smed og pleje</em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
     </div>
   </div>
   <section class="card wide more-hub" id="mere" aria-label="Flere funktioner">
     <div class="section-eyebrow">ALT OM BALINA</div><h2>Hvad vil du gøre?</h2><p class="section-lead">Vælg det, du har brug for. Dine registreringer er bevaret.</p>
     <div class="more-grid">
-      <a href="#status"><span class="more-icon lilac"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#59673a" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#afc78c" fill-opacity=".64" d="M8 25Q9 20 13 16L7 19Q3 20 3 15L10 7L9 2L15 5Q25 5 25 25Z"/><path d="M15 5Q22 10 20 17L24 15M11 10L12 10M5 13L9 17M6 16L6.2 16"/></svg></span><span><strong>Balinas profil</strong><small>Fold, boks, pels og klipning</small></span><span aria-hidden="true">›</span></a>
-      <a href="#foder"><span class="more-icon peach"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#925b44" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#f2bf8e" fill-opacity=".64" d="M2 14H26Q25 21 20 24H8Q3 21 2 14Z"/><path d="M14 14Q12 4 4 5Q5 13 14 14Q14 4 24 2Q24 11 14 14M5 19H23"/></svg></span><span><strong>Foderplan</strong><small>Foder og tilskud</small></span><span aria-hidden="true">›</span></a>
-      <a href="#konto"><span class="more-icon cream"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#886536" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#edcd81" fill-opacity=".64" d="M3 8L19 3Q21 3 21 8H24V24H6Q3 24 3 21Z"/><path d="M3 8H21M25 13H19A3 3 0 0 0 19 19H25ZM19 16H19.2"/></svg></span><span><strong>Hestekonto</strong><small>Saldo, udgifter og indbetalinger</small></span><span aria-hidden="true">›</span></a>
-      <a href="#stoerrelser"><span class="more-icon blue"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#426780" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#a6cde3" fill-opacity=".64" d="M2 18L18 2L26 10L10 26Z"/><path d="M7 13L10 16M11 9L13 11M15 5L18 8"/></svg></span><span><strong>Størrelser & udstyr</strong><small>Mål og pasform</small></span><span aria-hidden="true">›</span></a>
-      <a href="#feedback"><span class="more-icon peach" aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#985f48" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#f1bba4" fill-opacity=".64" d="M3 8Q3 4 7 4H21Q25 4 25 8V17Q25 21 21 21H13L6 25V21Q3 21 3 17Z"/><path d="M8 10H20M8 15H16"/></svg></span><span><strong>Feedback</strong><small>Del en idé, fortæl hvad der virker, eller meld en fejl</small></span><span aria-hidden="true">›</span></a>
-      <a href="#credits"><span class="more-icon cream" aria-hidden="true"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#a05050" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#f3a59b" fill-opacity=".64" d="M14 25C10 22 2 16 2 10C2 3 10 2 14 7C18 2 26 3 26 10C26 16 18 22 14 25Z"/><path d="M10 13H18M14 9V17"/></svg></span><span><strong>Credits</strong><small>Holdet og værktøjerne bag appen</small></span><span aria-hidden="true">›</span></a>
-      <a href="#backup"><span class="more-icon lilac"><svg class="balina-symbol" aria-hidden="true" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="#735391" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path fill="#c3a1df" fill-opacity=".64" d="M13 10A3.5 3.5 0 1 1 6 10A3.5 3.5 0 1 1 13 10M22 19A3.5 3.5 0 1 1 15 19A3.5 3.5 0 1 1 22 19"/><path d="M2 10H6M13 10H26M2 19H15M22 19H26"/></svg></span><span><strong>Backup & indstillinger</strong><small>Skærm, backup og gendannelse</small></span><span aria-hidden="true">›</span></a>
+      <a href="#status"><span class="more-icon lilac">♞</span><span><strong>Balinas profil</strong><small>Fold, boks, pels og klipning</small></span><span aria-hidden="true">›</span></a>
+      <a href="#foder"><span class="more-icon peach">♧</span><span><strong>Foderplan</strong><small>Foder og tilskud</small></span><span aria-hidden="true">›</span></a>
+      <a href="#konto"><span class="more-icon cream">◫</span><span><strong>Hestekonto</strong><small>Saldo, udgifter og indbetalinger</small></span><span aria-hidden="true">›</span></a>
+      <a href="#stoerrelser"><span class="more-icon blue">⌁</span><span><strong>Størrelser & udstyr</strong><small>Mål og pasform</small></span><span aria-hidden="true">›</span></a>
+      <a href="#feedback"><span class="more-icon peach" aria-hidden="true">✎</span><span><strong>Feedback</strong><small>Del en idé, fortæl hvad der virker, eller meld en fejl</small></span><span aria-hidden="true">›</span></a>
+      <a href="#credits"><span class="more-icon cream" aria-hidden="true">♡</span><span><strong>Credits</strong><small>Holdet og værktøjerne bag appen</small></span><span aria-hidden="true">›</span></a>
+      <a href="#backup"><span class="more-icon lilac">⇩</span><span><strong>Backup & indstillinger</strong><small>Skærm, backup og gendannelse</small></span><span aria-hidden="true">›</span></a>
     </div>
   </section>
 
