@@ -931,6 +931,23 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 <div class="actions"><button id="guideAccept" disabled type="button" onclick="acceptGuide()">Vis anbefaling</button>
 <button type="button" class="secondary" onclick="this.closest('dialog').close()">Annuller</button></div>
 </dialog>
+<style>
+#guideResult .balina-looks{display:none!important}
+#guideResult .recommendation-grid .notice{background:#faedf3;border:1px solid #efd5e3;border-radius:20px;padding:16px;text-align:left}
+#guideResult #quickChoice:not([hidden]),#guideResult #recommendation.bigrec{font-size:clamp(1.34rem,5.6vw,1.8rem);font-weight:800;letter-spacing:-.025em;line-height:1.2;color:#65324e;margin:0 0 9px}
+#guideResult #recommendationHeading{margin-bottom:8px;color:#7e4263}
+#guideResult #simpleKit:not([hidden])+#recommendation{display:none}
+#simpleKit:not([hidden]){display:grid;background:white;border-radius:14px;padding:0 13px;margin:12px 0}
+#simpleKit>div{display:flex;align-items:baseline;gap:8px;justify-content:space-between;padding:11px 0;font-size:.95rem;line-height:1.35;color:#483347}
+#simpleKit>div+div{border-top:1px solid #f1e6ef}
+#simpleKit span{color:#715a6a;font-size:.85rem}
+#simpleKit strong{text-align:right;font-weight:750}
+#simpleKit strong:only-child{text-align:left;font-size:.87rem}
+#guideResult #kitCaution:not([hidden]),#guideResult #blanketChangeCheck:not([hidden]){background:#fff5e0;color:#75471e;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:.88rem;line-height:1.45}
+#guideResult #weatherStatus{margin:8px 2px;color:#675466;line-height:1.45}
+#guideResult #choiceDetails summary{font-weight:650;padding:12px 0 2px}
+#guideResult #quickChoice[hidden],#simpleKit[hidden],#kitCaution[hidden]{display:none}
+</style>
 <div id="guideResult" hidden>
 <div id="weatherStatus" class="muted">Henter lokal vejrprognose…</div>
 
@@ -940,8 +957,8 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
   <div class="notice">
     <div id="recommendationHeading" class="small muted">DAGENS ANBEFALING</div>
     <div id="quickChoice" class="bigrec" hidden></div>
-    <div id="recommendation" class="bigrec">—</div>
-    <p id="blanketChangeCheck" class="attention" hidden></p>
+    <div id="simpleKit" hidden></div><div id="recommendation" class="bigrec">—</div>
+    <p id="kitCaution" hidden></p><p id="blanketChangeCheck" class="attention" hidden></p>
     <details id="choiceDetails">
       <summary>Hvorfor dette valg?</summary>
       <div id="recommendationPeriod"></div>
@@ -4119,4 +4136,35 @@ function updateQuarterRug(){
    req.onerror=()=>say('Browseren kunne ikke åbne den lokale dagbog.')
  }catch{say('Denne browser tillader ikke lokal lagring.')}
 })();
-</script></body></html>
+</script><script>(() => {
+ const result=document.getElementById('guideResult');
+ const rec=document.getElementById('recommendation');
+ const quick=document.getElementById('quickChoice');
+ const kit=document.getElementById('simpleKit');
+ const confidence=document.getElementById('confidenceBox');
+ const caution=document.getElementById('kitCaution');
+ function partsFor(detail){
+   const lines=detail.trim().split('\n');
+   const m=lines[0].match(/^(AmECO|Bravo) (\d+) g · (\d+ g liner|uden liner) · (hals på fold|med hals|hals på|uden hals)$/i);
+   if(!m)return null;
+   return [['Dækken','Amigo '+m[1]+' '+m[2]+' g'],['Liner',m[3]==='uden liner'?'Ingen':m[3].replace(' liner','')],['Hals',m[4]==='uden hals'?'Nej':m[4]==='hals på fold'?'På fold':'Ja'],...lines.slice(1).map(t=>['',t])];
+ }
+ function refresh(){
+   const valid=!result.classList.contains('general-horse')&&!quick.hidden&&rec.classList.contains('compactChoice');
+   const rows=valid?partsFor(rec.textContent):null;
+   kit.replaceChildren();
+   kit.hidden=!rows;
+   if(rows)for(const [label,value] of rows){
+     const row=document.createElement('div'),key=document.createElement('span'),val=document.createElement('strong');
+     key.textContent=label;val.textContent=value;
+     if(label)row.append(key);
+     row.append(val);kit.append(row);
+   }
+   caution.hidden=quick.hidden||!confidence.textContent.includes('Usikker prognose');
+   caution.textContent=caution.hidden?'':'Usikker prognose · Tjek igen før skift.';
+ }
+ const observer=new MutationObserver(refresh);
+ for(const element of [quick,rec,confidence])observer.observe(element,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden']});
+ observer.observe(result,{attributes:true,attributeFilter:['class','hidden']});
+ refresh();
+})();</script></body></html>
