@@ -94,12 +94,12 @@
       #oevelser { --ride-accent:#704a65; --ride-border:#e8dce7; --ride-soft:#f9f4f8; --ride-green:#edf2e8; }
       #oevelser [hidden] { display:none !important; }
       #oevelser .ride-header {
-        margin:0 0 16px; padding:15px 18px;text-align:center; border:1px solid var(--ride-border);
+        margin:0 0 16px; padding:clamp(16px,4vw,25px); border:1px solid var(--ride-border);
         border-radius:20px; background:linear-gradient(115deg,#f3e7f0,#faf5f7 65%,#eef2e9);
       }
-      #oevelser .ride-header h2 { color:var(--ride-accent); margin:0 0 4px;font-size:.73rem;letter-spacing:.11em;text-transform:uppercase; }
+      #oevelser .ride-header h2 { color:var(--ride-accent); margin:0 0 8px; }
       #oevelser .ride-header h3 { margin:0 0 4px; font-size:clamp(1.05rem,3vw,1.3rem); color:#463a48; }
-      #oevelser .ride-header p { margin:0 auto; max-width:55ch; line-height:1.55; }
+      #oevelser .ride-header p { margin:0; max-width:55ch; line-height:1.55; }
       #oevelser .ride-modes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin:0 0 18px; }
       #oevelser .ride-modes button {
         min-height:46px; padding:8px 7px; border:1px solid var(--ride-border); border-radius:12px;
@@ -173,21 +173,6 @@
         #oevelser .ride-player #ridePlay { flex-basis:100%; }
         #oevelser .ride-player button.secondary { flex:1; }
       }
-      #oevelser .ride-modes {padding:4px;gap:3px;background:#f8f4f8;border-radius:16px;margin-bottom:12px}
-      #oevelser .ride-modes button:not([aria-pressed="true"]){background:transparent;border-color:transparent}
-      #oevelser .ride-modes button[aria-pressed="true"]{border-color:#e3cfe0;box-shadow:0 2px 4px #68355a10}
-      #oevelser .ride-info:has(audio){padding:10px 12px;background:linear-gradient(110deg,#f9f4f8,#f5f7f2);border:none}
-      #oevelser .ride-info:has(audio) p{margin:0 0 5px;color:#675769;font-size:.8rem}
-      #oevelser audio{display:block;width:100%;height:44px}
-      #oevelser .ride-check-label:has(#rideIncludeTrot){justify-content:space-between;padding:0 4px}
-      #oevelser #rideIncludeTrot{order:1;appearance:none;-webkit-appearance:none;width:42px!important;height:24px;padding:3px;border:0;border-radius:20px;box-sizing:border-box;background:#918696;cursor:pointer}
-      #oevelser #rideIncludeTrot:before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:white;box-shadow:0 1px 3px #44223a33}
-      #oevelser #rideIncludeTrot:checked{background:#a45580}
-      #oevelser #rideIncludeTrot:checked:before{transform:translateX(18px)}
-      #oevelser #rideIncludeTrot:focus-visible{outline:2px solid #704a65;outline-offset:3px}
-      @media(prefers-reduced-motion:no-preference){#oevelser #rideIncludeTrot:before{transition:transform .18s ease}}
-      #oevelser .ride-player .actions:has(#rideStop:disabled) #ridePause:disabled,
-      #oevelser .ride-player #rideStop:disabled{display:none}
     `;
     document.head.append(styles);
     const heading = section.querySelector('h2');
@@ -367,13 +352,13 @@
 
     const title = section.querySelector('h3');
     const description = title.nextElementSibling;
-    const trailDescription = 'Ca. 30–35 min. Vælg, hvor du vil starte, og hold appen åben under oplæsningen.';
+    const trailDescription = description.textContent;
     const chapterLabel = chapterSelect.parentElement;
     const trotLabel = includeTrot.parentElement;
     const warmupPanel = document.createElement('div');
     warmupPanel.className = 'ride-info';
     warmupPanel.innerHTML = `
-      <p class="small">AI-stemme fra elevenlabs.io</p>
+      <p class="small"><strong>Opvarmning og opstilling · AI-stemme fra elevenlabs.io</strong></p>
       <audio controls preload="none" style="max-width:100%" aria-label="Opvarmning og opstilling · AI-stemme fra elevenlabs.io">
         <source src="audio/opvarmning-og-opstilling.m4a" type="audio/mp4">
       </audio>`;
@@ -792,7 +777,6 @@
   const status = document.getElementById('rideStatus');
   const transcript = document.getElementById('rideTranscript');
   transcript.classList.add('ride-info');
-  includeTrot.setAttribute('role','switch');
   includeTrot.parentElement.classList.add('ride-check-label');
   const player = document.createElement('div');
   player.className = 'ride-player';
