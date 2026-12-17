@@ -868,7 +868,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 #guideResult .balina-looks:not(:has(.current)){display:none}
 </style>
 <div id="guideError" role="status"></div>
-<button id="guideOpen" type="button" onclick="askGuide(false)">Vis anbefaling</button>
+<button id="guideOpen" type="button" onclick="askGuide(false)">Hvilket dækken skal jeg vælge?</button>
 <style>
 #daekken #guideSettings{background:white;border:0;padding:0;margin:10px 0 0}
 #guideSettings summary{display:flex;align-items:center;gap:10px;list-style:none;padding:13px 15px;min-height:48px;line-height:1.35;font-size:.92rem;font-weight:700;letter-spacing:0;text-transform:none;color:#633e59;background:#fbf0f5;border-radius:16px}
@@ -948,10 +948,23 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 #guideResult #choiceDetails summary{font-weight:650;padding:12px 0 2px}
 #guideResult #quickChoice[hidden],#simpleKit[hidden],#kitCaution[hidden]{display:none}
 </style>
-<div id="guideResult" hidden>
-<div id="weatherStatus" class="muted">Henter lokal vejrprognose…</div>
-
-
+<style>
+#guideResult #simpleKit:not([hidden]){display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px}
+#guideResult #simpleKit>div{border:0;padding:0;font-size:1rem;color:#493644;font-weight:600}
+#guideResult #simpleKit>div:first-child{font-size:1.16rem;font-weight:800}
+#guideResult #simpleKit>div:nth-child(3){background:#e2f1e7;color:#335d49;border-radius:12px;padding:4px 10px;margin-top:5px;font-size:.88rem}
+#guideResult #simpleKit>div:nth-child(n+4){font-size:.87rem;font-weight:500;margin-top:6px}
+#guideResult #recommendationPeriod{font-size:.81rem;line-height:1.45;color:#664b60}
+#guideResult #rideRugExtra,#guideResult>.period-settings{margin:10px 0 0;padding:0;border:1px solid #ecdfec;border-radius:15px;background:#fff}
+#guideResult #rideRugExtra>summary,#guideResult>.period-settings>summary{cursor:pointer;padding:13px;font-size:.88rem;font-weight:650;color:#674c69}
+#guideResult #rideRugExtra .quarter-rug-panel{margin:0;border:0}
+#guideResult>.period-settings .period-controls{padding:0 12px 12px}
+#guideResult #choiceDetails>summary{min-height:36px}
+#guideResult #choiceDetails[open]>summary{margin-bottom:10px}
+#guideResult #choiceDetails .notice{background:#fff;font-size:.85rem;padding:10px}
+#guideResult.general-horse #kitBackground,#guideResult.general-horse #rideRugExtra,#guideResult.general-horse #choiceDetails :is(.technical-details,.daily-rules,.weather-glance,.reason-short),#guideResult.general-horse #choiceDetails details:has(.daily-rules){display:none}
+#guideResult>.actions button{background:white;color:#744568;border:1px solid #eadce5;font-size:.84rem;min-height:44px}
+</style><div id="guideResult" hidden>
 <div id="dryingAdvice"></div>
 <div class="recommendation-grid">
   <div class="notice">
@@ -959,63 +972,18 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
     <div id="quickChoice" class="bigrec" hidden></div>
     <div id="simpleKit" hidden></div><div id="recommendation" class="bigrec">—</div>
     <p id="kitCaution" hidden></p><p id="blanketChangeCheck" class="attention" hidden></p>
-    <details id="choiceDetails">
-      <summary>Hvorfor dette valg?</summary>
-      <div id="recommendationPeriod"></div>
-      <div id="optimalNeed" class="need-title"></div>
+    <div id="recommendationPeriod"></div>
+      <details id="choiceDetails">
+      <summary>Vis detaljer</summary>
+<div id="weatherStatus" class="muted">Henter lokal vejrprognose…</div>
+
+
+<div id="weatherGlance" class="weather-glance" aria-label="Vejret i perioden"></div><div id="reason" class="reason-short"></div>
+
+      <div id="kitBackground"></div><div id="optimalNeed" class="need-title"></div>
       <div id="optimalNeedReason"></div>
       <div id="choiceExtra"></div>
       <div id="confidenceBox"></div><small>Vejledende · Vejrdata fra <a href="https://open-meteo.com/">Open-Meteo</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · bearbejdet i appen</small>
-
-    </details>
-  </div>
-</div>
-
-<section class="balina-looks" aria-label="Balinas dækkener">
- <h3>Balinas dækkener ♡</h3>
- <p>Det anbefalede dækken er fremhævet.</p>
- <div class="balina-look-grid">
-  <div class="balina-look" data-look="none"><img loading="lazy" src="balina-uden-daekken.jpg" alt="Balina uden dækken"><strong>Uden dækken</strong><small>Naturlig pels</small></div>
-  <div class="balina-look" data-look="summer"><img loading="lazy" src="balina-rambo-summer.jpg" alt="Illustration af Balina med Rambo Summer Series"><strong>Rambo Summer Series</strong><small>100 g rygliner</small></div>
-  <div class="balina-look" data-look="wug"><img loading="lazy" src="balina-amigo-wug.jpg" alt="Illustration af Balina med Amigo Wug"><strong>Amigo Wug</strong><small>50 g · high neck</small></div>
-  <div class="balina-look" data-look="ameco"><img loading="lazy" src="balina-amigo-ameco.jpg" alt="Illustration af Balina med Amigo AmECO"><strong>Amigo AmECO</strong><small>100 g · hals</small><span id="amecoLinerBadge" class="look-liner-badge" hidden></span></div>
-  <div class="balina-look" data-look="bravo"><img loading="lazy" src="balina-amigo-bravo.jpg" alt="Illustration af Balina med Amigo Bravo"><strong>Amigo Bravo</strong><small>400 g · hals</small></div>
- </div>
-</section>
-<section class="quarter-rug-panel" aria-label="Skridttæppe ved ridning">
- <h3>Skridttæppe til rideturen ♡</h3>
- <p class="small muted">Vælg rideturens aktivitet, så foreslår Dækkenvagten et skridttæppe ud fra vejret. Tjek altid, om Balina er varm eller svedig.</p>
- <label for="quarterRide">Aktivitet
- <select id="quarterRide"><option value="trail">Skovtur</option><option value="dressage">Dressur</option><option value="jumping">Spring</option></select></label>
- <div id="quarterLocalFogField"><label for="quarterLocalFog" style="flex-direction:row;align-items:center"><input type="checkbox" id="quarterLocalFog" style="width:auto;min-height:0"> Tåge eller dårlig sigt lige nu</label></div>
- <div class="quarter-recommendation" aria-live="polite"><span class="quarter-eyebrow">ANBEFALING TIL RIDETUREN</span><strong id="quarterRugTitle">Afventer vejrdata</strong><p id="quarterRugResult" class="small">Beregner anbefaling…</p></div>
- <h4 class="quarter-gallery-title">Balinas skridttæpper</h4>
- <p class="small muted">Se hele Balina med de forskellige skridttæpper. Det anbefalede valg er fremhævet. Billederne er illustrationer.</p>
- <div class="quarter-card-grid" id="quarterCards" aria-label="Mulige skridttæpper">
-  <div class="quarter-card" data-quarter="none"><span class="quarter-art" role="img" aria-label="Sadlet hest i solskin"></span><strong>Uden skridttæppe</strong><small>Mildt vejr</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
-  <div class="quarter-card" data-quarter="wool"><span class="quarter-art" role="img" aria-label="Hest med lavendelblåt uldtæppe over bagparten og et snefnug"></span><strong>Uld</strong><small>Kulde</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
-  <div class="quarter-card" data-quarter="rain"><span class="quarter-art" role="img" aria-label="Hest med salviegrønt skridttæppe under en regnbyge"></span><strong>Vandafvisende</strong><small>Regn og blæst</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
-  <div class="quarter-card" data-quarter="fleece"><span class="quarter-art" role="img" aria-label="Hest med gult reflekstæppe og refleksbrystdel i måneskin og tåge"></span><strong>Refleks med fleece</strong><small>Mørke og tåge</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
- </div>
- <p class="small muted">Skridttæppet bruges efter behov ved skridt, opvarmning og afskridtning. Tag det af, hvis Balina bliver varm. Brug det ikke under selve springningen.</p>
-</section>
-<details class="period-settings"><summary>⚙️ Tidspunkt og pelsstatus <span class="fold-hint">Tilpas dækkenskiftet</span></summary><div class="period-controls">
-  <label>Næste mulige dækkenskift
-    <input id="nextChangeAt" type="datetime-local" onchange="saveRecommendationInputs()">
-    <span class="input-help">Anbefalingen skal fungere helt frem til dette tidspunkt. Standard er næste dag kl. 15.</span>
-  </label>
-  <label>Pels ved dækkenskiftet
-    <select id="horseWetness" onchange="saveRecommendationInputs()"><option value="dry">Tør</option><option value="damp">Let fugtig</option><option value="rainwet">Gennemvåd efter regn</option><option value="sweaty">Svedig/våd efter ridning</option></select>
-    <span class="input-help">Kun Balinas tilstand lige nu – ikke en vurdering af det tidligere dækken. Status nulstilles automatisk efter 4 timer.</span>
-    <span class="input-help">Tidligere dækkenvalg gemmes under Garderobe → Efterkontrol af dækken.</span>
-  </label>
-  <label>Ekstra skift muligt
-    <select id="extraChange" onchange="saveRecommendationInputs()"><option value="no">Nej</option><option value="morning">Ja, om morgenen</option></select>
-  </label>
-  <button class="secondary" type="button" onclick="resetNextChange()">Næste dag kl. 15</button>
-</div></details>
-<div id="weatherGlance" class="weather-glance" aria-label="Vejret i perioden"></div><div id="reason" class="reason-short"></div>
-<div id="uncertaintyBox"></div>
 <details class="technical-details"><summary>🔎 Hele begrundelsen og Balinas profil</summary><p id="reasonFull" class="small muted"></p><div id="currentFactorsQuick" class="quick-factors"></div><p class="small muted">Oplysningerne ovenfor indgår i beregningen. En ændring kan godt give samme dækken, hvis det fortsat er bedste match.</p></details>
 <details class="weather-details"><summary>Se hvorfor / sammenlign vejrudsigter</summary><div id="modelCompareBox" class="notice small" style="margin-top:10px"></div>
 </details>
@@ -1053,9 +1021,6 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 
 <div id="weatherTimeline" class="notice small"></div></details>
 
-<div class="actions">
-  <button onclick="askGuide(true)">Opdater vejr</button>
-</div>
 <p class="small muted">Vejrkilde: lokale prognoser for Ny Hammersholt · appens egen Balina-vurdering · 30 min. cache.</p>
 
 <details>
@@ -1066,6 +1031,59 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
     <div class="actions"><a class="pill" href="#status" onclick="openHashSection()">Redigér forhold</a></div>
   </div>
 </details>
+
+
+    </details>
+  </div>
+</div>
+
+<div id="uncertaintyBox"></div><section class="balina-looks" aria-label="Balinas dækkener">
+ <h3>Balinas dækkener ♡</h3>
+ <p>Det anbefalede dækken er fremhævet.</p>
+ <div class="balina-look-grid">
+  <div class="balina-look" data-look="none"><img loading="lazy" src="balina-uden-daekken.jpg" alt="Balina uden dækken"><strong>Uden dækken</strong><small>Naturlig pels</small></div>
+  <div class="balina-look" data-look="summer"><img loading="lazy" src="balina-rambo-summer.jpg" alt="Illustration af Balina med Rambo Summer Series"><strong>Rambo Summer Series</strong><small>100 g rygliner</small></div>
+  <div class="balina-look" data-look="wug"><img loading="lazy" src="balina-amigo-wug.jpg" alt="Illustration af Balina med Amigo Wug"><strong>Amigo Wug</strong><small>50 g · high neck</small></div>
+  <div class="balina-look" data-look="ameco"><img loading="lazy" src="balina-amigo-ameco.jpg" alt="Illustration af Balina med Amigo AmECO"><strong>Amigo AmECO</strong><small>100 g · hals</small><span id="amecoLinerBadge" class="look-liner-badge" hidden></span></div>
+  <div class="balina-look" data-look="bravo"><img loading="lazy" src="balina-amigo-bravo.jpg" alt="Illustration af Balina med Amigo Bravo"><strong>Amigo Bravo</strong><small>400 g · hals</small></div>
+ </div>
+</section>
+<details id="rideRugExtra"><summary>Skridttæppe til rideturen</summary><section class="quarter-rug-panel" aria-label="Skridttæppe ved ridning">
+ 
+ <p class="small muted">Vælg rideturens aktivitet, så foreslår Dækkenvagten et skridttæppe ud fra vejret. Tjek altid, om Balina er varm eller svedig.</p>
+ <label for="quarterRide">Aktivitet
+ <select id="quarterRide"><option value="trail">Skovtur</option><option value="dressage">Dressur</option><option value="jumping">Spring</option></select></label>
+ <div id="quarterLocalFogField"><label for="quarterLocalFog" style="flex-direction:row;align-items:center"><input type="checkbox" id="quarterLocalFog" style="width:auto;min-height:0"> Tåge eller dårlig sigt lige nu</label></div>
+ <div class="quarter-recommendation" aria-live="polite"><span class="quarter-eyebrow">ANBEFALING TIL RIDETUREN</span><strong id="quarterRugTitle">Afventer vejrdata</strong><p id="quarterRugResult" class="small">Beregner anbefaling…</p></div>
+ <h4 class="quarter-gallery-title">Balinas skridttæpper</h4>
+ <p class="small muted">Se hele Balina med de forskellige skridttæpper. Det anbefalede valg er fremhævet. Billederne er illustrationer.</p>
+ <div class="quarter-card-grid" id="quarterCards" aria-label="Mulige skridttæpper">
+  <div class="quarter-card" data-quarter="none"><span class="quarter-art" role="img" aria-label="Sadlet hest i solskin"></span><strong>Uden skridttæppe</strong><small>Mildt vejr</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
+  <div class="quarter-card" data-quarter="wool"><span class="quarter-art" role="img" aria-label="Hest med lavendelblåt uldtæppe over bagparten og et snefnug"></span><strong>Uld</strong><small>Kulde</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
+  <div class="quarter-card" data-quarter="rain"><span class="quarter-art" role="img" aria-label="Hest med salviegrønt skridttæppe under en regnbyge"></span><strong>Vandafvisende</strong><small>Regn og blæst</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
+  <div class="quarter-card" data-quarter="fleece"><span class="quarter-art" role="img" aria-label="Hest med gult reflekstæppe og refleksbrystdel i måneskin og tåge"></span><strong>Refleks med fleece</strong><small>Mørke og tåge</small><span class="quarter-card-tag" hidden>Anbefalet</span></div>
+ </div>
+ <p class="small muted">Skridttæppet bruges efter behov ved skridt, opvarmning og afskridtning. Tag det af, hvis Balina bliver varm. Brug det ikke under selve springningen.</p>
+</section></details>
+<details class="period-settings"><summary>Ret tidspunkt eller pelsstatus</summary><div class="period-controls">
+  <label>Næste mulige dækkenskift
+    <input id="nextChangeAt" type="datetime-local" onchange="saveRecommendationInputs()">
+    <span class="input-help">Anbefalingen skal fungere helt frem til dette tidspunkt. Standard er næste dag kl. 15.</span>
+  </label>
+  <label>Pels ved dækkenskiftet
+    <select id="horseWetness" onchange="saveRecommendationInputs()"><option value="dry">Tør</option><option value="damp">Let fugtig</option><option value="rainwet">Gennemvåd efter regn</option><option value="sweaty">Svedig/våd efter ridning</option></select>
+    <span class="input-help">Kun Balinas tilstand lige nu – ikke en vurdering af det tidligere dækken. Status nulstilles automatisk efter 4 timer.</span>
+    <span class="input-help">Tidligere dækkenvalg gemmes under Garderobe → Efterkontrol af dækken.</span>
+  </label>
+  <label>Ekstra skift muligt
+    <select id="extraChange" onchange="saveRecommendationInputs()"><option value="no">Nej</option><option value="morning">Ja, om morgenen</option></select>
+  </label>
+  <button class="secondary" type="button" onclick="resetNextChange()">Næste dag kl. 15</button>
+</div></details>
+
+<div class="actions">
+  <button onclick="askGuide(true)">Opdater vejr</button>
+</div>
 </div></section>
 
 <section class="card wide" id="status"><details class="fold-section"><summary>Balina lige nu<span class="fold-hint">De forhold, der justerer Balinas guldlogik</span></summary><div class="fold-body">
@@ -3397,6 +3415,8 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   }
   if(attention)extra+=`<div class="attention"><strong>Vær opmærksom på:</strong> ${attention}</div>`;
   document.getElementById('uncertaintyBox').innerHTML=extra;
+  const kitBackground=document.getElementById('kitBackground');
+  kitBackground.replaceChildren(...document.querySelectorAll('#uncertaintyBox .parameter-explain'));
 
   document.getElementById('weatherStatus').textContent=`Ny Hammersholt · ${fmt(win.start)} → ${fmt(win.end)} · ${sourceLabel}`;
   const glance=document.getElementById('weatherGlance');
@@ -3587,7 +3607,7 @@ function applyWinter(a,b,win,meta){
  show('Tjek Balina i 300 g','Hvis hun stadig er kølig og tør, overvej Bravo 400 g uden liner med hals.','Flere timers hård frost. Tjek igen efter skift.')
  }else if(!frost&&!warm&&sameBox&&risk&&choice(suggested)&&(grams===null||grams===200||grams===300)){
  const keep=grams===suggested&&comfortable&&at&&Date.now()-at<=21600000&&at<=Date.now()
- show((keep?'Behold ':'Forslag · ')+suggested+' g'+(keep?' hvis hun er lun og tør':''),outfit(suggested)+'\nTjek igen ved '+(win.start.getHours()>=18||win.start.getHours()<8?'udlukning.':'indlukning.'),freezing?'Flere timers frost.':'Regn og vind samtidig på den åbne fold.')
+ show((keep?'Behold ':'Forslag: ')+suggested+' g'+(keep?' hvis hun er lun og tør':''),outfit(suggested)+'\nTjek igen ved '+(win.start.getHours()>=18||win.start.getHours()<8?'udlukning.':'indlukning.'),freezing?'Flere timers frost.':'Regn og vind samtidig på den åbne fold.')
  }else if(frost||risk||warm||uncertain||grams>=400||grams===0||grams===100||!choice(n)||s.rugInBox&&s.rugInBox!=='same'){
  show(frost?'Tjek Balina for kulde':warm?'Tjek Balina for varme':'Tjek før skift',frost?'Ved længere hård frost kan et varmere dækken være relevant.':risk?'Kold periode · kontrollér varme og tørhed.':warm?'Mærk efter varme og sved før du vælger liner.':'Kontrollér det aktuelle dækken og pasformen.',protection)
  }else if(n===300&&!now)show('300 g, hvis hun allerede er tilpas i det',outfit(300),'Mærk efter varme og fugt ved indlukning.')
@@ -3635,6 +3655,7 @@ function askGuide(force){
   byId('guideSettings').open=false
   byId('profileMore').open=false
   byId('choiceDetails').open=false
+  byId('rideRugExtra').open=false
   guideForce=force
   document.getElementById('guideCheck').checked=false
   document.getElementById('guideAccept').disabled=true
@@ -4143,25 +4164,25 @@ function updateQuarterRug(){
  const kit=document.getElementById('simpleKit');
  const confidence=document.getElementById('confidenceBox');
  const caution=document.getElementById('kitCaution');
- function partsFor(detail){
+ function outfitText(detail){
    const lines=detail.trim().split('\n');
-   const m=lines[0].match(/^(AmECO|Bravo) (\d+) g · (\d+ g liner|uden liner) · (hals på fold|med hals|hals på|uden hals)$/i);
+   const m=lines[0].match(/^(AmECO|Bravo) (\d+) g · (\d+) g liner · (hals på fold|med hals|hals på|uden hals)$/i)
+     ||lines[0].match(/^(AmECO|Bravo) (\d+) g · (uden liner) · (hals på fold|med hals|hals på|uden hals)$/i);
    if(!m)return null;
-   return [['Dækken','Amigo '+m[1]+' '+m[2]+' g'],['Liner',m[3]==='uden liner'?'Ingen':m[3].replace(' liner','')],['Hals',m[4]==='uden hals'?'Nej':m[4]==='hals på fold'?'På fold':'Ja'],...lines.slice(1).map(t=>['',t])];
+   const neck={'hals på fold':'Hals på folden','med hals':'Hals på','hals på':'Hals på','uden hals':'Ingen hals'}[m[4].toLowerCase()];
+   return ['Amigo '+m[1]+' '+m[2]+' g',m[3].toLowerCase()==='uden liner'?'Ingen liner':'+ '+m[3]+' g liner',neck,...lines.slice(1)];
  }
  function refresh(){
    const valid=!result.classList.contains('general-horse')&&!quick.hidden&&rec.classList.contains('compactChoice');
-   const rows=valid?partsFor(rec.textContent):null;
+   const rows=valid?outfitText(rec.textContent):null;
    kit.replaceChildren();
    kit.hidden=!rows;
-   if(rows)for(const [label,value] of rows){
-     const row=document.createElement('div'),key=document.createElement('span'),val=document.createElement('strong');
-     key.textContent=label;val.textContent=value;
-     if(label)row.append(key);
-     row.append(val);kit.append(row);
+   if(rows)for(const text of rows){
+     const row=document.createElement('div');
+     row.textContent=text;kit.append(row);
    }
-   caution.hidden=quick.hidden||!confidence.textContent.includes('Usikker prognose');
-   caution.textContent=caution.hidden?'':'Usikker prognose · Tjek igen før skift.';
+   caution.hidden=!/Usikker prognose|baseret på én prognose/.test(confidence.textContent);
+   caution.textContent=caution.hidden?'':'Usikker vejrudsigt. Tjek igen før skift.';
  }
  const observer=new MutationObserver(refresh);
  for(const element of [quick,rec,confidence])observer.observe(element,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden']});
