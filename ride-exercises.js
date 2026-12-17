@@ -847,6 +847,49 @@
   const editPlan = startDialog.querySelector('[data-ride-edit]');
   const confirmTime = startDialog.querySelector('[data-ride-confirm]');
   const hasSpeech = Boolean(speech && window.SpeechSynthesisUtterance);
+  // Use the phone's media controls for recorded exercises.
+  if ('mediaSession' in navigator) {
+    const session = navigator.mediaSession;
+    let active = null;
+    function action(name, handler) {
+      try { session.setActionHandler(name, handler); } catch {}
+    }
+    function clearSession(audio) {
+      if (active !== audio) return;
+      active = null;
+      session.metadata = null;
+      session.playbackState = 'none';
+      action('play', null);
+      action('pause', null);
+    }
+    for (const audio of section.querySelectorAll('audio')) {
+      audio.addEventListener('playing', () => {
+        if (active && active !== audio) active.pause();
+        active = audio;
+        const title = (audio.getAttribute('aria-label') || 'Rideøvelse').split(' · ')[0];
+        if ('MediaMetadata' in window) {
+          session.metadata = new MediaMetadata({
+            title, artist: 'Balina', album: 'Rideøvelser',
+            artwork: [192, 512].map(size => ({
+              src: 'icon-' + size + '.png', sizes: size + 'x' + size, type: 'image/png'
+            }))
+          });
+        }
+        session.playbackState = 'playing';
+        action('pause', () => audio.pause());
+        action('play', () => playRecording(audio));
+      });
+      audio.addEventListener('pause', () => {
+        if (active === audio) session.playbackState = 'paused';
+      });
+      for (const event of ['ended', 'emptied', 'error']) {
+        audio.addEventListener(event, () => clearSession(audio));
+      }
+    }
+    window.addEventListener('hashchange', () => {
+      if (active && location.hash !== '#oevelser') clearSession(active);
+    });
+  }
   const speechUnavailable = 'Oplæsning er ikke tilgængelig her. Du kan læse øvelserne nedenfor.';
 
   function showStartIssue(issue) {
