@@ -533,6 +533,29 @@ body[data-view="exercises"] main.grid > #oevelser{display:block}
 #feedback:has(#feedbackInboxContent:not([hidden])) :is(.feedback-write,.feedback-inbox-intro,.feedback-inbox summary){display:none}
 #feedback:has(#feedbackInboxContent:not([hidden])) .feedback-inbox-body{padding-top:0}
 @media(max-width:680px){#feedback .feedback-layout{grid-template-columns:1fr}}
+
+/* Brunstvagt – samme pasteltema som kalenderen */
+#kalender .cal-day.heat-period{background:#f9e3eb;color:#78435c}
+#kalender .cal-day.heat-peak{background:#e8a7bd;color:#54243b;font-weight:800}
+#kalender .cal-day.is-today.heat-period{outline:2px solid #793f62;outline-offset:-2px}
+#kalender .cal-day.heat-period i{background:#793f62!important}
+.heat-legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin:10px 0;color:#745664;font-size:.85rem}
+.heat-legend span{display:inline-flex;align-items:center;gap:5px}
+.heat-swatch{display:inline-block;width:13px;height:13px;border-radius:4px;background:#f9e3eb;border:1px solid #edc8d6}
+.heat-swatch.peak{background:#e8a7bd;border-color:#cc8ba3}
+.heat-card{background:#fff6f9;border-color:#eed0dd;margin:10px 0}
+.heat-card h3{margin:0 0 8px;color:#78435c}
+.heat-card .heat-summary{font-size:1.04rem;font-weight:700;color:#63394f;margin:6px 0}
+.heat-card details{margin-top:8px}
+.heat-card label{margin-top:10px}
+.heat-card .heat-history{margin-top:8px;display:grid;gap:6px}
+.heat-card .heat-history .item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.heat-banner{border:1px solid #e8b3c9;background:#fff0f6;border-radius:16px;padding:13px 15px;margin:12px 0;color:#693f57}
+.heat-banner p{margin:6px 0;line-height:1.5}
+.heat-banner .actions{margin-top:8px}
+.heat-banner a{color:#793f62;font-weight:700}
+.heat-day-note{background:#fff1f6;border-radius:12px;padding:10px;margin:6px 0;color:#693f57}
+
 </style>
 
 <style id="balina-hero-ux-v9613">
@@ -803,6 +826,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
       <a class="overview-tile tile-lilac" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15L11 17L15 13"/></svg></span><span><small>NÆSTE AFTALE</small><strong id="homeNextAppointment">Henter aftaler…</strong><em id="homeNextAppointmentMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
       <a class="overview-tile tile-peach" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20C-5-3 29-3 20 20L16 19C22 2 2 2 8 19ZM6 10V11M18 10V11M12 5H12.2"/></svg></span><span><small>HUSK</small><strong id="homeFarrier">Henter smededato…</strong><em>Smed og pleje</em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
     </div>
+<div id="heatHomeBanner" class="heat-banner" hidden aria-live="polite"></div>
     <nav class="stable-links" aria-label="Genveje"><a href="#foder"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h20q-1 6-6 8H8q-5-2-6-8ZM12 13Q11 4 4 5q0 7 8 8Zm0 0Q12 3 21 2q-1 9-9 11Z"/></svg>Foderplan</a><a href="#konto"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l13-4q2 0 2 4M4 7h17v14H5q-2 0-2-2V9q0-2 1-2ZM21 12h-5a2 2 0 0 0 0 4h5"/></svg>Hestekonto</a><a href="#stoerrelser"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15 15 2l7 7-13 13ZM6 11l3 3m0-6 2 2m1-5 3 3"/></svg>Udstyr</a><a href="#dagbog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H20V21H6Q3 21 3 18V6Q3 3 6 3ZM3 18Q3 15 6 15H20M8 3V15M12 8H16M12 11H15"/></svg>Dagbog</a></nav>
   </div>
   <section class="card wide" id="dagbog" aria-labelledby="journalTitle">
@@ -1203,7 +1227,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
       <strong id="calendarMonthTitle">—</strong>
       <button class="cal-nav" aria-label="Næste måned" onclick="changeCalendarMonth(1)">›</button>
     </div>
-    <div id="miniCalendar" class="mini-calendar"></div>
+    <div id="miniCalendar" class="mini-calendar"></div><div class="heat-legend" aria-label="Brunstmarkeringer"><span><i class="heat-swatch"></i> Brunstperiode (skøn)</span><span><i class="heat-swatch peak"></i> Mest påvirket (skøn)</span></div>
   </div>
 
   <div class="next-appt-card">
@@ -1217,6 +1241,29 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 <div id="selectedDayAppointments" class="selected-day-list"></div>
 <div id="appointmentEditor"></div>
 
+
+<div class="item heat-card" id="heatCard">
+  <h3>🌸 Brunstvagt</h3>
+  <div id="heatSummary" class="heat-summary"></div>
+  <div id="heatMeta" class="small muted"></div>
+  <p class="small muted">Kun en vejledende kalender, især om vinteren. Træn som normalt, når hun er tilpas.</p>
+  <div class="actions"><button type="button" class="secondary" onclick="openHeatEditor()">Registrér ny brunst</button><button type="button" class="secondary" id="heatEditCurrent" hidden>Ret aktuel brunst</button></div>
+  <details id="heatEditor" hidden><summary>Registrering</summary>
+    <form id="heatForm" onsubmit="saveHeat(event)">
+      <label for="heatStart">Første dag med tegn</label><input id="heatStart" type="date" required>
+      <label for="heatPeak">Mest påvirket (valgfri)</label><input id="heatPeak" type="date">
+      <label for="heatEnd">Sidste dag med tegn (valgfri)</label><input id="heatEnd" type="date">
+      <label for="heatNote">Noter (valgfri)</label><textarea id="heatNote" rows="2" maxlength="500" placeholder="Fx uro eller haleløft"></textarea>
+      <div id="heatError" role="status" class="small"></div>
+      <div class="actions"><button type="submit">Gem</button><button type="button" class="secondary" onclick="closeHeatEditor()">Annuller</button></div>
+    </form>
+  </details>
+  <details><summary>Tidligere registreringer og indstillinger</summary>
+    <div id="heatHistory" class="heat-history"></div>
+    <label><input id="heatForecastEnabled" type="checkbox" onchange="toggleHeatForecast(this.checked)"> Vis forventede fremtidige perioder og påmindelse</label>
+    <p class="small muted">Gemmes på denne enhed og indgår i appens backup.</p>
+  </details>
+</div>
 <div class="item maintenance-farrier">
 <strong>🔨 Tid til smed</strong>
 <span id="farrierCountdown" class="farrier-big">Beregner…</span><span id="farrierDetail" class="farrier-sub"></span>
@@ -1418,7 +1465,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 </section>
 
 </main>
-<footer>Balina v9.7.2 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.7.3 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -1443,6 +1490,7 @@ function openHashSection(){
   if(typeof window.scrollTo==='function')window.scrollTo({top:0,behavior:'instant'});
 }
 window.addEventListener('hashchange',openHashSection);
+window.addEventListener('focus',()=>renderCalendar());
 window.addEventListener('DOMContentLoaded',openHashSection);
 
 {
@@ -2242,6 +2290,111 @@ function matchWardrobeNeed(need){
 
 let calendarCursor=new Date();
 
+/* Brunstvagt: observations are separate from calculated periods. */
+function heatDateValid(d){return typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d}
+function heatPlus(d,n){return new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10)}
+function heatLabel(d){return new Date(d+'T12:00:00').toLocaleDateString('da-DK',{day:'numeric',month:'short'})}
+function heatTracker(){
+ const st=getState();
+ if(!st.heatTracker||!Array.isArray(st.heatTracker.records)){
+  st.heatTracker={enabled:true,records:[{start:'2026-12-19',peak:'2026-12-22',end:'',note:''}],dismissed:[],skipped:[]};
+  setState(st);
+ }
+ const t=st.heatTracker;
+ return {...t,records:t.records.filter(r=>r&&heatDateValid(r.start)).sort((a,b)=>a.start.localeCompare(b.start)),dismissed:Array.isArray(t.dismissed)?t.dismissed:[],skipped:Array.isArray(t.skipped)?t.skipped:[]};
+}
+function heatModel(t){
+ const recent=t.records.slice(-4),intervals=[],lengths=[],offsets=[];
+ const avg=(a,fallback,min,max)=>a.length?Math.max(min,Math.min(max,Math.round(a.reduce((n,x)=>n+x,0)/a.length))):fallback;
+ recent.forEach((r,i)=>{
+  if(i){const n=calendarDayDifference(r.start,recent[i-1].start);if(n>=15&&n<=35)intervals.push(n)}
+  if(heatDateValid(r.end)){const n=calendarDayDifference(r.end,r.start)+1;if(n>=3&&n<=12)lengths.push(n)}
+  if(heatDateValid(r.peak)){const n=calendarDayDifference(r.peak,r.start);if(n>=0&&n<=10)offsets.push(n)}
+ });
+ const length=avg(lengths,7,4,7);
+ return {cycle:avg(intervals,21,15,35),length,offset:avg(offsets,3,0,length-1)};
+}
+function heatWindow(record,model,observed){
+ const start=record.start, end=observed&&heatDateValid(record.end)?record.end:heatPlus(start,model.length-1);
+ const peak=observed&&heatDateValid(record.peak)?record.peak:heatPlus(start,model.offset);
+ const peakStart=heatPlus(peak,-1),peakEnd=heatPlus(peak,1);
+ return {start,end,peak,peakStart:peakStart<start?start:peakStart,peakEnd:peakEnd>end?end:peakEnd,observed,record};
+}
+function heatWindowAt(date,t=heatTracker(),model=heatModel(t)){
+ const previous=[...t.records].reverse().find(r=>r.start<=date);
+ if(!previous)return null;
+ const actual=heatWindow(previous,model,true);
+ if(date<=actual.end)return actual;
+ if(t.enabled===false||previous!==t.records.at(-1))return null;
+ const n=Math.floor(calendarDayDifference(date,previous.start)/model.cycle);
+ if(n<1)return null;
+ const start=heatPlus(previous.start,n*model.cycle);
+ if(t.skipped.includes(start))return null;
+ const predicted=heatWindow({start},model,false);
+ return date<=predicted.end?predicted:null;
+}
+function heatUpcoming(date=today(),t=heatTracker()){
+ const model=heatModel(t),current=heatWindowAt(date,t,model);
+ if(current)return current;
+ if(t.enabled===false||!t.records.length)return null;
+ const last=t.records.at(-1),elapsed=calendarDayDifference(date,last.start);
+ let n=Math.max(1,Math.floor(elapsed/model.cycle)+1);
+ while(t.skipped.includes(heatPlus(last.start,n*model.cycle)))n++;
+ return heatWindow({start:heatPlus(last.start,n*model.cycle)},model,false);
+}
+function heatIsPeak(date,w){return w&&date>=w.peakStart&&date<=w.peakEnd}
+function renderHeat(){
+ const t=heatTracker(),m=heatModel(t),d=today(),w=heatUpcoming(d,t);
+ const summary=document.getElementById('heatSummary'),meta=document.getElementById('heatMeta'),banner=document.getElementById('heatHomeBanner');
+ if(!summary)return;
+ document.getElementById('heatForecastEnabled').checked=t.enabled!==false;
+ const editCurrent=document.getElementById('heatEditCurrent');
+ const currentRecord=t.records.at(-1);
+ editCurrent.hidden=!currentRecord;
+ if(currentRecord){editCurrent.textContent=currentRecord.end?'Ret seneste brunst':'Opdatér seneste brunst';editCurrent.onclick=()=>openHeatEditor(currentRecord.start)}
+ if(w){
+  const active=d>=w.start&&d<=w.end;
+  summary.textContent=(active?(w.observed?'Registrerede brunsttegn':'Forventet brunst nu'):'Næste forventede brunst')+' · '+heatLabel(w.start)+' – '+heatLabel(w.end);
+  meta.textContent=(w.observed&&w.record.peak?'Observeret mest påvirket ':'Forventet mest påvirket omkring ')+heatLabel(w.peak)+' · '+m.cycle+' dages beregnet cyklus';
+ }else{summary.textContent=t.enabled===false?'Prognose sat på pause':'Ingen registrering endnu';meta.textContent='Registrér første dag med nye tegn for at følge mønstret.'}
+ const hist=document.getElementById('heatHistory');
+ hist.innerHTML=t.records.length?[...t.records].reverse().map(r=>'<div class="item"><div><strong>'+heatLabel(r.start)+' '+r.start.slice(0,4)+(heatDateValid(r.end)?' – '+heatLabel(r.end):'')+'</strong><span class="small muted">'+(heatDateValid(r.peak)?'Mest påvirket '+heatLabel(r.peak):'Top ikke registreret')+' '+esc(r.note||'')+'</span></div><div class="actions"><button type="button" class="secondary" onclick="openHeatEditor(\''+r.start+'\')">Ret</button><button type="button" class="secondary" onclick="removeHeat(\''+r.start+'\')">Slet</button></div></div>').join(''):'<p class="small muted">Ingen observationer endnu.</p>';
+ if(w&&!w.observed)hist.innerHTML+='<div class="actions"><button type="button" class="secondary" onclick="skipHeat(\''+w.start+'\')">Markér '+heatLabel(w.start)+' som udeblevet</button></div>';
+ if(!banner)return;
+ // One dismissible in-app reminder for each cycle, from the day before the peak through the peak window.
+ const alertWindow=w&&t.enabled!==false&&d>=heatPlus(w.peak,-1)&&d<=w.peakEnd&&!t.dismissed.includes(w.start);
+ banner.hidden=!alertWindow;
+ banner.innerHTML=alertWindow?'<strong>🌸 Brunstvagt · '+(w.observed?'Omkring observeret brunsttop':'Forventet brunsttop omkring '+heatLabel(w.peak))+'</strong><p>Vær opmærksom på flokafhængighed og uro. Træn som normalt, hvis hun er tilpas. Hvis hun er påvirket, overvej let dressur, longering eller en fridag frem for en fælles skovtur.</p><div class="actions"><a href="#kalender">Se kalender</a><button type="button" class="secondary" onclick="dismissHeat(\''+w.start+'\')">Forstået</button></div>':'';
+}
+let editingHeatStart='';
+let lastSelectedHeatDay='';
+function refreshHeat(){renderCalendar();if(lastSelectedHeatDay)selectCalendarDay(lastSelectedHeatDay)}
+function saveHeatTracker(t){const s=getState();s.heatTracker=t;setState(s);refreshHeat()}
+function openHeatEditor(start=''){
+ const e=document.getElementById('heatEditor'), r=heatTracker().records.find(r=>r.start===start);
+ editingHeatStart=r?.start||'';
+ document.getElementById('heatStart').value=r?.start||today();
+ document.getElementById('heatPeak').value=r?.peak||'';
+ document.getElementById('heatEnd').value=r?.end||'';
+ document.getElementById('heatNote').value=r?.note||'';
+ document.getElementById('heatError').textContent='';
+ e.hidden=false;e.open=true;document.getElementById('heatStart').focus();
+}
+function closeHeatEditor(){const e=document.getElementById('heatEditor');e.open=false;e.hidden=true;editingHeatStart=''}
+function saveHeat(e){
+ e.preventDefault();
+ const start=document.getElementById('heatStart').value,peak=document.getElementById('heatPeak').value,end=document.getElementById('heatEnd').value,note=document.getElementById('heatNote').value.trim(),error=document.getElementById('heatError'),t=heatTracker();
+ if(!heatDateValid(start)||start>today()||(peak&&(!heatDateValid(peak)||peak<start||peak>today()))||(end&&(!heatDateValid(end)||end<start||end>today()))||(peak&&end&&peak>end)){error.textContent='Kontrollér datoerne. Registrér kun observerede dage; top og afslutning skal være efter eller på startdatoen.';return}
+ if(t.records.some(r=>r.start===start&&r.start!==editingHeatStart)){error.textContent='Der findes allerede en registrering på denne startdato. Ret den i historikken.';return}
+ t.records=t.records.filter(r=>r.start!==editingHeatStart);t.records.push({start,peak,end,note});
+ closeHeatEditor();saveHeatTracker(t);
+}
+function removeHeat(start){if(!confirm('Slet denne brunstregistrering?'))return;const t=heatTracker();t.records=t.records.filter(r=>r.start!==start);saveHeatTracker(t)}
+function toggleHeatForecast(enabled){const t=heatTracker();t.enabled=enabled;saveHeatTracker(t)}
+function skipHeat(start){const t=heatTracker();if(!confirm('Markér den forventede periode som udeblevet? Du kan stadig registrere nye tegn.'))return;t.skipped=[...new Set([...t.skipped,start])];saveHeatTracker(t)}
+function dismissHeat(start){const t=heatTracker();t.dismissed=[...new Set([...t.dismissed,start])];saveHeatTracker(t)}
+
+
 function getAppointments(){
   const s=getState();
   return Array.isArray(s.appointments)?s.appointments:[];
@@ -2391,6 +2544,7 @@ function renderCalendar(){
   const y=calendarCursor.getFullYear(),m=calendarCursor.getMonth();
   title.textContent=new Date(y,m,1).toLocaleDateString('da-DK',{month:'long',year:'numeric'});
 
+  const tracker=heatTracker(),heat=heatModel(tracker);
   const byDate={};
   getAppointments().forEach(a=>(byDate[a.date]??=[]).push(a));
 
@@ -2405,18 +2559,23 @@ function renderCalendar(){
     const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const has=!!byDate[ds]?.length;
     const isToday=ds===today();
-    out+=`<button class="cal-day ${has?'has-appt':''} ${isToday?'is-today':''}" onclick="selectCalendarDay('${ds}')">
+    const w=heatWindowAt(ds,tracker,heat),peak=heatIsPeak(ds,w);
+    out+=`<button class="cal-day ${has?'has-appt':''} ${isToday?'is-today':''} ${w?'heat-period':''} ${peak?'heat-peak':''}" aria-label="${d}. ${title.textContent}${w?(peak?', mulig brunsttop':', brunstperiode (skøn)'):''}${has?', aftale':''}" onclick="selectCalendarDay('${ds}')">
       <span>${d}</span>${has?'<i></i>':''}
     </button>`;
   }
   host.innerHTML=out;
+  renderHeat();
 }
 function selectCalendarDay(date){
+  lastSelectedHeatDay=date;
   const host=document.getElementById('selectedDayAppointments');
   if(!host)return;
   const list=getAppointments().filter(x=>x.date===date).sort((a,b)=>(a.time||'').localeCompare(b.time||''));
   const label=new Date(date+'T12:00:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
+  const w=heatWindowAt(date),peak=heatIsPeak(date,w);
   host.innerHTML=`<div class="selected-day-head"><strong>${label}</strong><button class="secondary" onclick="openAppointmentEditor('${date}')">+ Tilføj</button></div>`+
+    (w?`<div class="heat-day-note">🌸 ${peak?'Omkring brunsttop (skøn)':'Brunstperiode (skøn)'}${peak?' · Tilpas kun træningen, hvis hun er påvirket.':''}</div>`:'')+
     (list.length?list.map(x=>`<div class="appt-row"><div><strong>${esc(x.type)}</strong><span>${x.time?'kl. '+x.time+' · ':''}${x.note?esc(x.note):''}</span></div><div class="feed-actions"><button class="secondary" onclick="openAppointmentEditor('${date}','${x.id}')">Redigér</button><button class="secondary" onclick="deleteAppointment('${x.id}')">Slet</button></div></div>`).join('')
     :'<div class="small muted">Ingen aftaler denne dag.</div>');
 }
