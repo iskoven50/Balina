@@ -743,6 +743,9 @@ body:is([data-view="home"],[data-view="rugs"]) .balina-title #statusPills:empty{
 #homeSummary .overview-tile{min-width:0;border-radius:17px}
 #homeSummary .tile-lilac{background:#eee9fa}
 #homeSummary .tile-peach{background:#ffede2}
+#homeSummary .tile-heat{background:#f9e3eb;color:#78435c;grid-column:1/-1}
+#homeSummary .tile-heat.heat-top-tile{background:#efc5d5;color:#68344d}
+#homeSummary .tile-heat .overview-icon svg{color:inherit}
 #homeSummary .tile-arrow{display:grid;place-items:center;color:inherit;width:22px}
 #homeSummary .stable-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 #homeSummary .stable-links a{display:flex;justify-content:center;align-items:center;gap:9px;min-height:50px;padding:9px 3px;border-radius:15px;text-decoration:none;background:#e6f2eb;color:#345f51;font-size:.85rem;font-weight:700}
@@ -825,6 +828,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
     <div class="overview-grid">
       <a class="overview-tile tile-lilac" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15L11 17L15 13"/></svg></span><span><small>NÆSTE AFTALE</small><strong id="homeNextAppointment">Henter aftaler…</strong><em id="homeNextAppointmentMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
       <a class="overview-tile tile-peach" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20C-5-3 29-3 20 20L16 19C22 2 2 2 8 19ZM6 10V11M18 10V11M12 5H12.2"/></svg></span><span><small>HUSK</small><strong id="homeFarrier">Henter smededato…</strong><em>Smed og pleje</em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
+      <a class="overview-tile tile-heat" id="homeHeatTile" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9C8 2 3 6 6 11C0 12 4 18 10 15C9 22 15 22 14 15C20 18 24 12 18 11C21 6 16 2 12 9Z"/><circle cx="12" cy="12" r="2"/></svg></span><span><small>BRUNSTVAGT</small><strong id="homeHeatTitle">Beregner…</strong><em id="homeHeatMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
     </div>
 <div id="heatHomeBanner" class="heat-banner" hidden aria-live="polite"></div>
     <nav class="stable-links" aria-label="Genveje"><a href="#foder"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h20q-1 6-6 8H8q-5-2-6-8ZM12 13Q11 4 4 5q0 7 8 8Zm0 0Q12 3 21 2q-1 9-9 11Z"/></svg>Foderplan</a><a href="#konto"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l13-4q2 0 2 4M4 7h17v14H5q-2 0-2-2V9q0-2 1-2ZM21 12h-5a2 2 0 0 0 0 4h5"/></svg>Hestekonto</a><a href="#stoerrelser"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15 15 2l7 7-13 13ZM6 11l3 3m0-6 2 2m1-5 3 3"/></svg>Udstyr</a><a href="#dagbog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H20V21H6Q3 21 3 18V6Q3 3 6 3ZM3 18Q3 15 6 15H20M8 3V15M12 8H16M12 11H15"/></svg>Dagbog</a></nav>
@@ -1465,7 +1469,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 </section>
 
 </main>
-<footer>Balina v9.7.3 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.7.4 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -2343,9 +2347,23 @@ function heatUpcoming(date=today(),t=heatTracker()){
  return heatWindow({start:heatPlus(last.start,n*model.cycle)},model,false);
 }
 function heatIsPeak(date,w){return w&&date>=w.peakStart&&date<=w.peakEnd}
+function heatHomeInfo(date,t){
+ const current=heatWindowAt(date,t),upcoming=heatUpcoming(date,t);
+ const active=!!current,peak=heatIsPeak(date,current);
+ if(t.enabled===false)return {title:active?'Brunsttegn registreret':'Prognose sat på pause',meta:active?'Forventede datoer er slået fra':'Registrér nye tegn i kalenderen',peak:false};
+ if(peak)return {title:current.observed?'Omkring observeret brunsttop':'Mulig brunsttop nu',meta:'Vurder hendes adfærd · tilpas kun ved behov',peak:true};
+ const next=active&&date>current.peakEnd?heatUpcoming(heatPlus(current.end,1),t):upcoming;
+ if(!next)return {title:'Registrér brunsttegn',meta:'Ingen forventet brunsttop endnu',peak:false};
+ const diff=calendarDayDifference(next.peak,date);
+ const title=diff===0?'Forventet brunsttop i dag':diff===1?'Forventet brunsttop i morgen':diff>1?diff+' dage til brunsttop':'Forventet brunsttop '+heatLabel(next.peak);
+ const meta=(active?'Brunstperiode nu · næste top ':'Forventet top ')+heatLabel(next.peak)+' (skøn)';
+ return {title,meta,peak:false};
+}
 function renderHeat(){
  const t=heatTracker(),m=heatModel(t),d=today(),w=heatUpcoming(d,t);
  const summary=document.getElementById('heatSummary'),meta=document.getElementById('heatMeta'),banner=document.getElementById('heatHomeBanner');
+ const tile=document.getElementById('homeHeatTile'),homeTitle=document.getElementById('homeHeatTitle'),homeMeta=document.getElementById('homeHeatMeta');
+ if(tile&&homeTitle&&homeMeta){const info=heatHomeInfo(d,t);homeTitle.textContent=info.title;homeMeta.textContent=info.meta;tile.classList.toggle('heat-top-tile',info.peak);}
  if(!summary)return;
  document.getElementById('heatForecastEnabled').checked=t.enabled!==false;
  const editCurrent=document.getElementById('heatEditCurrent');
