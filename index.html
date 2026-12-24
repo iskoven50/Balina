@@ -1238,7 +1238,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
     <div class="small muted">NÆSTE AFTALE</div>
     <div id="nextAppointmentBig" class="next-appt-main">Ingen kommende aftaler</div>
     <div id="nextAppointmentMeta" class="small muted"></div>
-    <div class="actions"><button class="secondary" onclick="openAppointmentEditor()">+ Ny aftale</button></div>
+    <div class="actions"><button class="secondary" onclick="openAppointmentEditor()">+ Ny aftale</button><button class="secondary" id="nextAppointmentEdit" hidden onclick="apptMoveNext()">Redigér / flyt</button></div>
   </div>
 </div>
 
@@ -1469,7 +1469,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 </section>
 
 </main>
-<footer>Balina v9.7.4 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.7.5 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -2417,140 +2417,221 @@ function getAppointments(){
   const s=getState();
   return Array.isArray(s.appointments)?s.appointments:[];
 }
-function openAppointmentEditor(dateOverride='',editId=''){
-  const host=document.getElementById('appointmentEditor');
-  const existing=editId?getAppointments().find(x=>x.id===editId):null;
-  if(editId&&!existing)return;
-  const isOccurrence=Boolean(existing?.series==='monday-duty'||(existing?.series &&
-    getAppointments().some(x=>x.series===existing.series&&x.id!==existing.id)));
-  const d=existing?.date||dateOverride||today();
-  host.innerHTML=`<div class="editor-card">
-    <h3>${isOccurrence?'Redigér tilbagevendende aftale':existing?'Redigér aftale':'Ny aftale'}</h3>
-    ${isOccurrence?`<label>Redigér
-      <select id="apptEditScope" onchange="updateAppointmentEditScope()">
-        <option value="one">Denne forekomst</option>
-        <option value="series">Alle forekomster</option>
-      </select>
-    </label>
-    <p id="apptEditScopeHint" class="small muted">Ændringen gælder kun den valgte dato.</p>`:''}
-    <div class="formgrid">
-      <label>Type
-        <select id="apptType" onchange="toggleCustomAppointmentType()">
-          ${['Smed','Undervisning','Staldvagt','Lørdagsvagt','Dyrlæge','Tandlæge','Vaccination'].map(t=>`<option ${existing?.type===t?'selected':''}>${t}</option>`).join('')}<option value="custom" ${existing&&!(['Smed','Undervisning','Staldvagt','Lørdagsvagt','Dyrlæge','Tandlæge','Vaccination'].includes(existing.type))?'selected':''}>Skriv selv…</option>
-        </select>
-      </label>
-      <label id="customTypeWrap" style="${existing&&!(['Smed','Undervisning','Staldvagt','Lørdagsvagt','Dyrlæge','Tandlæge','Vaccination'].includes(existing.type))?'':'display:none'}">Hvad skal aftalen hedde?<input id="apptCustomType" value="${existing&&!(['Smed','Undervisning','Staldvagt','Lørdagsvagt','Dyrlæge','Tandlæge','Vaccination'].includes(existing.type))?esc(existing.type):''}" placeholder="Fx Loppeskalfrø"></label>
-      <label>Dato<input id="apptDate" type="date" value="${d}"></label>
-      <label>Tidspunkt<input id="apptTime" type="time" value="${esc(existing?.time||'')}"></label>
-      ${existing?'':`<label>Gentagelse
-        <select id="apptRepeat" onchange="toggleRepeatFields()">
-          <option value="none">Ingen</option>
-          <option value="daily">Hver dag</option>
-          <option value="weekly">Hver uge</option>
-          <option value="customWeeks">Hver X. uge</option>
-        </select>
-      </label>
-      <label id="repeatEveryWrap" style="display:none">Hver hvor mange uger?
-        <input id="apptRepeatEvery" type="number" min="2" max="52" value="6">
-      </label>
-      <label id="repeatEndWrap" style="display:none">Gentag til og med
-        <input id="apptRepeatEnd" type="date">
-      </label>`}
-      <label>Påmindelse i appen<select id="apptReminder"><option value="none" ${existing?.reminder==='none'?'selected':''}>Ingen</option><option value="same" ${existing?.reminder==='same'?'selected':''}>Samme dag</option><option value="1" ${((existing?.reminder??'1')==='1')?'selected':''}>1 dag før</option><option value="2" ${existing?.reminder==='2'?'selected':''}>2 dage før</option><option value="7" ${existing?.reminder==='7'?'selected':''}>7 dage før</option></select></label><label>Synlighed<select id="apptVisibility"><option value="shared" ${((existing?.visibility??'shared')==='shared')?'selected':''}>Fælles – vis hele aftalen</option><option value="busy" ${existing?.visibility==='busy'?'selected':''}>Privat – vis kun “Optaget”</option><option value="hidden" ${existing?.visibility==='hidden'?'selected':''}>Skjul helt for delte brugere</option></select></label><label>Note<input id="apptNote" value="${esc(existing?.note||'')}" placeholder="Valgfri"></label><div class="small muted" style="grid-column:1/-1">Påmindelsen vises kun inde i appen – ikke som push-notifikation.</div>
-    </div>
-    <div class="actions">
-      <button id="apptSave" onclick="saveAppointment('${editId}')">${isOccurrence?'Gem denne forekomst':'Gem aftale'}</button>
-      <button class="secondary" onclick="document.getElementById('appointmentEditor').innerHTML=''">Annuller</button>
-    </div>
-  </div>`;
+
+let appointmentEditId='';
+let appointmentEditBase=null;
+function apptSlot(a){return a.seriesDate||a.date}
+function apptShift(d,n){return new Date(Date.parse(d+'T00:00:00Z')+n*86400000).toISOString().slice(0,10)}
+function apptDiff(a,b){return Math.round((Date.parse(a)-Date.parse(b))/86400000)}
+function apptRecurring(item,all=getAppointments()){
+ return !!(item?.series&&(item.series==='monday-duty'||getState().appointmentRules?.[item.series]||all.some(a=>a.series===item.series&&a.id!==item.id)));
 }
+function apptSeriesInfo(item,scope){
+ const s=getState(),all=getAppointments(),members=all.filter(a=>a.series===item.series).sort((a,b)=>apptSlot(a).localeCompare(apptSlot(b)));
+ const skipped=(s.appointmentSkips?.[item.series]||[]).filter(d=>typeof d==='string');
+ const rule=s.appointmentRules?.[item.series];
+ const slots=[...new Set([...members.map(apptSlot),...skipped])].sort();
+ const start=scope==='future'?apptSlot(item):(rule?.start||slots[0]||apptSlot(item));
+ const end=rule?.end||slots.at(-1)||start;
+ const gaps=slots.slice(1).map((d,i)=>apptDiff(d,slots[i])).filter(d=>d>0);
+ const gcd=(a,b)=>b?gcd(b,a%b):a;
+ const step=gaps.reduce((a,b)=>gcd(a,b),0);
+ const inferred=item.series==='monday-duty'||step===7?'weekly':step===1?'daily':step>7&&step%7===0?'customWeeks':'weekly';
+ const mode=rule?.mode||inferred;
+ const every=rule?.every||(mode==='customWeeks'?Math.max(2,step/7):1);
+ const targets=scope==='future'?members.filter(a=>apptSlot(a)>=start):members;
+ const base=targets.find(a=>!a.seriesException)||targets[0]||item;
+ return {start,end,mode,every,targets,base,skipped,rule};
+}
+function apptDates(start,end,mode,every=1){
+ if(mode==='none')return [start];
+ if(!end||end<start)throw Error('Slutdato skal være på eller efter startdatoen.');
+ const out=[],origin=new Date(start+'T00:00:00Z');
+ for(let i=0;i<401;i++){
+  let d;
+  if(mode==='monthly'||mode==='yearly'){
+   const month=origin.getUTCMonth()+i*(mode==='yearly'?12:1)*every;
+   const first=new Date(Date.UTC(origin.getUTCFullYear(),month,1));
+   const last=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate();
+   d=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth(),Math.min(origin.getUTCDate(),last))).toISOString().slice(0,10);
+  }else d=apptShift(start,i*(mode==='daily'?1:mode==='weekly'?7:Math.max(2,every)*7));
+  if(d>end)return out;
+  if(i===400)throw Error('Serien må højst have 400 forekomster. Vælg en kortere periode.');
+  out.push(d);
+ }
+ return out;
+}
+function apptValues(a){return {type:a?.type||'Staldvagt',time:a?.time||'',note:a?.note||'',reminder:a?.reminder??'1',visibility:a?.visibility??'shared'}}
+function apptSetFields(base,date){
+ const v=apptValues(base),types=['Smed','Undervisning','Staldvagt','Lørdagsvagt','Dyrlæge','Tandlæge','Vaccination'];
+ document.getElementById('apptType').value=types.includes(v.type)?v.type:'custom';
+ document.getElementById('apptCustomType').value=types.includes(v.type)?'':v.type;
+ document.getElementById('apptDate').value=date;
+ document.getElementById('apptTime').value=v.time;
+ document.getElementById('apptNote').value=v.note;
+ document.getElementById('apptReminder').value=v.reminder;
+ document.getElementById('apptVisibility').value=v.visibility;
+ toggleCustomAppointmentType();
+}
+function openAppointmentEditor(dateOverride='',editId='',initialScope='one'){
+ const host=document.getElementById('appointmentEditor'),existing=editId?getAppointments().find(x=>x.id===editId):null;
+ if(editId&&!existing)return;
+ const recurring=apptRecurring(existing);
+ appointmentEditId=editId;appointmentEditBase=null;
+ host.innerHTML='<div class="editor-card"><h3>'+(recurring?'Redigér tilbagevendende aftale':existing?'Redigér aftale':'Ny aftale')+'</h3>'+
+ (recurring?'<label>Hvilke aftaler vil du ændre?<select id="apptEditScope" onchange="updateAppointmentEditScope()"><option value="one">Kun denne forekomst</option><option value="future">Denne og følgende forekomster</option><option value="series">Hele serien</option></select></label><p id="apptEditScopeHint" class="small muted"></p>':'')+
+ '<div class="formgrid"><label>Type<select id="apptType" onchange="toggleCustomAppointmentType()"><option>Smed</option><option>Undervisning</option><option>Staldvagt</option><option>Lørdagsvagt</option><option>Dyrlæge</option><option>Tandlæge</option><option>Vaccination</option><option value="custom">Skriv selv…</option></select></label>'+
+ '<label id="customTypeWrap" style="display:none">Hvad skal aftalen hedde?<input id="apptCustomType" placeholder="Fx Loppefrøskaller"></label>'+
+ '<label id="apptDateLabel">Dato<input id="apptDate" type="date" required></label><label>Tidspunkt<input id="apptTime" type="time"></label>'+
+ '<div id="apptRecurrence" style="grid-column:1/-1"><label>Gentagelse<select id="apptRepeat" onchange="toggleRepeatFields()"><option value="none">Ingen gentagelse</option><option value="daily">Hver dag</option><option value="weekly">Hver uge</option><option value="customWeeks">Hver X. uge</option><option value="monthly">Hver måned</option><option value="yearly">Hvert år</option></select></label><label id="repeatEveryWrap" style="display:none">Hver hvor mange uger?<input id="apptRepeatEvery" type="number" min="2" max="52" value="6"></label><label id="repeatEndWrap" style="display:none">Gentag til og med<input id="apptRepeatEnd" type="date"></label></div>'+
+ '<label>Påmindelse i appen<select id="apptReminder"><option value="none">Ingen</option><option value="same">Samme dag</option><option value="1">1 dag før</option><option value="2">2 dage før</option><option value="7">7 dage før</option></select></label>'+
+ '<label>Synlighed<select id="apptVisibility"><option value="shared">Fælles – vis hele aftalen</option><option value="busy">Privat – vis kun “Optaget”</option><option value="hidden">Skjul helt for delte brugere</option></select></label>'+
+ '<label style="grid-column:1/-1">Note<input id="apptNote" placeholder="Valgfri"></label></div>'+
+ '<p class="small muted" id="apptError" role="status"></p><div class="actions"><button type="button" id="apptSave" onclick="saveAppointment()">Gem aftale</button><button type="button" class="secondary" onclick="closeAppointmentEditor()">Annuller</button></div></div>';
+ apptSetFields(existing,existing?.date||dateOverride||today());
+ if(!existing)document.getElementById('apptType').value='Smed';
+ if(recurring){document.getElementById('apptEditScope').value=initialScope;updateAppointmentEditScope()}else{appointmentEditBase=existing;toggleRepeatFields()}
+ requestAnimationFrame(()=>host.scrollIntoView({behavior:'smooth',block:'start'}));
+}
+function closeAppointmentEditor(){document.getElementById('appointmentEditor').innerHTML='';appointmentEditId='';appointmentEditBase=null}
 function updateAppointmentEditScope(){
-  const all=document.getElementById('apptEditScope').value==='series';
-  document.getElementById('apptSave').textContent=all?'Gem alle forekomster':'Gem denne forekomst';
-  document.getElementById('apptEditScopeHint').textContent=all
-    ? 'De felter, du ændrer, gælder hele rækken, også tidligere aftaler. Ændrer du datoen, flyttes alle aftaler lige mange dage.'
-    : 'Ændringen gælder kun den valgte dato.';
+ const s=document.getElementById('apptEditScope')?.value||'one',item=getAppointments().find(a=>a.id===appointmentEditId);
+ if(!item)return;
+ const panel=document.getElementById('apptRecurrence'),hint=document.getElementById('apptEditScopeHint'),save=document.getElementById('apptSave');
+ if(s==='one'){
+  panel.style.display='none';apptSetFields(item,item.date);appointmentEditBase=item;
+  hint.textContent='Du kan flytte dato og tidspunkt her. De andre forekomster ændres ikke.';
+  save.textContent='Gem denne forekomst';
+ }else{
+  const info=apptSeriesInfo(item,s);appointmentEditBase=info.base;apptSetFields(info.base,info.start);
+  panel.style.display='block';document.getElementById('apptRepeat').value=info.mode;
+  document.getElementById('apptRepeatEvery').value=Math.max(2,info.every);document.getElementById('apptRepeatEnd').value=info.end;
+  hint.textContent=s==='future'?'Denne og alle senere forekomster ændres. Tidligere aftaler bevares.':'Ændringen gælder hele serien, også tidligere aftaler.';
+  save.textContent=s==='future'?'Gem denne og følgende':'Gem hele serien';
+  toggleRepeatFields();
+ }
 }
 function toggleCustomAppointmentType(){
-  const wrap=document.getElementById('customTypeWrap');
-  if(wrap)wrap.style.display=document.getElementById('apptType')?.value==='custom'?'block':'none';
+ const wrap=document.getElementById('customTypeWrap');
+ if(wrap)wrap.style.display=document.getElementById('apptType')?.value==='custom'?'block':'none';
 }
 function toggleRepeatFields(){
-  const r=document.getElementById('apptRepeat')?.value||'none';
-  document.getElementById('repeatEveryWrap').style.display=r==='customWeeks'?'block':'none';
-  document.getElementById('repeatEndWrap').style.display=r==='none'?'none':'block';
+ const r=document.getElementById('apptRepeat')?.value||'none';
+ document.getElementById('repeatEveryWrap').style.display=r==='customWeeks'?'block':'none';
+ document.getElementById('repeatEndWrap').style.display=r==='none'?'none':'block';
 }
-function saveAppointment(editId=''){
-  const date=document.getElementById('apptDate').value;
-  if(!date)return alert('Vælg en dato.');
-  const repeat=editId?'none':document.getElementById('apptRepeat')?.value||'none';
-  const repeatEnd=document.getElementById('apptRepeatEnd')?.value||'';
-  if(repeat!=='none'&&!repeatEnd)return alert('Vælg hvornår gentagelsen skal slutte.');
-  let type=document.getElementById('apptType').value;
-  if(type==='custom'){
-    type=(document.getElementById('apptCustomType')?.value||'').trim();
-    if(!type)return alert('Skriv hvad aftalen skal hedde.');
+function apptMoveNext(){
+ const n=getAppointments().filter(x=>x.date>=today()&&!isDuplicateMondayDuty(x)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))[0];
+ if(!n)return;
+ calendarCursor=new Date(n.date+'T12:00:00');renderCalendar();selectCalendarDay(n.date);openAppointmentEditor(n.date,n.id,'one');
+}
+function apptRuleStore(s){s.appointmentRules=s.appointmentRules||{};s.appointmentSkips=s.appointmentSkips||{}}
+function apptID(){return 'appt-'+Date.now()+'-'+Math.random().toString(36).slice(2)}
+function apptMovedNote(item,date,note){return item.series==='monday-duty'&&item.date!==date&&note==='Fast staldvagt hver mandag'&&new Date(date+'T12:00:00').getDay()!==1?'Flyttet staldvagt':note}
+function apptApply(s,editId,scope,date,values,mode,end,every){
+ let item=editId?s.appointments.find(a=>a.id===editId):null;
+ if(editId&&!item)throw Error('Aftalen findes ikke længere.');
+ apptRuleStore(s);
+ const recurring=apptRecurring(item,s.appointments);
+ if(recurring&&scope==='one'){
+  const slot=apptSlot(item);
+  Object.assign(item,values,{date,seriesDate:slot,seriesException:true,note:apptMovedNote(item,date,values.note)});
+  return;
+ }
+ if(!recurring){
+  if(mode==='none'){if(item)Object.assign(item,values,{date});else s.appointments.push({id:apptID(),date,...values});return}
+  const dates=apptDates(date,end,mode,every),series='series-'+apptID();
+  if(item)s.appointments=s.appointments.filter(x=>x.id!==item.id);
+  s.appointmentRules[series]={start:date,end,mode,every};
+  dates.forEach((d,i)=>s.appointments.push({id:i===0&&item?item.id:apptID(),series,seriesDate:d,date:d,...values}));
+  return;
+ }
+ const info=apptSeriesInfo(item,scope),oldSeries=item.series,newSeries=scope==='future'?'series-'+apptID():oldSeries;
+ const shift=apptDiff(date,info.start),newDates=apptDates(date,end,mode,every);
+ const oldValues=apptValues(info.base),changes=Object.fromEntries(Object.entries(values).filter(([k,v])=>v!==oldValues[k]));
+ // For ordinary edits of a series, keep the exact saved occurrences and any prior one-off moves/deletions.
+ if(mode===info.mode&&every===(mode==='customWeeks'?info.every:1)&&date===info.start&&end===info.end){
+  for(const occurrence of info.targets)Object.assign(occurrence,changes);
+  if(scope==='future'){
+   for(const occurrence of info.targets){occurrence.seriesDate=apptSlot(occurrence);occurrence.series=newSeries}
+   s.appointmentRules[newSeries]={start:date,end,mode,every};
+   s.appointmentSkips[newSeries]=info.skipped.filter(d=>d>=info.start);
+   s.appointmentSkips[oldSeries]=info.skipped.filter(d=>d<info.start);
+   s.appointmentRules[oldSeries]={start:info.rule?.start||s.appointments.filter(a=>a.series===oldSeries).map(apptSlot).sort()[0]||info.start,end:apptShift(info.start,-1),mode:info.mode,every:info.every};
   }
-  const time=document.getElementById('apptTime').value;
-  const note=document.getElementById('apptNote').value.trim();
-  const reminder=document.getElementById('apptReminder')?.value||'1';
-  const visibility=document.getElementById('apptVisibility')?.value||'shared';
-  const every=Math.max(2,Number(document.getElementById('apptRepeatEvery')?.value||6));
+  return;
+ }
+ const oldSlots=new Map(info.targets.map(a=>[apptShift(apptSlot(a),shift),a]));
+ const skips=info.skipped.filter(d=>scope!=='future'||d>=info.start).map(d=>apptShift(d,shift));
+ const ids=new Set(info.targets.map(a=>a.id));
+ s.appointments=s.appointments.filter(a=>!ids.has(a.id));
+ if(scope==='future'){
+  const remaining=info.skipped.filter(d=>d<info.start);
+  s.appointmentSkips[oldSeries]=remaining;
+  s.appointmentRules[oldSeries]={start:info.rule?.start||[...s.appointments.filter(a=>a.series===oldSeries).map(apptSlot),...remaining].sort()[0]||info.start,end:apptShift(info.start,-1),mode:info.mode,every:info.every};
+ }else{delete s.appointmentRules[oldSeries];delete s.appointmentSkips[oldSeries]}
+ if(mode==='none'){
+  s.appointments.push({id:item.id,date,...values});
+  return;
+ }
+ s.appointmentRules[newSeries]={start:date,end,mode,every};
+ s.appointmentSkips[newSeries]=skips.filter(d=>newDates.includes(d));
+ newDates.filter(d=>!skips.includes(d)).forEach(d=>{
+  const prior=oldSlots.get(d);
+  if(prior){
+   const actual=prior.seriesException?prior.date:d;
+   s.appointments.push({...prior,...changes,series:newSeries,seriesDate:d,date:actual,note:apptMovedNote(prior,actual,changes.note??prior.note??'')});
+  }else s.appointments.push({id:apptID(),series:newSeries,seriesDate:d,date:d,...values});
+ });
+}
+function saveAppointment(){
+ const el=id=>document.getElementById(id),editId=appointmentEditId,item=editId?getAppointments().find(a=>a.id===editId):null;
+ const recurring=apptRecurring(item),scope=el('apptEditScope')?.value||'one',date=el('apptDate').value;
+ let type=el('apptType').value;if(type==='custom')type=el('apptCustomType').value.trim();
+ const mode=recurring&&scope==='one'?'none':el('apptRepeat').value,end=el('apptRepeatEnd').value;
+ const every=mode==='customWeeks'?Number(el('apptRepeatEvery').value):1;
+ const error=el('apptError');
+ if(!date||!type){error.textContent='Udfyld dato og aftaletype.';return}
+ if(mode==='customWeeks'&&(!Number.isInteger(every)||every<2||every>52)){error.textContent='Vælg mellem 2 og 52 uger.';return}
+ const values={type,time:el('apptTime').value,note:el('apptNote').value.trim(),reminder:el('apptReminder').value,visibility:el('apptVisibility').value};
+ try{
+  apptDates(date,end,mode,every);
+  if(recurring&&scope!=='one'){
+   const n=apptSeriesInfo(item,scope).targets.length;
+   if(!confirm((scope==='series'?'Gem ændringer for hele serien?':'Gem ændringer for denne og følgende forekomster?')+' '+n+' eksisterende forekomster berøres. Ændrer du gentagelsen, kan datoer tilføjes eller bortfalde.'))return;
+  }
   const s=getState();s.appointments=getAppointments();
-  if(editId){
-    const item=s.appointments.find(x=>x.id===editId);
-    if(!item)return alert('Aftalen findes ikke længere.');
-    const editSeries=item.series && document.getElementById('apptEditScope')?.value==='series';
-    if(editSeries){
-      const offset=Date.parse(date)-Date.parse(item.date);
-      const values={type,time,note,reminder,visibility};
-      const original={...item,reminder:item.reminder??'1',visibility:item.visibility??'shared'};
-      const changes=Object.fromEntries(Object.entries(values).filter(([field,value])=>value!==(original[field]??'')));
-      for(const occurrence of s.appointments.filter(x=>x.series===item.series)){
-        Object.assign(occurrence,changes);
-        if(offset){
-          const shifted=new Date(Date.parse(occurrence.date)+offset);
-          occurrence.date=shifted.toISOString().slice(0,10);
-          if(occurrence.series==='monday-duty' && occurrence.note==='Fast staldvagt hver mandag' && shifted.getUTCDay()!==1){
-            occurrence.note='Fast staldvagt';
-          }
-        }
-      }
-    }else{
-      const movedMondayDuty=item.series==='monday-duty' && item.date!==date &&
-        note==='Fast staldvagt hver mandag' && new Date(date+'T12:00:00').getDay()!==1;
-      Object.assign(item,{type,date,time,note:movedMondayDuty?'Flyttet staldvagt':note,reminder,visibility});
-    }
-    setState(s);
-    document.getElementById('appointmentEditor').innerHTML='';
-    calendarCursor=new Date(date+'T12:00:00');
-    renderCalendar();
-    renderAppointments();
-    selectCalendarDay(date);
-    return;
-  }
-  const series='series-'+Date.now();
-  const add=d=>s.appointments.push({id:'appt-'+Date.now()+'-'+Math.random(),series,type,date:d,time,note,reminder,visibility});
-  if(repeat==='none') add(date);
-  else{
-    let d=new Date(date+'T12:00:00'),end=new Date(repeatEnd+'T12:00:00'),guard=0;
-    const step=repeat==='daily'?1:repeat==='weekly'?7:every*7;
-    while(d<=end&&guard<400){
-      add(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
-      d.setDate(d.getDate()+step);guard++;
-    }
-  }
-  setState(s);
-  document.getElementById('appointmentEditor').innerHTML='';
-  renderCalendar();renderAppointments();
+  apptApply(s,editId,scope,date,values,mode,end,every);setState(s);
+  closeAppointmentEditor();calendarCursor=new Date(date+'T12:00:00');renderCalendar();renderAppointments();selectCalendarDay(date);
+ }catch(e){error.textContent=e.message||'Kunne ikke gemme aftalen.'}
 }
 function deleteAppointment(id){
-  const s=getState();
-  s.appointments=getAppointments().filter(x=>x.id!==id);
-  setState(s);
-  renderCalendar();
-  renderAppointments();
+ const item=getAppointments().find(a=>a.id===id);if(!item)return;
+ if(!apptRecurring(item)){if(confirm('Slet denne aftale?'))applyAppointmentDelete(id,'one');return}
+ const host=document.getElementById('appointmentEditor');
+ host.innerHTML='<div class="editor-card"><h3>Slet tilbagevendende aftale</h3><p class="small muted">'+esc(item.type)+' · '+new Date(item.date+'T12:00:00').toLocaleDateString('da-DK')+'</p>'+
+ '<label>Hvilke aftaler vil du slette?<select id="apptDeleteScope"><option value="one">Kun denne forekomst</option><option value="future">Denne og følgende forekomster</option><option value="series">Hele serien</option></select></label><div class="actions"><button type="button" class="dangerBtn" id="apptConfirmDelete">Slet valgt</button><button type="button" class="secondary" onclick="closeAppointmentEditor()">Annuller</button></div></div>';
+ document.getElementById('apptConfirmDelete').onclick=()=>{const scope=document.getElementById('apptDeleteScope').value;if(scope!=='one'&&!confirm('Slet de valgte forekomster?'))return;applyAppointmentDelete(id,scope)};
+ requestAnimationFrame(()=>host.scrollIntoView({behavior:'smooth',block:'start'}));
 }
+function applyAppointmentDelete(id,scope){
+ const s=getState(),all=getAppointments(),item=all.find(a=>a.id===id);if(!item)return;
+ apptRuleStore(s);
+ if(scope==='one'){
+  if(apptRecurring(item,all))s.appointmentSkips[item.series]=[...new Set([...(s.appointmentSkips[item.series]||[]),apptSlot(item)])];
+  s.appointments=all.filter(a=>a.id!==id);
+ }else{
+  const info=apptSeriesInfo(item,scope),ids=new Set(info.targets.map(a=>a.id));
+  s.appointments=all.filter(a=>!ids.has(a.id));
+  if(scope==='series'){delete s.appointmentRules[item.series];delete s.appointmentSkips[item.series]}
+  else{
+   s.appointmentRules[item.series]={start:info.rule?.start||s.appointments.filter(a=>a.series===item.series).map(apptSlot).sort()[0]||info.start,end:apptShift(info.start,-1),mode:info.mode,every:info.every};
+   s.appointmentSkips[item.series]=info.skipped.filter(d=>d<info.start);
+  }
+ }
+ setState(s);closeAppointmentEditor();renderCalendar();renderAppointments();selectCalendarDay(item.date);
+}
+
 function changeCalendarMonth(delta){
   calendarCursor=new Date(calendarCursor.getFullYear(),calendarCursor.getMonth()+delta,1);
   renderCalendar();
@@ -2628,6 +2709,7 @@ function renderAppointments(){
   const meta=document.getElementById('nextAppointmentMeta');
   const reminder=document.getElementById('nextReminder');
 
+  const nextEdit=document.getElementById('nextAppointmentEdit');if(nextEdit)nextEdit.hidden=!items.length;
   if(big&&meta){
     if(items.length){
       const n=items[0],d=new Date(n.date+'T12:00:00');
