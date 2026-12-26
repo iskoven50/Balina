@@ -1255,7 +1255,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
   <details id="heatEditor" hidden><summary>Registrering</summary>
     <form id="heatForm" onsubmit="saveHeat(event)">
       <label for="heatStart">Første dag med tegn</label><input id="heatStart" type="date" required>
-      <label for="heatPeak">Mest påvirket (valgfri)</label><input id="heatPeak" type="date">
+      <label for="heatPeak">Mest påvirket fra (valgfri)</label><input id="heatPeak" type="date"><label for="heatPeakTo">Mest påvirket til (valgfri)</label><input id="heatPeakTo" type="date">
       <label for="heatEnd">Sidste dag med tegn (valgfri)</label><input id="heatEnd" type="date">
       <label for="heatNote">Noter (valgfri)</label><textarea id="heatNote" rows="2" maxlength="500" placeholder="Fx uro eller haleløft"></textarea>
       <div id="heatError" role="status" class="small"></div>
@@ -1469,7 +1469,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 </section>
 
 </main>
-<footer>Balina v9.7.5 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.7.6 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -2301,10 +2301,19 @@ function heatLabel(d){return new Date(d+'T12:00:00').toLocaleDateString('da-DK',
 function heatTracker(){
  const st=getState();
  if(!st.heatTracker||!Array.isArray(st.heatTracker.records)){
-  st.heatTracker={enabled:true,records:[{start:'2026-12-19',peak:'2026-12-22',end:'',note:''}],dismissed:[],skipped:[]};
+  st.heatTracker={enabled:true,records:[{start:'2026-12-20',peak:'2026-12-23',peakFrom:'2026-12-22',peakTo:'2026-12-24',end:'',note:''}],dismissed:[],skipped:[]};
   setState(st);
  }
  const t=st.heatTracker;
+ // Korrigér kun den tidligere standardregistrering, ikke brugerens andre registreringer.
+ if(!t.dec2026Correction){
+  const old=t.records.find(r=>r&&r.start==='2026-12-19'&&r.peak==='2026-12-22'&&!r.peakFrom&&!r.peakTo&&!r.end);
+  if(old&&!t.records.some(r=>r&&r.start==='2026-12-20')){
+   Object.assign(old,{start:'2026-12-20',peak:'2026-12-23',peakFrom:'2026-12-22',peakTo:'2026-12-24'});
+   if(Array.isArray(t.dismissed))t.dismissed=t.dismissed.map(d=>d==='2026-12-19'?'2026-12-20':d);
+  }
+  t.dec2026Correction=true;setState(st);
+ }
  return {...t,records:t.records.filter(r=>r&&heatDateValid(r.start)).sort((a,b)=>a.start.localeCompare(b.start)),dismissed:Array.isArray(t.dismissed)?t.dismissed:[],skipped:Array.isArray(t.skipped)?t.skipped:[]};
 }
 function heatModel(t){
@@ -2315,13 +2324,15 @@ function heatModel(t){
   if(heatDateValid(r.end)){const n=calendarDayDifference(r.end,r.start)+1;if(n>=3&&n<=12)lengths.push(n)}
   if(heatDateValid(r.peak)){const n=calendarDayDifference(r.peak,r.start);if(n>=0&&n<=10)offsets.push(n)}
  });
- const length=avg(lengths,7,4,7);
+ const length=avg(lengths,7,4,12);
  return {cycle:avg(intervals,21,15,35),length,offset:avg(offsets,3,0,length-1)};
 }
+function heatRangeLabel(a,b){return a===b?heatLabel(a):heatLabel(a)+' – '+heatLabel(b)}
+function heatObservedLabel(r){return heatDateValid(r.peakFrom)&&heatDateValid(r.peakTo)?heatRangeLabel(r.peakFrom,r.peakTo):heatLabel(r.peak)}
 function heatWindow(record,model,observed){
  const start=record.start, end=observed&&heatDateValid(record.end)?record.end:heatPlus(start,model.length-1);
  const peak=observed&&heatDateValid(record.peak)?record.peak:heatPlus(start,model.offset);
- const peakStart=heatPlus(peak,-1),peakEnd=heatPlus(peak,1);
+ const peakStart=observed&&heatDateValid(record.peakFrom)?record.peakFrom:heatPlus(peak,-1),peakEnd=observed&&heatDateValid(record.peakTo)?record.peakTo:heatPlus(peak,1);
  return {start,end,peak,peakStart:peakStart<start?start:peakStart,peakEnd:peakEnd>end?end:peakEnd,observed,record};
 }
 function heatWindowAt(date,t=heatTracker(),model=heatModel(t)){
@@ -2373,14 +2384,14 @@ function renderHeat(){
  if(w){
   const active=d>=w.start&&d<=w.end;
   summary.textContent=(active?(w.observed?'Registrerede brunsttegn':'Forventet brunst nu'):'Næste forventede brunst')+' · '+heatLabel(w.start)+' – '+heatLabel(w.end);
-  meta.textContent=(w.observed&&w.record.peak?'Observeret mest påvirket ':'Forventet mest påvirket omkring ')+heatLabel(w.peak)+' · '+m.cycle+' dages beregnet cyklus';
+  meta.textContent=(w.observed&&w.record.peak?'Observeret mest påvirket '+heatObservedLabel(w.record):'Forventet mest påvirket '+heatRangeLabel(w.peakStart,w.peakEnd))+' · '+m.cycle+' dages beregnet cyklus'+(w.observed&&!w.record.end?' · afslutning endnu ikke registreret':'');
  }else{summary.textContent=t.enabled===false?'Prognose sat på pause':'Ingen registrering endnu';meta.textContent='Registrér første dag med nye tegn for at følge mønstret.'}
  const hist=document.getElementById('heatHistory');
- hist.innerHTML=t.records.length?[...t.records].reverse().map(r=>'<div class="item"><div><strong>'+heatLabel(r.start)+' '+r.start.slice(0,4)+(heatDateValid(r.end)?' – '+heatLabel(r.end):'')+'</strong><span class="small muted">'+(heatDateValid(r.peak)?'Mest påvirket '+heatLabel(r.peak):'Top ikke registreret')+' '+esc(r.note||'')+'</span></div><div class="actions"><button type="button" class="secondary" onclick="openHeatEditor(\''+r.start+'\')">Ret</button><button type="button" class="secondary" onclick="removeHeat(\''+r.start+'\')">Slet</button></div></div>').join(''):'<p class="small muted">Ingen observationer endnu.</p>';
+ hist.innerHTML=t.records.length?[...t.records].reverse().map(r=>'<div class="item"><div><strong>'+heatLabel(r.start)+' '+r.start.slice(0,4)+(heatDateValid(r.end)?' – '+heatLabel(r.end):'')+'</strong><span class="small muted">'+(heatDateValid(r.peak)?'Mest påvirket '+heatObservedLabel(r):'Top ikke registreret')+' '+esc(r.note||'')+'</span></div><div class="actions"><button type="button" class="secondary" onclick="openHeatEditor(\''+r.start+'\')">Ret</button><button type="button" class="secondary" onclick="removeHeat(\''+r.start+'\')">Slet</button></div></div>').join(''):'<p class="small muted">Ingen observationer endnu.</p>';
  if(w&&!w.observed)hist.innerHTML+='<div class="actions"><button type="button" class="secondary" onclick="skipHeat(\''+w.start+'\')">Markér '+heatLabel(w.start)+' som udeblevet</button></div>';
  if(!banner)return;
  // One dismissible in-app reminder for each cycle, from the day before the peak through the peak window.
- const alertWindow=w&&t.enabled!==false&&d>=heatPlus(w.peak,-1)&&d<=w.peakEnd&&!t.dismissed.includes(w.start);
+ const alertWindow=w&&t.enabled!==false&&d>=heatPlus(w.peakStart,-1)&&d<=w.peakEnd&&!t.dismissed.includes(w.start);
  banner.hidden=!alertWindow;
  banner.innerHTML=alertWindow?'<strong>🌸 Brunstvagt · '+(w.observed?'Omkring observeret brunsttop':'Forventet brunsttop omkring '+heatLabel(w.peak))+'</strong><p>Vær opmærksom på flokafhængighed og uro. Træn som normalt, hvis hun er tilpas. Hvis hun er påvirket, overvej let dressur, longering eller en fridag frem for en fælles skovtur.</p><div class="actions"><a href="#kalender">Se kalender</a><button type="button" class="secondary" onclick="dismissHeat(\''+w.start+'\')">Forstået</button></div>':'';
 }
@@ -2392,7 +2403,8 @@ function openHeatEditor(start=''){
  const e=document.getElementById('heatEditor'), r=heatTracker().records.find(r=>r.start===start);
  editingHeatStart=r?.start||'';
  document.getElementById('heatStart').value=r?.start||today();
- document.getElementById('heatPeak').value=r?.peak||'';
+ document.getElementById('heatPeak').value=r?.peakFrom||r?.peak||'';
+ document.getElementById('heatPeakTo').value=r?.peakTo||r?.peak||'';
  document.getElementById('heatEnd').value=r?.end||'';
  document.getElementById('heatNote').value=r?.note||'';
  document.getElementById('heatError').textContent='';
@@ -2401,10 +2413,11 @@ function openHeatEditor(start=''){
 function closeHeatEditor(){const e=document.getElementById('heatEditor');e.open=false;e.hidden=true;editingHeatStart=''}
 function saveHeat(e){
  e.preventDefault();
- const start=document.getElementById('heatStart').value,peak=document.getElementById('heatPeak').value,end=document.getElementById('heatEnd').value,note=document.getElementById('heatNote').value.trim(),error=document.getElementById('heatError'),t=heatTracker();
- if(!heatDateValid(start)||start>today()||(peak&&(!heatDateValid(peak)||peak<start||peak>today()))||(end&&(!heatDateValid(end)||end<start||end>today()))||(peak&&end&&peak>end)){error.textContent='Kontrollér datoerne. Registrér kun observerede dage; top og afslutning skal være efter eller på startdatoen.';return}
+ const start=document.getElementById('heatStart').value,peakFrom=document.getElementById('heatPeak').value,peakTo=document.getElementById('heatPeakTo').value||peakFrom,end=document.getElementById('heatEnd').value,note=document.getElementById('heatNote').value.trim(),error=document.getElementById('heatError'),t=heatTracker();
+ if(!heatDateValid(start)||start>today()||(peakTo&&!peakFrom)||(peakFrom&&(!heatDateValid(peakFrom)||!heatDateValid(peakTo)||peakFrom<start||peakTo<peakFrom||peakTo>today()))||(end&&(!heatDateValid(end)||end<start||end>today()))||(peakTo&&end&&peakTo>end)){error.textContent='Kontrollér datoerne. Registrér kun observerede dage i kronologisk rækkefølge.';return}
+ const peak=peakFrom?heatPlus(peakFrom,Math.round(calendarDayDifference(peakTo,peakFrom)/2)):'';
  if(t.records.some(r=>r.start===start&&r.start!==editingHeatStart)){error.textContent='Der findes allerede en registrering på denne startdato. Ret den i historikken.';return}
- t.records=t.records.filter(r=>r.start!==editingHeatStart);t.records.push({start,peak,end,note});
+ t.records=t.records.filter(r=>r.start!==editingHeatStart);t.records.push({start,peak,peakFrom,peakTo,end,note});
  closeHeatEditor();saveHeatTracker(t);
 }
 function removeHeat(start){if(!confirm('Slet denne brunstregistrering?'))return;const t=heatTracker();t.records=t.records.filter(r=>r.start!==start);saveHeatTracker(t)}
