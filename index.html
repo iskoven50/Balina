@@ -1025,6 +1025,55 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 #guideResult #needPanel .need-caption{font-size:.88rem;font-weight:650;letter-spacing:.01em;color:#716b76;margin-bottom:6px}
 #guideResult #optimalNeed{font-size:clamp(1.12rem,4.7vw,1.34rem);color:#655275;letter-spacing:-.018em;font-weight:800}
 #guideResult #optimalNeedReason{font-size:.95rem;line-height:1.5;margin-top:9px}
+</style>
+<style>
+#guideResult .recommendation-grid>.notice{position:relative;background:linear-gradient(125deg,#eaf3eb,#f5f8f2);border-color:#dbe8dc;padding:18px;border-radius:20px;gap:4px}
+#guideResult #recommendationHeading{order:0;color:#52705e;letter-spacing:.07em;margin-bottom:4px;font-size:.82rem}
+#guideResult .rug-daily-photo:not([hidden]){display:block;width:100%;height:auto;max-height:160px;aspect-ratio:16/9;object-fit:contain;order:1;border-radius:12px;background:#fff;margin:3px 0 5px}
+#guideResult .rug-daily-photo[hidden]{display:none}
+#guideResult .recommendation-grid>.notice:has(.rug-daily-photo:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) clamp(96px,29%,145px);align-items:start;gap:6px 12px}
+#guideResult .notice:has(.rug-daily-photo:not([hidden])) #recommendationHeading{grid-column:1/-1;grid-row:1}
+#guideResult .notice:has(.rug-daily-photo:not([hidden])) .rug-daily-photo{grid-column:2;grid-row:2/4;aspect-ratio:1/1;max-height:150px;align-self:center;margin:0}
+#guideResult .notice:has(.rug-daily-photo:not([hidden])) #gramOverview,#guideResult .notice:has(.rug-daily-photo:not([hidden])) #quickChoice{grid-column:1;grid-row:2}
+#guideResult .notice:has(.rug-daily-photo:not([hidden])) #simpleKit,#guideResult .notice:has(.rug-daily-photo:not([hidden])) #recommendation{grid-column:1;grid-row:3}
+#guideResult .notice:has(.rug-daily-photo:not([hidden])) #recommendationPeriod{grid-column:1/-1;grid-row:4}
+#guideResult .notice:has(.rug-daily-photo:not([hidden])) #kitCaution,#guideResult .notice:has(.rug-daily-photo:not([hidden])) #blanketChangeCheck{grid-column:1/-1}
+#guideResult #gramOverview:not([hidden]),#guideResult #gramOverview.kitTotal:not([hidden]),#guideResult #gramOverview.sameWeight:not([hidden]){display:flex;flex-direction:column;align-items:flex-start;order:2;gap:5px;margin:2px 0 7px;color:#2f5640}
+#guideResult #gramOverview strong,#guideResult #gramOverview.kitTotal strong{font-size:clamp(2rem,8vw,2.7rem);font-weight:800;letter-spacing:-.045em;line-height:1.13;order:-1}
+#guideResult #gramOverview span{font-size:.92rem;color:#40644b;font-weight:700}
+#guideResult #gramOverview small{font-size:.9rem;color:#514652;flex-basis:auto}
+#guideResult #quickChoice:not([hidden]){order:2;color:#335640}
+#guideResult #gramOverview:not([hidden])+#quickChoice:not([hidden]){display:none}
+#guideResult #simpleKit:not([hidden]){order:3;margin:0;padding:0}
+#guideResult #simpleKit b,#guideResult #recommendation.bigrec{color:#314d3d;font-size:1.14rem;line-height:1.4}
+#guideResult #recommendation{order:3;color:#314d3d}
+#guideResult #recommendationPeriod{order:4;margin:8px 0 0}
+#guideResult #blanketChangeCheck,#guideResult #kitCaution{order:5}
+#guideResult #needPanel{margin:0;background:#faf7fc;border:1px solid #e8deee;padding:16px;border-radius:18px}
+#guideResult .rug-section-title{font-size:1.18rem;line-height:1.25;color:#624c70;text-align:left;margin:0 0 8px;font-weight:750}
+#guideResult .rug-reason-summary{font-size:1rem;line-height:1.5;color:#514753;white-space:pre-line}
+#guideResult #choiceDetails{margin-top:10px}
+#guideResult #choiceDetails .need-caption{margin-top:12px}
+#guideResult #confidenceBox{margin:12px 0}
+#guideResult .weather-glance{grid-template-columns:repeat(3,minmax(0,1fr));margin:0;gap:7px}
+#guideResult .glance-item{min-width:0;background:#f8f6fb;border:1px solid #e9e3ed;border-radius:14px;padding:12px 5px;line-height:1.3}
+#guideResult .glance-item small{font-size:.79rem;line-height:1.25}
+#guideResult .glance-item strong{font-size:1.16rem;color:#624c70;margin:4px 0}
+#guideResult .glance-item .rug-glance-extra{font-size:.78rem;color:#63586c}
+#guideResult .rug-week{margin:16px 0;background:#fff;border:1px solid #eadfea;border-radius:18px;padding:16px}
+#guideResult .rug-week-intro{font-size:.91rem;line-height:1.4;margin:0 0 10px;color:#655b68}
+#guideResult .rug-week-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1.1fr);align-items:center;gap:6px;border-bottom:1px solid #f0ebf2;padding:10px 0;font-size:.9rem}
+#guideResult .rug-week-row:last-child{border-bottom:0}
+#guideResult .rug-week-row .week-date{font-weight:700;color:#54465c}
+#guideResult .rug-week-row .week-temp{color:#655b68;white-space:nowrap}
+#guideResult .rug-week-weight{font-weight:700;border-radius:9px;padding:7px 5px;background:#e8f0e9;color:#3e6449;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+#guideResult .rug-week-weight.change{background:#f7ecd9;color:#76551f}
+#guideResult .rug-week-weight.unknown{background:#f0edf3;color:#6b6371}
+#guideResult .rug-week-note{background:#f8eedf;color:#715321;padding:10px 12px;border-radius:12px;margin:10px 0;font-size:.9rem;line-height:1.4}
+#guideResult .rug-week-note[hidden]{display:none}
+#guideResult.general-horse #weatherGlance{display:none}
+@media(min-width:650px){#guideResult .rug-daily-photo:not([hidden]){max-height:205px}}
+@media(max-width:365px){#guideResult .rug-week{padding:12px}#guideResult .rug-week-row{font-size:.83rem}#guideResult .glance-item strong{font-size:1rem}}
 </style><div id="guideResult" hidden>
 <div id="weatherStatus" class="muted">Henter lokal vejrprognose…</div>
 
@@ -1033,18 +1082,22 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 <div class="recommendation-grid">
   <div class="notice">
     <div id="recommendationHeading" class="small muted">DAGENS ANBEFALING</div>
+    <img id="rugDailyPhoto" class="rug-daily-photo" alt="" hidden>
     <div id="gramOverview" hidden></div><div id="quickChoice" class="bigrec" hidden></div>
     <div id="simpleKit" hidden></div><div id="recommendation" class="bigrec">—</div>
     <p id="kitCaution" hidden></p><p id="blanketChangeCheck" class="attention" hidden></p>
     <div id="recommendationPeriod"></div>
-    <div id="confidenceBox"></div>
   </div>
+  <div id="weatherGlance" class="weather-glance" aria-label="Vejret i perioden"></div>
   <div class="need-card" id="needPanel">
-    <div class="need-caption">Beregnet behov</div>
-    <div id="optimalNeed" class="need-title"></div>
-    <div id="optimalNeedReason" class="need-explain"></div>
+    <h3 class="rug-section-title">Hvorfor dette valg?</h3>
+    <div id="rugReasonSummary" class="rug-reason-summary"></div>
     <details id="choiceDetails">
-      <summary>Hvorfor dette valg?</summary>
+      <summary>Se beregning og sikkerhed</summary>
+      <div class="need-caption">Beregnet behov</div>
+      <div id="optimalNeed" class="need-title"></div>
+      <div id="optimalNeedReason" class="need-explain"></div>
+      <div id="confidenceBox"></div>
       <div id="winterSummary"></div>
       <div id="baseChoice"></div>
       <div id="choiceExtra"></div>
@@ -1053,7 +1106,14 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
     </details>
   </div>
 </div>
-
+<div id="uncertaintyBox"></div>
+<section class="rug-week" id="rugWeek" aria-label="Dækkenudsigt" aria-live="polite">
+  <h3 class="rug-section-title">De kommende 7 dage</h3>
+  <p class="rug-week-intro">Foreløbigt vejrbaseret dækkenbehov. Tjek altid komfort før et eventuelt skift.</p>
+  <div id="rugWeekRows"><p class="small muted">Afventer vejrdata…</p></div>
+  <p id="rugWeekNote" class="rug-week-note" hidden></p>
+  <p class="small muted">Fremtidige døgn vises kl. 15–15. Prognosen bliver mere usikker jo længere frem vi kommer. Skønnet er fra hovedprognosen, før komforttjek og garderobevalg.</p>
+</section>
 <section class="balina-looks" aria-label="Balinas dækkener">
  <h3>Balinas dækkener ♡</h3>
  <p>Det anbefalede dækken er fremhævet.</p>
@@ -1097,8 +1157,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
   </label>
   <button class="secondary" type="button" onclick="resetNextChange()">Næste dag kl. 15</button>
 </div></details>
-<div id="weatherGlance" class="weather-glance" aria-label="Vejret i perioden"></div><div id="reason" class="reason-short"></div>
-<div id="uncertaintyBox"></div>
+<div id="reason" class="reason-short" hidden></div>
 <details class="technical-details"><summary>🔎 Hele begrundelsen og Balinas profil</summary><p id="reasonFull" class="small muted"></p><div id="currentFactorsQuick" class="quick-factors"></div><p class="small muted">Oplysningerne ovenfor indgår i beregningen. En ændring kan godt give samme dækken, hvis det fortsat er bedste match.</p></details>
 <details class="weather-details"><summary>Se hvorfor / sammenlign vejrudsigter</summary><div id="modelCompareBox" class="notice small" style="margin-top:10px"></div>
 </details>
@@ -3086,6 +3145,7 @@ function analyseDualWeather(primary,control,win,sourceLabel,singleSource=false){
     rainConflict,majorRainConflict,tempConflict,penalty,singleSource,wetter,drier,chosenModel:scoreB>scoreA?'kontrolprognosen':'hovedprognosen'};
   analyseWeatherCore(merged,win,sourceLabel,meta);
   applyWinter(a,b,win,meta);
+  renderRugDayparts(chosen,win);
 
   const box=document.getElementById('modelCompareBox');
   if(box){
@@ -3098,7 +3158,7 @@ function analyseDualWeather(primary,control,win,sourceLabel,singleSource=false){
       <div style="margin-top:7px">Dækkenvagten bruger ${meta.chosenModel} som et sammenhængende, forsigtigt beregningsforløb og kontrollerer samtidig den varmeste dagtemperatur fra begge modeller. Modellerne blandes ikke længere time for time.</div>`;
   }
 }
-function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
+function analyseWeatherCore(rows,win,sourceLabel,modelMeta,planning=false){
   const history=rows.filter(x=>x.date<win.start && +x.date>=+win.start-48*3600000);
   // Hele perioden fra nu til det registrerede næste dækkenskift.
   rows=rows.filter(x=>x.date>=win.start&&x.date<win.end);
@@ -3442,7 +3502,7 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   // Brug kun det nyeste tjek. Ældre poster uden registreret liner kan ikke fastslå kombinationen.
   const lastObservation=Array.isArray(s.rugObservations)?s.rugObservations.at(-1):null;
   const observationAge=win.start.getTime()-lastObservation?.observedAt;
-  const recentObservation=observationAge>=-3600000 && observationAge<=48*3600000;
+  const recentObservation=!planning && observationAge>=-3600000 && observationAge<=48*3600000;
   const frostCheck=reg==='winter' && heat<=1 && warmMax<=3 && (hardFrost || repeatedFrost) &&
     sustainedFrost(rows, -0.1, 4);
   const leanHorse=bcsScore!==null ? bcsScore<5 : s.bcs==='under';
@@ -3476,6 +3536,10 @@ function analyseWeatherCore(rows,win,sourceLabel,modelMeta){
   if(coolWinterTurnout && !retainedRug){
     rec='Vandtæt 200 g';
     reason='Flere kølige foldtimer taler for 200 g i alt. Hvis Balina allerede har liner på og føles tilpas, så spørg ejeren, før du skifter.';
+  }
+  if(planning){
+    const need=needFromGoldChoice(rec);
+    return {kind:need.kind,grams:need.kind==='none'?0:need.target,label:need.label};
   }
   const changeCheck=document.getElementById('blanketChangeCheck');
   changeCheck.hidden=!coolWinterTurnout || Boolean(retainedRug);
@@ -4036,7 +4100,111 @@ async function loadGuide(){
   document.getElementById('guideResult').hidden=false
   document.getElementById('guideOpen').hidden=true
   byId('guideResult').scrollIntoView?.({block:'start'})
+  if(db.id==='balina')loadRugWeek(request,guideForce)
 }
+
+// Læsevisning: intervaller fra den allerede valgte vejrmodel; ændrer ikke dagens valg.
+function renderRugDayparts(rows,win){
+  const host=byId('weatherGlance');
+  const start=new Date(win.start),todayStart=new Date(start);todayStart.setHours(0,0,0,0);
+  const evening=new Date(todayStart);evening.setHours(18);
+  const morning=new Date(todayStart);morning.setDate(morning.getDate()+1);morning.setHours(8);
+  const nextEvening=new Date(morning);nextEvening.setHours(18);
+  const period=(label,icon,from,to)=>{
+    const data=rows.filter(x=>x.date>=from&&x.date<to&&x.date>=win.start&&x.date<win.end);
+    if(!data.length)return '';
+    const temp=rugTempRange(data);
+    const rain=data.reduce((n,x)=>n+x.p,0),wind=Math.round(Math.max(...data.map(x=>x.wind)));
+    return '<div class="glance-item"><span aria-hidden="true">'+(rain>=.5?'🌧️':icon)+'</span><small>'+label+'</small><strong>'+temp+'</strong><span class="rug-glance-extra">Vind '+wind+' m/s</span><span class="rug-glance-extra">'+(rain>=.5?rain.toFixed(1).replace('.',',')+' mm':'Tørt')+'</span></div>';
+  };
+  host.innerHTML=period(start.getHours()<12?'I dag':'I eftermiddag','🌤️',todayStart,evening)+period('I nat','🌙',evening,morning)+period('I morgen','🌤️',morning,nextEvening);
+  // Ved et selvvalgt, længere interval bevares den detaljerede vejrudsigt nedenfor.
+}
+function rugTempRange(rows){
+  const temps=rows.map(x=>x.temp).filter(Number.isFinite);
+  if(!temps.length)return '—';
+  const lo=Math.round(Math.min(...temps)),hi=Math.round(Math.max(...temps));
+  return (lo===hi?String(lo):lo+'–'+hi)+'°';
+}
+let rugWeekCache=null;
+function rugPlanningRows(data){
+  const h=data?.hourly;
+  if(!h?.time?.length)return [];
+  const keys=['temperature_2m','apparent_temperature','relative_humidity_2m','dew_point_2m','precipitation','rain','snowfall','weather_code','wind_speed_10m','wind_gusts_10m','shortwave_radiation','cloud_cover'];
+  return h.time.map((t,i)=>{
+    if(keys.some(k=>!Number.isFinite(h[k]?.[i])))return null;
+    const date=new Date(t);
+    if(!Number.isFinite(+date))return null;
+    return {date,temp:h.temperature_2m[i],feels:h.apparent_temperature[i],rh:h.relative_humidity_2m[i],dew:h.dew_point_2m[i],p:h.precipitation[i],rain:h.rain[i],snow:h.snowfall[i],code:h.weather_code[i],wind:h.wind_speed_10m[i]/3.6,gust:h.wind_gusts_10m[i]/3.6,rad:h.shortwave_radiation[i],cloud:h.cloud_cover[i]};
+  }).filter(Boolean);
+}
+function rugWeekPeriod(rows,from,to){
+  const period=rows.filter(x=>x.date>=from&&x.date<to);
+  if(!period.length||+period[0].date!==+from||+period.at(-1).date+3600000!==+to||period.some((r,i)=>i&&r.date-period[i-1].date!==3600000))return null;
+  const need=analyseWeatherCore(rows,{start:from,end:to},'forecast',null,true);
+  return {...need,temp:rugTempRange(period)};
+}
+function rugWeekLabel(need){
+  if(!need)return 'Afventer';
+  if(need.kind==='none')return 'Uden dækken';
+  if(need.kind==='mesh')return need.grams?'Hybrid + '+need.grams+' g':'0 g hybrid';
+  return Number.isFinite(need.grams)?'Ca. '+need.grams+' g':'Tjek';
+}
+function rugWeekToday(){
+  const grams=byId('gramOverview');
+  const rec=byId('recommendation');
+  const quick=byId('quickChoice');
+  const match=grams.hidden?null:grams.querySelector('strong')?.textContent.match(/(\d+)\s*g/);
+  if(match)return {label:match[1]+' g',grams:+match[1]};
+  if(rec.textContent.trim()==='Intet dækken')return {label:'Uden dækken',grams:0};
+  return {label:!quick.hidden&&/tjek/i.test(quick.textContent)?'Tjek først':'Se dagens valg',grams:null};
+}
+async function loadRugWeek(request,force){
+  const host=byId('rugWeekRows'),note=byId('rugWeekNote');
+  host.innerHTML='<p class="small muted">Henter syvdagesprognose…</p>';note.hidden=true;note.textContent='';
+  try{
+    let rows=rugWeekCache?.rows;
+    if(force||!rows||Date.now()-rugWeekCache.at>30*60000){
+      const hourly='temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation,rain,snowfall,weather_code,wind_speed_10m,wind_gusts_10m,shortwave_radiation,cloud_cover';
+      const params=new URLSearchParams({latitude:HILLEROED.lat,longitude:HILLEROED.lon,hourly,forecast_days:'8',past_days:'2',timezone:'Europe/Copenhagen',models:'best_match'});
+      const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params);
+      if(!response.ok)throw Error('prognose utilgængelig');
+      rows=rugPlanningRows(await response.json());
+      if(!rows.length)throw Error('ingen timedata');
+      rugWeekCache={rows,at:Date.now()};
+    }
+    if(request!==guideRequest||winterData().id!=='balina')return;
+    const today=rugWeekToday(),base=new Date();base.setHours(15,0,0,0);
+    const fmtDate=d=>d.toLocaleDateString('da-DK',{weekday:'short',day:'numeric',month:'numeric'});
+    const line=(date,temp,label,status='')=>'<div class="rug-week-row"><span class="week-date">'+date+'</span><span class="week-temp">'+temp+'</span><span class="rug-week-weight '+status+'">'+label+'</span></div>';
+    const todayStart=new Date(base);todayStart.setHours(0);
+    const todayEnd=new Date(todayStart);todayEnd.setDate(todayEnd.getDate()+1);
+    let html=line('I dag',rugTempRange(rows.filter(x=>x.date>=todayStart&&x.date<todayEnd)),today.label,today.grams===null?'unknown':'');
+    // Sammenlign kommende døgn med det aktuelle vejrbaserede grundbehov (ikke en fremtidig komfortobservation).
+    const currentWindow=decisionWindow();
+    let prev=null;
+    try{const current=rugWeekPeriod(rows,currentWindow.start,currentWindow.end);if(current)prev=current.kind+':'+current.grams;}catch{}
+    let changeDate='',changeLabel='';
+    for(let i=1;i<=6;i++){
+      const from=new Date(base);from.setDate(from.getDate()+i);
+      const to=new Date(from);to.setDate(to.getDate()+1);
+      const need=rugWeekPeriod(rows,from,to);
+      const label=rugWeekLabel(need),key=need?need.kind+':'+need.grams:null;
+      const change=!!(prev!==null&&key!==null&&key!==prev);
+      if(change&&!changeDate){changeDate=fmtDate(from);changeLabel=label;}
+      html+=line(fmtDate(from),need?.temp||'—',label,need?(change?'change':''):'unknown');
+      prev=key;
+    }
+    host.innerHTML=html;
+    note.hidden=!changeDate;
+    if(changeDate)note.textContent='Muligt dækkenskift omkring '+changeDate+' · '+changeLabel+'. Kontrollér den nye anbefaling og hestens komfort først.';
+  }catch(e){
+    if(request!==guideRequest)return;
+    host.innerHTML='<p class="small muted">Syvdagesprognosen kunne ikke hentes. Dagens anbefaling er stadig tilgængelig.</p>';
+    note.hidden=true;
+  }
+}
+
 window.addEventListener('pagehide',useHilleroed)
 window.addEventListener('hashchange',useHilleroed)
 document.addEventListener('visibilitychange',()=>{if(document.hidden)useHilleroed()})
@@ -4513,6 +4681,19 @@ function updateQuarterRug(){
  const kit=document.getElementById('simpleKit');
  const confidence=document.getElementById('confidenceBox');
  const caution=document.getElementById('kitCaution');
+ const photo=document.getElementById('rugDailyPhoto');
+ const summary=document.getElementById('rugReasonSummary');
+ const reason=document.getElementById('reason'),optimalReason=document.getElementById('optimalNeedReason');
+ function choicePhoto(detail,parts){
+   if(result.classList.contains('general-horse'))return null;
+   if(parts)return detail.startsWith('Bravo')?['balina-amigo-bravo.jpg','Amigo Bravo']:['balina-amigo-ameco.jpg','Amigo AmECO'];
+   if(/^Intet dækken$/.test(detail.trim()))return ['balina-uden-daekken.jpg','Uden dækken'];
+   if(/^Amigo AmECO\b/.test(detail))return ['balina-amigo-ameco.jpg','Amigo AmECO'];
+   if(/^Amigo Bravo\b/.test(detail))return ['balina-amigo-bravo.jpg','Amigo Bravo'];
+   if(/^Amigo(?: Ripstop 900D)? Wug\b/.test(detail))return ['balina-amigo-wug.jpg','Amigo Wug'];
+   if(/^Rambo Summer Series\b/.test(detail))return ['balina-rambo-summer.jpg','Rambo Summer Series'];
+   return null;
+ }
  function partsFor(detail){
    const lines=detail.trim().split('\n');
    const m=lines[0].match(/^(AmECO|Bravo) (\d+) g · (\d+ g liner|uden liner) · (hals på fold|med hals|hals på|uden hals)$/i);
@@ -4538,11 +4719,17 @@ function updateQuarterRug(){
        const note=document.createElement('p');note.textContent=text;kit.append(note);
      }
    }
+   const picture=choicePhoto(rec.textContent,parts);
+   photo.hidden=!picture;
+   if(picture){photo.src=picture[0];photo.alt=picture[1];}
+   else{photo.removeAttribute('src');photo.alt='';}
+   const explanation=reason.textContent.trim()||optimalReason.textContent.trim();
+   summary.textContent=explanation||'Se beregningen nedenfor.';
    caution.hidden=confidence.dataset.uncertain!=='true'||rec.textContent.includes('Usikker prognose');
    caution.textContent=caution.hidden?'':'Usikker prognose · Tjek igen før skift.';
  }
  const observer=new MutationObserver(refresh);
- for(const element of [quick,rec,confidence])observer.observe(element,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden']});
+ for(const element of [quick,rec,confidence,reason,optimalReason])observer.observe(element,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','hidden']});
  observer.observe(result,{attributes:true,attributeFilter:['class','hidden']});
  refresh();
 })();</script></body></html>
