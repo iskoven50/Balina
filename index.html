@@ -1528,7 +1528,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 </section>
 
 </main>
-<footer>Balina v9.7.7 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.7.8 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -1552,7 +1552,7 @@ function openHashSection(){
   // Navigation replaces page content instead of jumping down a huge document.
   if(typeof window.scrollTo==='function')window.scrollTo({top:0,behavior:'instant'});
 }
-window.addEventListener('hashchange',openHashSection);
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#vagtplan?'))handleDutyPlanLink();else openHashSection()});
 window.addEventListener('focus',()=>renderCalendar());
 window.addEventListener('DOMContentLoaded',openHashSection);
 
@@ -2533,6 +2533,77 @@ function apptDates(start,end,mode,every=1){
  }
  return out;
 }
+
+// Import a user-supplied duty plan locally. The fragment is never sent with the HTTP request.
+function applyDutyPlan(s,p){
+  s.appointments=Array.isArray(s.appointments)?s.appointments:[];
+  apptRuleStore(s);
+  for(const plan of [
+    {start:p.monday,type:'Staldvagt',mode:'weekly',every:1,note:'Fast staldvagt hver mandag'},
+    {start:p.saturday,type:'Lørdagsvagt',mode:'customWeeks',every:6,note:'Fast lørdagsvagt hver 6. uge'}
+  ]){
+    const dates=apptDates(plan.start,p.end,plan.mode,plan.every), dateSet=new Set(dates);
+    const matches=s.appointments.filter(a=>a.type===plan.type&&dateSet.has(apptSlot(a))&&!isDuplicateMondayDuty(a));
+    const seriesCandidates=[...new Set(matches.map(a=>a.series).filter(Boolean))].filter(id=>{
+      const r=s.appointmentRules[id];
+      return !r||(r.mode===plan.mode&&(r.every||1)===plan.every);
+    });
+    const known=plan.mode==='weekly'?'monday-duty':null;
+    const series=(known&&(seriesCandidates.includes(known)||s.appointmentRules[known]))?known:seriesCandidates[0]||'duty-'+plan.start+'-'+plan.every;
+    const rule=s.appointmentRules[series];
+    const slots=s.appointments.filter(a=>a.series===series).map(apptSlot).sort();
+    const skips=new Set([...(s.appointmentSkips[series]||[]),...seriesCandidates.flatMap(id=>s.appointmentSkips[id]||[])]);
+    s.appointmentRules[series]={start:[plan.start,rule?.start,slots[0]].filter(Boolean).sort()[0],
+      end:[p.end,rule?.end,slots.at(-1)].filter(Boolean).sort().at(-1),mode:plan.mode,every:plan.every};
+    for(const d of dates){
+      const existing=matches.filter(a=>apptSlot(a)===d);
+      if(existing.length){
+        for(const a of existing){
+          if(!a.series){a.series=series;a.seriesDate=d;}
+          if(plan.mode==='weekly'&&d===p.swapDate){
+            a.note='Byttet med '+p.swapWith+' – modvagt afviklet';a.reminder='none';a.seriesException=true;
+          }else if(!/byttet|overtager|aflyst/i.test(a.note||'')){
+            a.reminder='3';
+            if(p.person&&!(a.note||'').includes(p.person))a.note=[a.note||plan.note,p.person].join(' · ');
+          }
+        }
+        continue;
+      }
+      if(skips.has(d)&&d!==p.swapDate)continue;
+      const swapped=plan.mode==='weekly'&&d===p.swapDate;
+      if(swapped&&s.appointmentSkips[series])s.appointmentSkips[series]=s.appointmentSkips[series].filter(x=>x!==d);
+      s.appointments.push({id:'duty-'+plan.every+'-'+d,series,seriesDate:d,date:d,type:plan.type,
+        time:'',note:swapped?'Byttet med '+p.swapWith+' – modvagt afviklet':[plan.note,p.person].filter(Boolean).join(' · '),
+        reminder:swapped?'none':'3',visibility:'shared',...(swapped?{seriesException:true}:{})});
+    }
+  }
+  return s;
+}
+function parseDutyPlan(fragment){
+  const q=new URLSearchParams(fragment),p={
+    monday:q.get('monday'),saturday:q.get('saturday'),end:q.get('end'),
+    swapDate:q.get('swapDate'),swapWith:q.get('swapWith')||'',person:q.get('person')||''
+  };
+  const valid=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+  if(![p.monday,p.saturday,p.end,p.swapDate].every(valid)||p.person.length>60||p.swapWith.length>60||
+      new Date(p.monday+'T00:00:00Z').getUTCDay()!==1||new Date(p.saturday+'T00:00:00Z').getUTCDay()!==6||
+      p.end<p.monday||p.end<p.saturday||apptDiff(p.end,p.monday)>3660||!apptDates(p.monday,p.end,'weekly').includes(p.swapDate))throw Error('Ugyldig vagtplan.');
+  return p;
+}
+function handleDutyPlanLink(){
+  const prefix='#vagtplan?';
+  if(!location.hash.startsWith(prefix))return;
+  const raw=location.hash.slice(prefix.length);
+  history.replaceState(null,'',location.pathname+location.search+'#kalender');
+  try{
+    const p=parseDutyPlan(raw),s=getState();
+    if(!confirm('Tilføj eller opdatér staldvagter'+(p.person?' for '+p.person:'')+' til og med '+p.end+'?\nEksisterende øvrige aftaler bevares. Påmindelse 3 dage før. Vagt '+p.swapDate+' markeres som byttet uden påmindelse.')){openHashSection();return;}
+    applyDutyPlan(s,p);setState(s);
+    calendarCursor=new Date(p.saturday+'T12:00:00');renderCalendar();renderAppointments();openHashSection();
+    alert('Vagtplanen er gemt på denne enhed.');
+  }catch(e){alert('Vagtplanen kunne ikke indlæses: '+e.message);openHashSection();}
+}
+
 function apptValues(a){return {type:a?.type||'Staldvagt',time:a?.time||'',note:a?.note||'',reminder:a?.reminder??'1',visibility:a?.visibility??'shared'}}
 function apptSetFields(base,date){
  const v=apptValues(base),types=['Smed','Undervisning','Staldvagt','Lørdagsvagt','Dyrlæge','Tandlæge','Vaccination'];
@@ -2556,7 +2627,7 @@ function openAppointmentEditor(dateOverride='',editId='',initialScope='one'){
  '<label id="customTypeWrap" style="display:none">Hvad skal aftalen hedde?<input id="apptCustomType" placeholder="Fx Loppefrøskaller"></label>'+
  '<label id="apptDateLabel">Dato<input id="apptDate" type="date" required></label><label>Tidspunkt<input id="apptTime" type="time"></label>'+
  '<div id="apptRecurrence" style="grid-column:1/-1"><label>Gentagelse<select id="apptRepeat" onchange="toggleRepeatFields()"><option value="none">Ingen gentagelse</option><option value="daily">Hver dag</option><option value="weekly">Hver uge</option><option value="customWeeks">Hver X. uge</option><option value="monthly">Hver måned</option><option value="yearly">Hvert år</option></select></label><label id="repeatEveryWrap" style="display:none">Hver hvor mange uger?<input id="apptRepeatEvery" type="number" min="2" max="52" value="6"></label><label id="repeatEndWrap" style="display:none">Gentag til og med<input id="apptRepeatEnd" type="date"></label></div>'+
- '<label>Påmindelse i appen<select id="apptReminder"><option value="none">Ingen</option><option value="same">Samme dag</option><option value="1">1 dag før</option><option value="2">2 dage før</option><option value="7">7 dage før</option></select></label>'+
+ '<label>Påmindelse i appen<select id="apptReminder"><option value="none">Ingen</option><option value="same">Samme dag</option><option value="1">1 dag før</option><option value="2">2 dage før</option><option value="3">3 dage før</option><option value="7">7 dage før</option></select></label>'+
  '<label>Synlighed<select id="apptVisibility"><option value="shared">Fælles – vis hele aftalen</option><option value="busy">Privat – vis kun “Optaget”</option><option value="hidden">Skjul helt for delte brugere</option></select></label>'+
  '<label style="grid-column:1/-1">Note<input id="apptNote" placeholder="Valgfri"></label></div>'+
  '<p class="small muted" id="apptError" role="status"></p><div class="actions"><button type="button" id="apptSave" onclick="saveAppointment()">Gem aftale</button><button type="button" class="secondary" onclick="closeAppointmentEditor()">Annuller</button></div></div>';
@@ -2599,7 +2670,7 @@ function apptMoveNext(){
 }
 function apptRuleStore(s){s.appointmentRules=s.appointmentRules||{};s.appointmentSkips=s.appointmentSkips||{}}
 function apptID(){return 'appt-'+Date.now()+'-'+Math.random().toString(36).slice(2)}
-function apptMovedNote(item,date,note){return item.series==='monday-duty'&&item.date!==date&&note==='Fast staldvagt hver mandag'&&new Date(date+'T12:00:00').getDay()!==1?'Flyttet staldvagt':note}
+function apptMovedNote(item,date,note){return item.series==='monday-duty'&&item.date!==date&&String(note).startsWith('Fast staldvagt hver mandag')&&new Date(date+'T12:00:00').getDay()!==1?note.replace('Fast staldvagt hver mandag','Flyttet staldvagt'):note}
 function apptApply(s,editId,scope,date,values,mode,end,every){
  let item=editId?s.appointments.find(a=>a.id===editId):null;
  if(editId&&!item)throw Error('Aftalen findes ikke længere.');
@@ -4272,7 +4343,7 @@ window.addEventListener('error', e=>{
   const w=document.getElementById('weatherStatus');
   if(w) w.textContent='App-fejl: '+(e.message||'ukendt fejl');
 });
-try{ init(); pickHorse(); }catch(e){
+try{ init(); pickHorse(); handleDutyPlanLink(); }catch(e){
   console.error(e);
   const w=document.getElementById('weatherStatus');
   if(w) w.textContent='App-fejl ved opstart: '+e.message;
