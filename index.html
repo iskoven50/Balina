@@ -748,6 +748,8 @@ body:is([data-view="home"],[data-view="rugs"]) .balina-title #statusPills:empty{
 #homeSummary .tile-heat .overview-icon svg{color:inherit}
 #homeSummary .tile-week{background:#e5f1ed;color:#365f54}
 #homeSummary .tile-other{background:#e8eef8;color:#405d7b;grid-column:1/-1}
+#homeSummary .tile-dentist{background:#e8eef8;color:#405d7b}
+#homeSummary .tile-part{background:#f1eee4;color:#665739}
 #homeSummary .overview-tile[hidden]{display:none!important}
 #homeSummary .home-due{box-shadow:inset 0 0 0 1.5px currentColor}
 #homeSummary .tile-heat{grid-column:auto}
@@ -837,6 +839,8 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
       <a class="overview-tile tile-week home-duty-tile" id="homeWeekTile" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15L11 17L15 13"/></svg></span><span><small>UGEVAGT</small><strong id="homeWeekTitle">Ingen planlagt</strong><em id="homeWeekMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
       <a class="overview-tile tile-peach" id="homeFarrierTile" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20C-5-3 29-3 20 20L16 19C22 2 2 2 8 19ZM6 10V11M18 10V11M12 5H12.2"/></svg></span><span><small>SMED</small><strong id="homeFarrier">Henter smededato…</strong><em id="homeFarrierMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
       <a class="overview-tile tile-heat" id="homeHeatTile" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9C8 2 3 6 6 11C0 12 4 18 10 15C9 22 15 22 14 15C20 18 24 12 18 11C21 6 16 2 12 9Z"/><circle cx="12" cy="12" r="2"/></svg></span><span><small>BRUNSTVAGT</small><strong id="homeHeatTitle">Beregner…</strong><em id="homeHeatMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
+      <a class="overview-tile tile-dentist" id="homeDentistTile" href="#kalender" hidden><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15L11 17L15 13"/></svg></span><span><small>TANDLÆGE</small><strong id="homeDentistTitle">Næste tandlæge</strong><em id="homeDentistMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
+      <a class="overview-tile tile-part" id="homePartTile" href="#kalender" hidden><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15L11 17L15 13"/></svg></span><span><small>PART</small><strong id="homePartTitle">Næste ridning</strong><em id="homePartMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
       <a class="overview-tile tile-other" id="homeOtherTile" href="#kalender" hidden><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15L11 17L15 13"/></svg></span><span><small>ØVRIG AFTALE</small><strong id="homeNextAppointment">Henter aftaler…</strong><em id="homeNextAppointmentMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
     </div>
 <div id="heatHomeBanner" class="heat-banner" hidden aria-live="polite"></div>
@@ -1537,7 +1541,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 </section>
 
 </main>
-<footer>Balina v9.7.9 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.7.10 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -1561,7 +1565,7 @@ function openHashSection(){
   // Navigation replaces page content instead of jumping down a huge document.
   if(typeof window.scrollTo==='function')window.scrollTo({top:0,behavior:'instant'});
 }
-window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#vagtplan?'))handleDutyPlanLink();else openHashSection()});
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#vagtplan?'))handleDutyPlanLink();else if(location.hash.startsWith('#partplan?'))handlePartPlanLink();else openHashSection()});
 window.addEventListener('focus',()=>renderCalendar());
 window.addEventListener('DOMContentLoaded',openHashSection);
 
@@ -1699,9 +1703,11 @@ function homeAgenda(items,lastFarrierDate,reference){
   const saturday=upcoming.find(a=>a.type==='Lørdagsvagt');
   const weekly=upcoming.find(a=>a.type==='Staldvagt'||a.type==='Ugevagt'||a.type==='Mandagsvagt');
   const farrier=upcoming.find(a=>a.type==='Smed');
-  const other=upcoming.find(a=>!['Lørdagsvagt','Staldvagt','Ugevagt','Mandagsvagt','Smed'].includes(a.type));
+  const dentist=upcoming.find(a=>a.type==='Tandlæge');
+  const part=upcoming.find(a=>a.type==='Part');
+  const other=upcoming.find(a=>!['Lørdagsvagt','Staldvagt','Ugevagt','Mandagsvagt','Smed','Tandlæge','Part'].includes(a.type));
   const estimated=lastFarrierDate&&Number.isFinite(Date.parse(lastFarrierDate+'T00:00:00Z'))?apptShift(lastFarrierDate,42):'';
-  return {saturday,weekly,farrier,other,farrierDate:farrier?.date||estimated};
+  return {saturday,weekly,farrier,dentist,part,other,farrierDate:farrier?.date||estimated};
 }
 function homeDateLabel(date){
   const x=new Date(date+'T12:00:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
@@ -1736,6 +1742,16 @@ function updateHomeSummary(){
     link('homeFarrierTile',agenda.farrier?.date||'',days<=3);
   }else{
     write('homeFarrier','Angiv smeddato');write('homeFarrierMeta','Smed og pleje');link('homeFarrierTile','',false);
+  }
+  for(const [key,a] of [['Dentist',agenda.dentist],['Part',agenda.part]]){
+    const id='home'+key,tile=el(id+'Tile');if(!tile)continue;
+    tile.hidden=!a;
+    if(a){
+      const days=calendarDayDifference(a.date,reference);
+      write(id+'Title',key==='Dentist'?homeCountdown(days):a.note||'Næste ridning');
+      write(id+'Meta',homeDateLabel(a.date)+(a.time?' · kl. '+a.time:''));
+      link(id+'Tile',a.date,a.reminder!=='none'&&days>=0&&days<=Number(a.reminder==='same'?0:a.reminder??'1'));
+    }
   }
   const otherTile=el('homeOtherTile');
   if(otherTile){
@@ -2669,9 +2685,69 @@ function handleDutyPlanLink(){
   }catch(e){alert('Vagtplanen kunne ikke indlæses: '+e.message);openHashSection();}
 }
 
+
+function parsePartPlan(fragment){
+  const q=new URLSearchParams(fragment),p={dentist:q.get('dentist'),tue:q.get('tue'),fri:q.get('fri'),end:q.get('end'),rider:(q.get('rider')||'').trim()};
+  const valid=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d+'T00:00:00Z'))&&new Date(d+'T00:00:00Z').toISOString().slice(0,10)===d;
+  if(![p.dentist,p.tue,p.fri,p.end].every(valid)||!p.rider||p.rider.length>60||
+    new Date(p.tue+'T00:00:00Z').getUTCDay()!==2||new Date(p.fri+'T00:00:00Z').getUTCDay()!==5||
+    p.end<p.tue||p.end<p.fri||apptDiff(p.end,p.tue)>730||apptDiff(p.end,p.fri)>730)throw Error('Ugyldig aftaleplan.');
+  return p;
+}
+function applyPartPlan(s,p){
+  s.appointments=Array.isArray(s.appointments)?s.appointments:[];
+  apptRuleStore(s);
+  s.partPlanImports=Array.isArray(s.partPlanImports)?s.partPlanImports:[];
+  const receipt=JSON.stringify(p);
+  if(s.partPlanImports.includes(receipt))return false;
+  const name=p.rider.toLocaleLowerCase('da-DK');
+  const isRider=a=>a.type?.toLocaleLowerCase('da-DK')===name||(['Part','Ridning','Part ridning'].includes(a.type)&&String(a.note||'').toLocaleLowerCase('da-DK').includes(name));
+  if(!s.appointments.some(a=>a.type==='Tandlæge'&&a.date===p.dentist)){
+    s.appointments.push({id:apptID(),date:p.dentist,type:'Tandlæge',time:'',note:'',reminder:'3',visibility:'shared'});
+  }
+  for(const start of [p.tue,p.fri]){
+    const dates=apptDates(start,p.end,'weekly'),dateSet=new Set(dates);
+    const matches=s.appointments.filter(a=>isRider(a)&&dateSet.has(apptSlot(a)));
+    const candidates=[...new Set(matches.map(a=>a.series).filter(Boolean))].filter(id=>{
+      const r=s.appointmentRules[id],members=s.appointments.filter(a=>a.series===id);
+      return (!r||(r.mode==='weekly'&&(r.every||1)===1))&&members.every(a=>isRider(a)&&new Date(apptSlot(a)+'T00:00:00Z').getUTCDay()===new Date(start+'T00:00:00Z').getUTCDay());
+    });
+    const id=candidates[0]||'part-series-'+apptID(),rule=s.appointmentRules[id],members=s.appointments.filter(a=>a.series===id).map(apptSlot).sort();
+    s.appointmentRules[id]={start:[start,rule?.start,members[0]].filter(Boolean).sort()[0],
+      end:[p.end,rule?.end,members.at(-1)].filter(Boolean).sort().at(-1),mode:'weekly',every:1};
+    const skips=new Set(s.appointmentSkips[id]||[]);
+    for(const d of dates){
+      const existing=matches.find(a=>apptSlot(a)===d);
+      if(existing){
+        if(!existing.series){existing.series=id;existing.seriesDate=d;}
+        if(existing.type!=='Part'){existing.type='Part';if(!existing.note?.toLocaleLowerCase('da-DK').includes(name))existing.note=[p.rider,existing.note].filter(Boolean).join(' · ');}
+        continue;
+      }
+      if(skips.has(d))continue;
+      s.appointments.push({id:apptID(),series:id,seriesDate:d,date:d,type:'Part',time:'',note:p.rider,reminder:'none',visibility:'shared'});
+    }
+  }
+  s.partPlanImports.push(receipt);
+  return true;
+}
+function handlePartPlanLink(){
+  const prefix='#partplan?';
+  if(!location.hash.startsWith(prefix))return;
+  const raw=location.hash.slice(prefix.length);
+  history.replaceState(null,'',location.pathname+location.search+'#kalender');
+  try{
+    const p=parsePartPlan(raw),s=getState();
+    if(!confirm('Tilføj tandlæge '+p.dentist+' og ugentlig ridning for '+p.rider+' fra '+p.tue+' (tirsdag) og '+p.fri+' (fredag) til og med '+p.end+'?\nTandlæge: påmindelse 3 dage før. Øvrige aftaler bevares.')){openHashSection();return;}
+    const changed=applyPartPlan(s,p);
+    if(changed)setState(s);
+    calendarCursor=new Date(p.tue+'T12:00:00');renderCalendar();renderAppointments();openHashSection();
+    alert(changed?'Aftalerne er gemt på denne enhed.':'Aftaleplanen er allerede indlæst; dine efterfølgende ændringer er bevaret.');
+  }catch(e){alert('Aftaleplanen kunne ikke indlæses: '+e.message);openHashSection();}
+}
+
 function apptValues(a){return {type:a?.type||'Staldvagt',time:a?.time||'',note:a?.note||'',reminder:a?.reminder??'1',visibility:a?.visibility??'shared'}}
 function apptSetFields(base,date){
- const v=apptValues(base),types=['Smed','Undervisning','Staldvagt','Lørdagsvagt','Dyrlæge','Tandlæge','Vaccination'];
+ const v=apptValues(base),types=['Smed','Undervisning','Staldvagt','Lørdagsvagt','Part','Dyrlæge','Tandlæge','Vaccination'];
  document.getElementById('apptType').value=types.includes(v.type)?v.type:'custom';
  document.getElementById('apptCustomType').value=types.includes(v.type)?'':v.type;
  document.getElementById('apptDate').value=date;
@@ -2688,7 +2764,7 @@ function openAppointmentEditor(dateOverride='',editId='',initialScope='one'){
  appointmentEditId=editId;appointmentEditBase=null;
  host.innerHTML='<div class="editor-card"><h3>'+(recurring?'Redigér tilbagevendende aftale':existing?'Redigér aftale':'Ny aftale')+'</h3>'+
  (recurring?'<label>Hvilke aftaler vil du ændre?<select id="apptEditScope" onchange="updateAppointmentEditScope()"><option value="one">Kun denne forekomst</option><option value="future">Denne og følgende forekomster</option><option value="series">Hele serien</option></select></label><p id="apptEditScopeHint" class="small muted"></p>':'')+
- '<div class="formgrid"><label>Type<select id="apptType" onchange="toggleCustomAppointmentType()"><option>Smed</option><option>Undervisning</option><option>Staldvagt</option><option>Lørdagsvagt</option><option>Dyrlæge</option><option>Tandlæge</option><option>Vaccination</option><option value="custom">Skriv selv…</option></select></label>'+
+ '<div class="formgrid"><label>Type<select id="apptType" onchange="toggleCustomAppointmentType()"><option>Smed</option><option>Undervisning</option><option>Staldvagt</option><option>Lørdagsvagt</option><option>Part</option><option>Dyrlæge</option><option>Tandlæge</option><option>Vaccination</option><option value="custom">Skriv selv…</option></select></label>'+
  '<label id="customTypeWrap" style="display:none">Hvad skal aftalen hedde?<input id="apptCustomType" placeholder="Fx Loppefrøskaller"></label>'+
  '<label id="apptDateLabel">Dato<input id="apptDate" type="date" required></label><label>Tidspunkt<input id="apptTime" type="time"></label>'+
  '<div id="apptRecurrence" style="grid-column:1/-1"><label>Gentagelse<select id="apptRepeat" onchange="toggleRepeatFields()"><option value="none">Ingen gentagelse</option><option value="daily">Hver dag</option><option value="weekly">Hver uge</option><option value="customWeeks">Hver X. uge</option><option value="monthly">Hver måned</option><option value="yearly">Hvert år</option></select></label><label id="repeatEveryWrap" style="display:none">Hver hvor mange uger?<input id="apptRepeatEvery" type="number" min="2" max="52" value="6"></label><label id="repeatEndWrap" style="display:none">Gentag til og med<input id="apptRepeatEnd" type="date"></label></div>'+
@@ -4409,7 +4485,7 @@ window.addEventListener('error', e=>{
   const w=document.getElementById('weatherStatus');
   if(w) w.textContent='App-fejl: '+(e.message||'ukendt fejl');
 });
-try{ init(); pickHorse(); handleDutyPlanLink(); }catch(e){
+try{ init(); pickHorse(); handleDutyPlanLink(); handlePartPlanLink(); }catch(e){
   console.error(e);
   const w=document.getElementById('weatherStatus');
   if(w) w.textContent='App-fejl ved opstart: '+e.message;
