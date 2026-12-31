@@ -746,6 +746,13 @@ body:is([data-view="home"],[data-view="rugs"]) .balina-title #statusPills:empty{
 #homeSummary .tile-heat{background:#f9e3eb;color:#78435c;grid-column:1/-1}
 #homeSummary .tile-heat.heat-top-tile{background:#efc5d5;color:#68344d}
 #homeSummary .tile-heat .overview-icon svg{color:inherit}
+#homeSummary .tile-week{background:#e5f1ed;color:#365f54}
+#homeSummary .tile-other{background:#e8eef8;color:#405d7b;grid-column:1/-1}
+#homeSummary .overview-tile[hidden]{display:none!important}
+#homeSummary .home-due{box-shadow:inset 0 0 0 1.5px currentColor}
+#homeSummary .tile-heat{grid-column:auto}
+@media(min-width:541px){#homeSummary .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 #homeSummary .tile-arrow{display:grid;place-items:center;color:inherit;width:22px}
 #homeSummary .stable-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 #homeSummary .stable-links a{display:flex;justify-content:center;align-items:center;gap:9px;min-height:50px;padding:9px 3px;border-radius:15px;text-decoration:none;background:#e6f2eb;color:#345f51;font-size:.85rem;font-weight:700}
@@ -826,9 +833,11 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
   <div id="homeSummary" class="home-summary card wide" aria-label="Dagens overblik">
     <div class="welcome-row"><div><span class="eyebrow-soft">I DAG</span><h2><span id="horseDay">Balinas hverdag</span> <span aria-hidden="true">♡</span></h2></div><time id="todayStamp" lang="da"></time></div>
     <div class="overview-grid">
-      <a class="overview-tile tile-lilac" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15L11 17L15 13"/></svg></span><span><small>NÆSTE AFTALE</small><strong id="homeNextAppointment">Henter aftaler…</strong><em id="homeNextAppointmentMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
-      <a class="overview-tile tile-peach" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20C-5-3 29-3 20 20L16 19C22 2 2 2 8 19ZM6 10V11M18 10V11M12 5H12.2"/></svg></span><span><small>HUSK</small><strong id="homeFarrier">Henter smededato…</strong><em>Smed og pleje</em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
+      <a class="overview-tile tile-lilac home-duty-tile" id="homeSaturdayTile" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15L11 17L15 13"/></svg></span><span><small>LØRDAGSVAGT</small><strong id="homeSaturdayTitle">Ingen planlagt</strong><em id="homeSaturdayMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
+      <a class="overview-tile tile-week home-duty-tile" id="homeWeekTile" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15L11 17L15 13"/></svg></span><span><small>UGEVAGT</small><strong id="homeWeekTitle">Ingen planlagt</strong><em id="homeWeekMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
+      <a class="overview-tile tile-peach" id="homeFarrierTile" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20C-5-3 29-3 20 20L16 19C22 2 2 2 8 19ZM6 10V11M18 10V11M12 5H12.2"/></svg></span><span><small>SMED</small><strong id="homeFarrier">Henter smededato…</strong><em id="homeFarrierMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
       <a class="overview-tile tile-heat" id="homeHeatTile" href="#kalender"><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9C8 2 3 6 6 11C0 12 4 18 10 15C9 22 15 22 14 15C20 18 24 12 18 11C21 6 16 2 12 9Z"/><circle cx="12" cy="12" r="2"/></svg></span><span><small>BRUNSTVAGT</small><strong id="homeHeatTitle">Beregner…</strong><em id="homeHeatMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
+      <a class="overview-tile tile-other" id="homeOtherTile" href="#kalender" hidden><span class="overview-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5H20V21H4ZM4 10H20M8 3V7M16 3V7M9 15L11 17L15 13"/></svg></span><span><small>ØVRIG AFTALE</small><strong id="homeNextAppointment">Henter aftaler…</strong><em id="homeNextAppointmentMeta"></em></span><span class="tile-arrow" aria-hidden="true">›</span></a>
     </div>
 <div id="heatHomeBanner" class="heat-banner" hidden aria-live="polite"></div>
     <nav class="stable-links" aria-label="Genveje"><a href="#foder"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 13h20q-1 6-6 8H8q-5-2-6-8ZM12 13Q11 4 4 5q0 7 8 8Zm0 0Q12 3 21 2q-1 9-9 11Z"/></svg>Foderplan</a><a href="#konto"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l13-4q2 0 2 4M4 7h17v14H5q-2 0-2-2V9q0-2 1-2ZM21 12h-5a2 2 0 0 0 0 4h5"/></svg>Hestekonto</a><a href="#stoerrelser"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 15 15 2l7 7-13 13ZM6 11l3 3m0-6 2 2m1-5 3 3"/></svg>Udstyr</a><a href="#dagbog"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3H20V21H6Q3 21 3 18V6Q3 3 6 3ZM3 18Q3 15 6 15H20M8 3V15M12 8H16M12 11H15"/></svg>Dagbog</a></nav>
@@ -1528,7 +1537,7 @@ body[data-view="diary"] #appMain>#dagbog{display:block}
 </section>
 
 </main>
-<footer>Balina v9.7.8 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
+<footer>Balina v9.7.9 · Hestelogbog ♡ dækkenguide · foderplan · sundhed · kalender · størrelser.</footer>
 </div>
 
 <script>
@@ -1685,17 +1694,73 @@ window.addEventListener('DOMContentLoaded',openHashSection);
   });
   window.addEventListener('pagehide', lock);
 }
+function homeAgenda(items,lastFarrierDate,reference){
+  const upcoming=items.filter(a=>a&&typeof a.date==='string'&&a.date>=reference&&!isDuplicateMondayDuty(a)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  const saturday=upcoming.find(a=>a.type==='Lørdagsvagt');
+  const weekly=upcoming.find(a=>a.type==='Staldvagt'||a.type==='Ugevagt'||a.type==='Mandagsvagt');
+  const farrier=upcoming.find(a=>a.type==='Smed');
+  const other=upcoming.find(a=>!['Lørdagsvagt','Staldvagt','Ugevagt','Mandagsvagt','Smed'].includes(a.type));
+  const estimated=lastFarrierDate&&Number.isFinite(Date.parse(lastFarrierDate+'T00:00:00Z'))?apptShift(lastFarrierDate,42):'';
+  return {saturday,weekly,farrier,other,farrierDate:farrier?.date||estimated};
+}
+function homeDateLabel(date){
+  const x=new Date(date+'T12:00:00').toLocaleDateString('da-DK',{weekday:'long',day:'numeric',month:'long'});
+  return x.charAt(0).toUpperCase()+x.slice(1);
+}
+function homeCountdown(days){
+  return days===0?'I dag':days===1?'I morgen':days>1?'Om '+days+' dage':'Overskredet med '+Math.abs(days)+(days===-1?' dag':' dage');
+}
+function homeOpenDay(date){
+  if(!date)return;
+  calendarCursor=new Date(date+'T12:00:00');
+  renderCalendar();selectCalendarDay(date);
+  location.hash='kalender';
+}
 function updateHomeSummary(){
-  const pairs=[['nextAppointmentBig','homeNextAppointment'],['nextAppointmentMeta','homeNextAppointmentMeta'],['farrierCountdown','homeFarrier']];
-  pairs.forEach(([src,dst])=>{const a=document.getElementById(src),b=document.getElementById(dst);if(a&&b)b.textContent=a.textContent||'Ikke registreret';});
+  const state=getState(),reference=today(),agenda=homeAgenda(getAppointments(),state.lastFarrierDate,reference);
+  const el=id=>document.getElementById(id);
+  const write=(id,value)=>{const node=el(id);if(node&&node.textContent!==value)node.textContent=value};
+  const link=(id,date,urgent)=>{const tile=el(id);if(!tile)return;tile.classList.toggle('home-due',!!urgent);tile.onclick=date?event=>{event.preventDefault();homeOpenDay(date)}:null;};
+  for(const [key,a] of [['Saturday',agenda.saturday],['Week',agenda.weekly]]){
+    const id='home'+key;
+    if(!a){write(id+'Title','Ingen planlagt');write(id+'Meta','Opret en vagt i kalenderen');link(id+'Tile','',false);continue;}
+    const days=calendarDayDifference(a.date,reference),covered=a.reminder==='none'&&/byttet|overtager|aflyst/i.test(a.note||'');
+    write(id+'Title',covered?'Byttet / aflyst':homeCountdown(days)+(a.time?' · kl. '+a.time:''));
+    write(id+'Meta',homeDateLabel(a.date)+(covered&&a.note?' · '+a.note:''));
+    link(id+'Tile',a.date,!covered&&days>=0&&days<=3&&a.reminder!=='none');
+  }
+  if(agenda.farrierDate){
+    const days=calendarDayDifference(agenda.farrierDate,reference);
+    write('homeFarrier',days===0?'Smed i dag':days===1?'Smed i morgen':days>1?days+' dage til smed':homeCountdown(days));
+    write('homeFarrierMeta',homeDateLabel(agenda.farrierDate)+(agenda.farrier?.time?' · kl. '+agenda.farrier.time:'')+(agenda.farrier?'':' · beregnet'));
+    link('homeFarrierTile',agenda.farrier?.date||'',days<=3);
+  }else{
+    write('homeFarrier','Angiv smeddato');write('homeFarrierMeta','Smed og pleje');link('homeFarrierTile','',false);
+  }
+  const otherTile=el('homeOtherTile');
+  if(otherTile){
+    otherTile.hidden=!agenda.other;
+    if(agenda.other){const a=agenda.other;write('homeNextAppointment',a.type+(a.time?' · kl. '+a.time:''));write('homeNextAppointmentMeta',homeDateLabel(a.date)+(a.note?' · '+a.note:''));link('homeOtherTile',a.date,false);}
+  }
 }
 function initHomeSummary(){
   updateHomeSummary();
-  const sources=['nextAppointmentBig','nextAppointmentMeta','farrierCountdown'];
+  const sources=['nextAppointmentBig','nextAppointmentMeta','farrierCountdown','farrierDetail'];
   if(typeof MutationObserver!=='undefined'){
     const observer=new MutationObserver(updateHomeSummary);
     sources.forEach(id=>{const node=document.getElementById(id);if(node)observer.observe(node,{childList:true,characterData:true,subtree:true});});
   }
+  let lastDay=today();
+  const refresh=()=>{
+    if(document.hidden)return;
+    const day=today();
+    if(day!==lastDay){lastDay=day;renderAppointments();renderFarrierCountdown();renderHeat();}
+    updateHomeSummary();
+  };
+  window.addEventListener('focus',refresh);
+  window.addEventListener('pageshow',refresh);
+  document.addEventListener('visibilitychange',refresh);
+  setInterval(refresh,30*1000);
 }
 const HILLEROED={lat:55.9061,lon:12.3317};
 function budget(){
@@ -2847,6 +2912,7 @@ function cleanDuplicateMondayDutyOnce(){
 }
 function renderAppointments(){
   renderSaturdayDuty();
+  updateHomeSummary();
   const items=getAppointments().filter(x=>x.date>=today()&&!isDuplicateMondayDuty(x)).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   const big=document.getElementById('nextAppointmentBig');
   const meta=document.getElementById('nextAppointmentMeta');
